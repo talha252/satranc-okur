@@ -1,6 +1,6 @@
-# Satranç Okur 0.3.0
+# Satranç Okur 0.3.1
 
-An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/). The app includes nine published entries, 13 linked book chapters and 57 offline boards. Install the signed APK over 0.2.0 using Android’s Update option. Uninstalling first clears your local bookmarks and reading position.
+An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/). The app includes nine published entries, 13 linked book chapters and 57 offline boards. Install the signed APK over 0.3.0 using Android’s Update option. Uninstalling first clears your local bookmarks and reading position.
 
 ## Start reading
 
@@ -18,11 +18,26 @@ A failed or incomplete fetch preserves the last complete text snapshot. Missing 
 
 ## APK updates and staging
 
-Publishing is off and no feed is configured. The sample in release/latest.json describes this signed binary. To reproduce local staging with both builds in the project folder, run `python3 local_release.py Satranc-Okur-0.3.0.apk --previous Satranc-Okur-0.2.0.apk --out stage-03`. The output must be a new directory. The tool verifies both signatures, package ID, certificate continuity and increasing version code. It stores a descriptor and matching APK together without uploading them. A rebuild can have a different checksum and requires its own descriptor.
+Publishing is off and no feed is configured. The sample in release/latest.json describes this signed binary. To reproduce local staging with both builds in the project folder, run `python3 local_release.py Satranc-Okur-0.3.1.apk --previous Satranc-Okur-0.3.0.apk --out stage-031`. The output must be a new directory. The tool verifies both signatures, package ID, certificate continuity and increasing version code. It stores a descriptor and matching APK together without uploading them. A rebuild can have a different checksum and requires its own descriptor.
 
 If you enable a trusted feed later, open the sliders in **Güncellemeler** and enter a full HTTPS URL for latest.json. It must be readable without login. The configured client checks daily on an unmetered network. Manual checks can use mobile data. Downloads are checked for length, SHA-256 digest, package ID, newer version and the installed signing certificate. Tap the install action to request Android confirmation. **Devre dışı bırak** clears the feed and staged APK.
 
-## Existing navigation
+## Find a game mentioned in the text
+
+1. Tap an underlined player pair marked **♞**. The list icon and **Arşiv** show references grouped by article. On an existing game, the database icon searches for its complete score.
+2. For a quick example, search **Selim Palavan**, open the interview and tap **Alekhine ile Dr.Lasker** in the paragraph about 1924. Two New York games appear. Choose by the colors and result. Use **Diğer oyunlar** to switch, then go back to the passage.
+3. Try **Satranca İlk Adım** chapter 7 and tap **Grischuk** to open the position shown in the book. On the cover article's **Arşiv** tab, **Karpov – Timman** leads to Plovdiv 1983. The main story covers Mar del Plata 1982.
+4. The board opens inside the reader. **Kaynak** opens a cited page, player collection or PGN download. **Lichess** opens the currently displayed position. These external actions need internet access.
+
+The reader detects 44 candidate references in the current issue and book, including PGN comments. The same detection runs for new material. There are 27 bundled archive scores. Of these, 23 provide offline choices for 19 mentions, and four relate to games already annotated in the issue. Multiple games can fit a single mention. Existing study boards remain available.
+
+On demand, the reader tries a bundled score first. For unbundled references it can query [Lichess Masters](https://explorer.lichess.org/masters) by position and year, then search up to two known [PGN Mentor](https://www.pgnmentor.com/files.html) player collections. A request sends a position and year or an individual record ID to Lichess, or a player archive name to PGN Mentor. No article text or reading history is sent. Player files are cached locally for seven days with a 48 MiB limit. Cached data may also be used after a network failure.
+
+The reader replays legal moves, checks colors when known and considers dates, event, result and position. Diagram matching checks piece placement because some teaching diagrams omit whose turn it is. The list shows up to four choices per page. A weak single candidate still needs a tap. Search is limited by spelling, context, the available player collections, the positions returned by the explorer and network availability. **Yeniden ara** retries a search. A missing record leaves the original passage intact.
+
+The individual game links are in web/src/data/archive-scores.json. The Lichess Broadcast adaptations carry [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) attribution. Selected records from [Historic Chess Games](https://historicchessgames.com/terms/) and PGN Mentor are included for private study. See **Künye** for details.
+
+## Navigation
 
 - Tap a byline or open **Yazarlar** for six named authors and the editorial team. Their work is grouped under **Yazılar**, **Çeviriler**, **Bölümler** and **Oyunlar** when available.
 - Tap a linked player in prose or a game heading on the analysis screen to find their games and relevant articles. For players who write for the issue, the profile also links to their writing.
@@ -39,13 +54,14 @@ If you enable a trusted feed later, open the sliders in **Güncellemeler** and e
 - **Oyunlar** opens the annotated games. Choose a board or use **Analizi aç** in an article. A linked move in the Aronian article opens the position after 4.Bd3. On supported boards the download icon invokes Android’s document picker.
 - The share icon sends a reference to the original public article, including a game anchor when applicable. The app does not publish its own URLs.
 
-Preferences, bookmarks and history stay on the device. Content checks contact the magazine, GitHub API and raw content host. Optional APK checks contact the chosen release host. There is no advertising or telemetry. The permissions cover internet access, network constraints, persisted jobs across reboots and requesting installation confirmation.
+Preferences, bookmarks and history stay on the device. Content checks contact the magazine, GitHub API and raw content host. Game lookup may contact Lichess and PGN Mentor as described above. Optional APK checks contact the chosen release host. There is no advertising or telemetry. The permissions cover internet access, network constraints, persisted jobs across reboots and requesting installation confirmation.
 
 ## Contents
 
 | Location | Purpose |
 |---|---|
 | android | Platform Java host, Android manifest, adaptive icon and theme |
+| web/src/Archive.tsx, web/src/lib/game-archive.ts, mentions.ts and mention-links.ts | Inline references, scoring, candidate selection and board |
 | web/src/App.tsx | Mobile screens, navigation, bookmarks and settings |
 | web/src/catalog.ts, web/src/people.ts and web/src/reading.ts | Offline catalog, bylines, player identities, source references and scroll restoration |
 | web/src/content and web/src/data | The bundled magazine and chapters |
@@ -70,13 +86,13 @@ The default build makes a personal test certificate in the builder’s private h
 
 ## Verification and limits
 
-Android v2/v3 signatures, alignment, manifest and packaged asset checks passed. The signing certificate SHA-256 is 1a50242eb31751d983f4032cfa5ae27671e52afff4065c8076b5e0123086b36f, identical to 0.2.0.
+Android v2/v3 signatures, alignment, manifest and packaged asset checks passed. The signing certificate SHA-256 is 1a50242eb31751d983f4032cfa5ae27671e52afff4065c8076b5e0123086b36f, identical to 0.3.0.
 
-Live Java refreshes returned nine published articles with 27 image references. A second issue was simulated. Chromium checked portrait and landscape opening screens, 22 reading pages, 57 boards and 79 player profiles. The upgrade test uses the previous web assets with the same browser storage. Set OLD_DIST to the extracted assets directory of 0.2.0 before running the navigation tests. Set OKUR_CATALOG to a synchronized catalog.json for the reader and navigation tests to exercise downloaded content.
+Live Java refreshes returned nine published articles with 27 image references. A second issue was simulated. Chromium checked portrait and landscape opening screens, 22 reading pages, 57 boards and 79 player profiles. The upgrade test uses the previous web assets with the same browser storage. Set OLD_DIST to the extracted assets directory of 0.3.0 before running the navigation tests. Set OKUR_CATALOG to a synchronized catalog.json for the reader and navigation tests to exercise downloaded content.
 
-Run `python3 -B tests/test_release.py` from the root for staging checks. The signed integration case uses the 0.2.0 and 0.3.0 APKs in this folder or its parent. Run `python3 -B tests/check_native.py android-json.jar Satranc-Okur-0.3.0.apk` with an Android-compatible org.json JVM jar such as com.vaadin.external.google:android-json:0.0.20131108.vaadin1. This runs the magazine checks and 84 offline updater checks. Add `--live NEW_DIRECTORY` for an optional live test. The mock classes in tests/sim stay outside the APK.
+Run `python3 -B tests/test_release.py` from the root for staging checks. The signed integration case uses the 0.3.0 and 0.3.1 APKs in this folder or its parent. Run `python3 -B tests/check_native.py android-json.jar Satranc-Okur-0.3.1.apk` with an Android-compatible org.json JVM jar such as com.vaadin.external.google:android-json:0.0.20131108.vaadin1. This runs the archive, magazine and 84 offline updater checks. The web archive tests replay each bundled score and simulate native responses for paging, retry and lookups by position. Add `--live NEW_DIRECTORY` for an optional live test. The mock classes in tests/sim stay outside the APK.
 
-No physical device or emulator was used. Check Android system bars, manual refresh, scheduled jobs, document export and installer confirmation on a device. The installer requires a configured feed and approved higher version for a complete test. Nothing was published.
+No physical device or emulator was used. Check Android system bars, an unbundled archive lookup, manual refresh, scheduled jobs, document export and installer confirmation on a device. The installer requires a configured feed and approved higher version for a complete test. Nothing was published.
 
 ## Attribution
 

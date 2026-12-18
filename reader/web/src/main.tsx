@@ -6,6 +6,7 @@ import './site.css';
 import './reader.css';
 import './navigation.css';
 import './edition.css';
+import './archive.css';
 
 history.scrollRestoration = 'manual';
 async function openReader() {

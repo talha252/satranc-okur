@@ -5,7 +5,7 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.app.json && vite build",
     "preview": "vite preview",
-    "test": "node tests/reader.mjs && node tests/navigation.mjs && node tests/sync.mjs"
+    "test": "node tests/reader.mjs && node tests/navigation.mjs && node tests/sync.mjs && node tests/mentions.mjs && node tests/archive.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -30,6 +30,6 @@
     "typescript": "^5.5.3",
     "vite": "^5.4.1"
   },
-  "version": "0.2.0",
+  "version": "0.3.1",
   "private": true
 }

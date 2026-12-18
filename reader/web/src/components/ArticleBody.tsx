@@ -18,7 +18,8 @@ import { watchVariationFix } from '@/lib/variation-fix';
 import { GLYPH_COLOR } from '@/components/FenDiagram';
 import { analysisGames, gamePath, gameTargets, linkAnnotations, type GameTarget } from '@/lib/game-targets.js';
 import { playerPath } from '@/people';
-import {linkedScore} from '@/catalog';
+import {linkedScore,articles} from '@/catalog';
+import {watchMentions} from '@/lib/mention-links';
 import MatchPicker from '@/components/MatchPicker';
 import ChampionTimeline from '@/components/ChampionTimeline';
 import type { SectionTarget } from '@/components/SectionLink';
@@ -709,6 +710,10 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
   // Curly quotes: yazı metni ve oyunların YORUMLARI (hamle metni değil). ChessPublica yorumları geç çizdiği için
   // gözlemci bağlanır; oyunlar hazır olunca son bir geçiş daha yapılır.
   const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const a=slug && articles.get('/'+slug+'/');
+    if(a && rootRef.current)return watchMentions(rootRef.current,a);
+  },[slug,chunks]);
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;

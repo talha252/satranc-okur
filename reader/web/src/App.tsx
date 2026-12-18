@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
+  Database,
   ArrowDown,
   ArrowRight,
   ArrowUp,
@@ -30,6 +31,8 @@ import {
 } from 'lucide-react';
 import Markdown from 'markdown-to-jsx';
 import ArticleBody from './components/ArticleBody';
+import Archive, {ArchiveList} from './Archive';
+import {mentionsFor, queryForGame, archivePath} from './lib/game-archive';
 import PhotoCredit, { PHOTO } from './components/PhotoCredit';
 import { articlePath, articleByOldSlug, catLabel, issueOf, type Article } from './data/articles';
 import {
@@ -518,6 +521,7 @@ function References({ a, shelf }: { a: Article; shelf: Shelf }) {
   const list = new URLSearchParams(useLocation().search).get('liste');
   const games = gamesFor(a);
   const links = sourcesFor(a);
+  const count = mentionsFor(a).length;
   const external = !games.length || list === 'kaynaklar';
   return (
     <div className="pad references">
@@ -535,11 +539,12 @@ function References({ a, shelf }: { a: Article; shelf: Shelf }) {
             ? [
                 ['oyunlar', 'Oyunlar', games.length],
                 ['kaynaklar', 'Kaynaklar', links.length],
+                ['arsiv', 'Arşiv', count],
               ]
-            : [['kaynaklar', 'Kaynaklar', links.length]]
+            : [['kaynaklar', 'Kaynaklar', links.length],['arsiv','Arşiv', count]]
         }
       />
-      {external ? (
+      {list === 'arsiv' ? <ArchiveList a={a}/> : external ? (
         links.map(([title, url], i) => (
           <a key={url} href={url} className="source-row">
             <span className="source-glyph">
@@ -590,6 +595,7 @@ function ArticleLinks({ a }: { a: Article }) {
         <Link2 size={17} />
         Kaynaklar
       </Link>
+      {!!mentionsFor(a).length && <Link to={path + '?liste=arsiv'}><Database size={16}/>Arşiv</Link>}
       {a.unlisted && (
         <Link to="/satranca-ilk-adim/" aria-label="İçindekiler">
           <Rows3 size={17} />
@@ -611,6 +617,7 @@ function PlayerLink({ name }: { name: string }) {
 }
 function GameHeader({ m }: { m: Match }) {
   const { article: a, game: g } = m;
+  const query = !m.reference && queryForGame(a.chunks,g);
   return (
     <header className="match-head">
       <div className="small-label">
@@ -639,6 +646,7 @@ function GameHeader({ m }: { m: Match }) {
           <ArrowUpRight size={15} />
         </a>
         <PositionLink />
+        {query && <Link className="match-archive" aria-label="Arşivde bul" title="Arşivde bul" to={archivePath(a,query)}><Database size={16}/></Link>}
       </div>
     </header>
   );
@@ -920,7 +928,7 @@ function About() {
     <div className="pad about-page">
       <Knight size={40} />
       <h1>Satranç Okur</h1>
-      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.3.0</p>
+      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.3.1</p>
       <p>
         Yazılar ve oyunlar çevrimdışı çalışır. Kayıtların ve okuma konumun bu cihazda kalır. Dış bağlantılar
         başka bir uygulamada açılır.
@@ -954,9 +962,10 @@ export default function App() {
   const author = authors.find((a) => a.path === page);
   const player = players.find((p) => p.path === page);
   const directory = page.startsWith('/dizin/') ? articles.get(page.slice('/dizin'.length)) : undefined;
+  const archive = page.startsWith('/arsiv/') ? articles.get(page.slice('/arsiv'.length)) : undefined;
   const updates = page === '/guncellemeler/';
   const contents = page === '/sayilar/';
-  const detail = !!a || !!author || !!player || !!directory || updates || contents || page === '/hakkinda/';
+  const detail = !!a || !!author || !!player || !!directory || !!archive || updates || contents || page === '/hakkinda/';
   const progress = usePosition(!!a && !m, page === '/' ? articlePath(edition(number).cover) : undefined);
   const shelf = {
     saved,
@@ -1042,7 +1051,7 @@ export default function App() {
                 <ArrowLeft />
               </button>
               <span className="tool-label">
-                {m
+                {archive ? 'Oyun arşivi' : m
                   ? 'Analiz'
                   : author
                     ? 'Yazarlar'
@@ -1080,7 +1089,7 @@ export default function App() {
               )}
               <div ref={progress} className="progress" />
             </div>
-            {a ? (
+            {archive ? <Archive key={page} a={archive}/> : a ? (
               <Reading key={page} a={a} m={m} />
             ) : author || player ? (
               <Profile key={page} author={author} player={player} shelf={shelf} />

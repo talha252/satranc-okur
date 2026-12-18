@@ -1,0 +1,44 @@
+/* The original article and its notes stay visible as typeset by the magazine. */
+.reader a.game-mention {
+  display:inline; color:inherit; font:inherit; text-decoration:underline dotted;
+  text-decoration-color:var(--accent); text-underline-offset:4px; cursor:pointer;
+}
+.reader a.game-mention::after {
+  content:"\00a0♞"; color:var(--accent); font-family:serif; font-size:.93em; vertical-align:baseline;
+}
+.reader a.game-mention:active {background:var(--box); color:var(--accent)}
+.reader .match-head .game-actions .match-archive {padding:0; width:40px; flex-shrink:0;}
+.reader .match-head .game-actions {flex-wrap:wrap;}
+.reader .archive-page {padding-block:32px 60px;}
+.archive-page .small-label,.archive-return,.archive-outcome,.archive-credit,.archive-outcome a,.archive-more,.archive-status,.archive-row,
+.archive-more > a,.archive-more > button,.archive-outcome span {display:flex; align-items:center; gap:8px;}
+.reader .archive-page h1 {font:460 clamp(29px,8.5vw,48px)/1.1 var(--serif);letter-spacing:-.04em;margin:17px 0 9px;}
+.archive-page h1 em {color:var(--accent);}
+.archive-context,.archive-status,.archive-note,.archive-row small {font:440 14px/1.5 var(--ui); color:var(--mute);}
+.archive-page h2 {font:475 23px/1.25 var(--serif);margin:32px 0 9px;}
+.reader .archive-row {gap:13px;min-height:76px; border-bottom:1px solid var(--line);padding:15px 0; font:550 16px/1.35 var(--ui);}
+.archive-row > span {flex:1;min-width:0;}
+.archive-row strong {display:block;font-weight:560;}
+.archive-row svg,.archive-outcome span,.archive-return svg,.archive-note a,.archive-more button {color:var(--accent);}
+.archive-row b {font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap;}
+.archive-row small {display:block;font-size:12.5px;margin-top:4px;}
+.archive-status {padding:27px 0 15px;}
+.archive-return {font:490 14px/1.5 var(--ui);padding:20px 0;gap:11px;}
+.archive-more {justify-content:space-between;font:550 14px/1.3 var(--ui);margin-block:11px;}
+.archive-more > * {min-height:44px;}
+.archive-more button:disabled {opacity:.4;}
+.archive-outcome {justify-content:center; margin:13px 0;gap:18px; color:var(--mute);font:500 13px/1.45 var(--ui);}
+.archive-outcome strong {font:570 16px var(--ui);color:var(--fg);}
+.archive-note {margin:14px 0;}
+.archive-credit {justify-content:center; padding:12px; font:470 13px/1.3 var(--ui);color:var(--mute);}
+.archive-study .archive-credit svg {color:var(--accent);}
+@media (max-width:390px){
+ .reader .match-head .game-actions a {padding-inline:8px;gap:3px;}
+ .reader .match-head .game-actions {gap:4px;}
+ .reader .article-actions a {padding-inline:10px;}
+ .reader .article-actions {gap:5px;}
+}
+@media (max-width:338px){
+ .reader .match-head .game-actions a {padding-inline:7px;font-size:12px;}
+ .reader .match-head .game-actions .match-archive {width:36px;}
+}

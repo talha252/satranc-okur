@@ -810,3 +810,22 @@ La Plata, 20 Ağustos 1970 · Simultane · 0–1
 Dergideki bağlantı   https://www.chessgames.com/perl/chessgame?gid=1279196
 Hamleler ve tarih   https://rafaelleitao.com/fischer-x-palermo/
 Bu kayıtta yalnızca oynanan hamleler yer alır. Yorumlar ve ek varyantlar dahil edilmemiştir.
+
+04  OYUN ARŞİVİ
+
+Oyuncu adları, tarihler ve hamleler kişisel çalışma için seçildi. Her oyunun
+kaydı, tahta üzerindeki Kaynak bağlantısından açılır. Harici yorumlar,
+değerlendirmeler, saat bilgileri ve yan varyantlar aktarılmadı. Ana hat
+yeniden oynatılarak denetlenir. İsimler ve hamle yazımı standartlaştırıldı.
+
+Lichess Broadcast · © Lichess · CC BY-SA 4.0
+https://database.lichess.org/#broadcasts
+https://creativecommons.org/licenses/by-sa/4.0/
+Bu kaynaktan uyarlanan oyun kayıtları aynı lisansla sunuluyor.
+
+Lichess Masters · https://explorer.lichess.org/masters
+PGN Mentor · https://www.pgnmentor.com/files.html
+Historic Chess Games · https://historicchessgames.com/terms/
+
+Arşiv araması yalnızca ilgili oyun açıldığında yapılır. Gerekirse Lichess'e
+tahta konumu ve yıl, PGN Mentor'a oyuncunun arşiv adı iletilir.

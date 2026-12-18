@@ -1,0 +1,110 @@
+[
+  {
+    "source": "https://historicchessgames.com/games/candidates-1950-bronstein-keres-103/",
+    "pgn": "[Event \"Candidats Tournament\"]\n[Site \"Budapest\"]\n[Date \"1950.??.??\"]\n[Round \"18\"]\n[White \"Bronstein, David I\"]\n[Black \"Keres, Paul\"]\n[Result \"1-0\"]\n\n1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5 7.Bb3 O-O 8.d4 d6 9.c3 Bg4 10.h3 Bxf3 11.Qxf3 exd4 12.Qd1 dxc3 13.Nxc3 Na5 14.Bc2 Re8 15.f4 b4 16.Nd5 Nxd5 17.Qxd5 c6 18.Qd3 g6 19.Kh1 Bf8 20.Rf1 Bg7 21.Bd2 c5 22.Ba4 Rf8 23.Rab1 Qb6 24.f5 Bd4 25.Qg3 Nc4 26.Bh6 Bg7 27.Bxg7 Kxg7 28.f6+ Kh8 29.Qg5 b3 30.axb3 Qb4 31.bxc4 Qxa4 32.Rf4 Qc2 33.Qh6 1-0"
+  },
+  {
+    "source": "https://historicchessgames.com/games/new-york-1924-alekhine-lasker-100/",
+    "pgn": "[Event \"New York\"]\n[Site \"New York\"]\n[Date \"1924.??.??\"]\n[Round \"?\"]\n[White \"Alekhine, Alexander\"]\n[Black \"Lasker, Emanuel\"]\n[Result \"0-1\"]\n\n1.d4 d5 2.c4 e6 3.Nf3 Nf6 4.Nc3 Nbd7 5.cxd5 exd5 6.Bf4 c6 7.e3 Nh5 8.Bd3 Nxf4 9.exf4 Bd6 10.g3 O-O 11.O-O Re8 12.Qc2 Nf8 13.Nd1 f6 14.Ne3 Be6 15.Nh4 Bc7 16.b4 Bb6 17.Nf3 Bf7 18.b5 Bh5 19.g4 Bf7 20.bxc6 Rc8 21.Qb2 bxc6 22.f5 Qd6 23.Ng2 Bc7 24.Rfe1 h5 25.h3 Nh7 26.Rxe8+ Rxe8 27.Re1 Rb8 28.Qc1 Ng5 29.Ne5 fxe5 30.Qxg5 e4 31.f6 g6 32.f4 hxg4 33.Be2 gxh3 34.Bh5 Rb2 35.Nh4 Qxf4 36.Qxf4 Bxf4 0-1"
+  },
+  {
+    "source": "https://historicchessgames.com/games/new-york-1924-lasker-alekhine-49/",
+    "pgn": "[Event \"New York\"]\n[Site \"New York\"]\n[Date \"1924.??.??\"]\n[Round \"?\"]\n[White \"Lasker, Emanuel\"]\n[Black \"Alekhine, Alexander\"]\n[Result \"1/2-1/2\"]\n\n1.Nf3 Nf6 2.d4 g6 3.Bf4 c5 4.c3 b6 5.Nbd2 cxd4 6.cxd4 Bb7 7.e3 Bg7 8.Bd3 O-O 9.O-O Nc6 10.h3 d6 11.Qe2 a6 12.Rfd1 Qb8 13.Bh2 Qa7 14.a3 Rac8 15.Rac1 b5 16.b4 Nd7 17.Nb3 Nb6 18.Rc2 Na4 19.Rdc1 Qa8 20.h4 Na7 21.h5 Be4 22.Ne1 Bxd3 23.Nxd3 Rxc2 24.Rxc2 Rc8 25.hxg6 hxg6 26.Na5 Nb6 27.Ne1 Qe4 28.Bg3 Rxc2 29.Qxc2 Qxc2 30.Nxc2 Kf8 1/2-1/2"
+  },
+  {
+    "source": "https://lichess.org/broadcast/marmaris-karya-im-2022/round-7/B2V4hHFt/NvD5c9am",
+    "pgn": "[Event \"Marmaris Karya IM 2022\"]\n[Date \"2022.01.23\"]\n[Round \"7\"]\n[White \"Inci, Okan\"]\n[Black \"Al Khatib, Ahmad\"]\n[Result \"1/2-1/2\"]\n\n1. d4 Nf6 2. Nf3 g6 3. c4 Bg7 4. Nc3 O-O 5. e4 d6 6. Be2 Qe8 7. O-O e5 8. dxe5 dxe5 9. b4 Bg4 10. b5 Bxf3 11. Bxf3 Qe6 12. Nd5 Rc8 13. Bg5 Nbd7 14. h3 h5 15. Be3 c6 16. bxc6 bxc6 17. Nxf6+ Nxf6 18. c5 Nd7 19. Qc2 Nf8 20. Be2 Qe7 21. Bc4 Ne6 22. Bxe6 Qxe6 23. Rab1 Rc7 24. Rfd1 Bf8 25. Qb3 Qxb3 26. Rxb3 f6 27. a4 Kf7 28. Kf1 Ke6 29. a5 Be7 30. a6 f5 31. f3 f4 32. Bf2 g5 33. Ke2 Rg8 34. Rdb1 Rgc8 35. Rb7 Kd7 36. Kd3 Rxb7 37. Rxb7+ Rc7 38. Rb3 Kc8 39. Kc4 Rd7 40. Rd3 Rxd3 41. Kxd3 Kd7 42. Kc4 Ke6 43. Be1 Bd8 44. Bc3 Bc7 45. Be1 Kf6 46. Kd3 Bd8 47. Kc4 Kg6 48. Kd3 Kh6 49. Bc3 Bc7 50. Be1 Kg6 51. Kc4 Kf6 52. Kd3 Kg7 53. Bc3 Kh7 54. Be1 Kh6 55. Ke2 Kg6 56. Bc3 Kf7 57. Kd3 Ke8 58. Kc4 Kf8 59. Kd3 Kg8 60. Ke2 Kf7 61. Kd3 Ke6 62. Kc4 Bd8 63. Be1 Kf6 64. Kd3 Bc7 65. Ke2 Kg6 66. Kd3 g4 67. hxg4 hxg4 68. Bh4 g3 69. Kc4 Kf7 70. Bg5 Kg6 71. Be7 Kf7 72. Bh4 Kg8 73. Be7 Kf7 74. Bh4 Ke8 75. Bf6 Kd7 76. Bh4 Ba5 77. Bf6 Ke6 78. Bh4 Kf7 79. Bg5 Bc7 80. Bh4 Kg8 81. Be7 Kf7 82. Bh4 Ke8 83. Bg5 Kd7 84. Bf6 Bb8 85. Bh4 Bc7 86. Bf6 Ke8 87. Bh4 Bd8 1/2-1/2"
+  },
+  {
+    "source": "https://lichess.org/broadcast/chesscom-rapid-chess-championship-2022--week-17/round-2-swiss/WzRDqyWK/wpq4p4ZU",
+    "pgn": "[Event \"Chess.com Rapid Chess Championship 2022 | Week 17\"]\n[Site \"Chess.com\"]\n[Date \"2022.06.04\"]\n[Round \"2\"]\n[White \"Sadhwani, Raunak\"]\n[Black \"Xu, Yinglun\"]\n[Result \"1-0\"]\n\n1. e4 c5 2. Nf3 d6 3. Bb5+ Bd7 4. Bxd7+ Nxd7 5. O-O Ngf6 6. Qe2 e6 7. b3 Be7 8. Bb2 O-O 9. c4 Re8 10. d4 d5 11. e5 Ne4 12. cxd5 exd5 13. Nbd2 Nxd2 14. Qxd2 Rc8 15. Rac1 Nf8 16. Rfd1 Qb6 17. Ba3 Red8 18. Rc2 Ne6 19. Rdc1 Rc6 20. dxc5 Bxc5 21. Bxc5 Rxc5 22. Rxc5 Nxc5 23. Nd4 g6 24. h4 Ne6 25. Nf3 d4 26. h5 d3 27. h6 Qb5 28. Rd1 Qd5 29. Qe3 Nd4 30. Ne1 Nf5 31. Qg5 d2 32. Nf3 Re8 33. Rxd2 Qc6 34. Rd8 Kf8 35. Qd2 a6 36. Ng5 1-0"
+  },
+  {
+    "source": "https://lichess.org/broadcast/fide-world-cup-2023-open-section/round-1-tiebreaks/JUTisVrY/1XktX3aH",
+    "pgn": "[Event \"FIDE World Cup 2023 Open Section\"]\n[Site \"Baku, Azerbaijan\"]\n[Date \"2023.08.01\"]\n[Round \"8.5\"]\n[White \"Brkic, Ante\"]\n[Black \"Matamoros Franco, Carlos S.\"]\n[Result \"1-0\"]\n\n1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nf6 5. h3 Nc6 6. Nf3 Nb4 7. Nc3 g6 8. Ne5 a6 9. a3 Nxd3+ 10. Qxd3 Bg7 11. Bf4 O-O 12. O-O Bf5 13. Qd2 Rc8 14. g4 Be6 15. f3 Ne8 16. Ne2 Nd6 17. c3 f6 18. Nd3 Bf7 19. Bh6 Nc4 20. Qc1 Qb6 21. Bxg7 Kxg7 22. Rf2 Rfe8 23. f4 Nd6 24. Qe3 Nc4 25. Qc1 Nd6 26. Ng3 Qb5 27. Qe3 Nc4 28. Qe2 Qc6 29. Re1 Qd6 30. Qf3 Bg8 31. h4 e5 32. fxe5 fxe5 33. dxe5 Nxe5 34. Qf4 Nc4 35. Qd4+ 1-0"
+  },
+  {
+    "source": "https://lichess.org/broadcast/european-individual-chess-championship-2024--boards-65/round-2/eido1hsK/zNfkYS6b",
+    "pgn": "[Event \"European Individual Chess Championship 2024 | Boards 65+\"]\n[Date \"2024.11.09\"]\n[Round \"2.72\"]\n[White \"Pirvulescu, Ekaterina\"]\n[Black \"Vagman, Roy\"]\n[Result \"0-1\"]\n\n1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nf6 5. h3 g6 6. Nf3 Nc6 7. O-O Bf5 8. Bxf5 gxf5 9. c4 dxc4 10. Nc3 Nd5 11. Qa4 Nb6 12. Qb5 e6 13. Ne5 Rc8 14. Nxc6 bxc6 15. Qe5 Rg8 16. Re1 Be7 17. Bf4 h5 18. Rac1 h4 19. Bh2 Kf8 20. Rc2 Qd7 21. a4 Nd5 22. Nd1 Nb4 23. Rxc4 Nd3 24. Qe2 Nxe1 25. Qxe1 Rxg2+ 26. Kxg2 Qd5+ 27. f3 Qxc4 28. Qe5 f6 29. Qe3 Kf7 30. Nc3 Rg8+ 31. Kf2 c5 0-1"
+  },
+  {
+    "source": "https://lichess.org/broadcast/tata-steel-chess-2025--masters/round-11/iAu6JSH1/JNQVLNZr",
+    "pgn": "[Event \"Tata Steel Chess 2025 | Masters\"]\n[Site \"Wijk aan Zee, Netherlands\"]\n[Date \"2025.01.31\"]\n[Round \"11.3\"]\n[White \"Keymer, Vincent\"]\n[Black \"Abdusattorov, Nodirbek\"]\n[Result \"1/2-1/2\"]\n\n1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nf6 5. h3 Nc6 6. Nf3 Nb4 7. Ne5 Nxd3+ 8. Qxd3 e6 9. Nc3 Bd7 10. O-O Rc8 11. Re1 Be7 12. Bg5 O-O 13. a4 Be8 14. a5 a6 15. Qd2 Qc7 16. Re3 Kh8 17. Nd3 Bb5 18. Ne5 Be8 19. Rf3 Ng8 20. Bf4 Qd8 21. Nd3 Nf6 22. Nc5 Bc6 23. b4 Ne4 24. N3xe4 dxe4 25. Rg3 Qd5 26. Re1 Qf5 27. c3 f6 28. h4 e5 29. dxe5 Rcd8 30. Qe3 Bxc5 31. bxc5 Rd3 32. Qc1 fxe5 33. Bxe5 Qxf2+ 34. Kh2 Rxg3 35. Bxg3 Qxc5 36. Bc7 Rf7 37. Qd2 h6 38. Bb6 Qe7 39. Qd8+ Qxd8 40. Bxd8 Rf2 41. Bb6 Ra2 42. h5 e3 43. Rxe3 Rxg2+ 44. Kh3 Kg8 45. Bd4 Rg1 46. Re7 Rg5 47. Kh4 Kf8 48. Rc7 Be4 49. Bb6 Kg8 50. Rc8+ Kh7 51. Rc7 Bf3 52. Bd4 Bxh5 53. Rxb7 Be2 54. Re7 Bf1 55. Rf7 Bc4 56. Re7 Bd3 57. Kh3 Bf5+ 58. Kh2 Rg4 59. Rc7 Bd3 60. Rc5 Bb5 61. Kh3 Rg6 62. Rc7 Bf1+ 63. Kh4 Bd3 64. Kh3 h5 65. Rc5 Be2 66. Re5 Bf3 67. Re3 Bd1 68. Re1 Bg4+ 69. Kh4 Kg8 70. Re5 Rd6 71. Re7 Rg6 72. Re5 Rc6 73. Re7 g6 74. Rb7 Re6 75. Kg5 Bf5 76. Rb6 Kf7 77. Rxe6 Kxe6 1/2-1/2"
+  },
+  {
+    "source": "https://lichess.org/broadcast/norway-chess-open-2025--gm/round-5/N7Sk6sem/3IPwtL2E",
+    "pgn": "[Event \"Norway Chess Open 2025 | GM\"]\n[Site \"Gunnar Warebergs gate 15, 4021 Stavanger\"]\n[Date \"2025.05.29\"]\n[Round \"5.15\"]\n[White \"Eliseev, Sergey\"]\n[Black \"Pubantz, Jan\"]\n[Result \"1/2-1/2\"]\n\n1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nf6 5. h3 Nc6 6. Nf3 Nb4 7. Ne5 Nxd3+ 8. Qxd3 e6 9. Nc3 Be7 10. h4 Nd7 11. Qg3 Nxe5 12. dxe5 g6 13. h5 g5 14. f4 h6 15. fxg5 Bxg5 16. Bxg5 Qxg5 17. Qxg5 hxg5 18. Nd1 f5 19. exf6 e5 20. Nf2 Kf7 21. c4 Be6 22. cxd5 Bxd5 23. Ng4 Bxg2 24. Rh2 Be4 25. Kf2 Rad8 26. Re1 Bf5 27. Kg3 Rd4 28. Nxe5+ Kxf6 29. h6 Rh4 30. Rf2 Rf4 31. Rxf4 gxf4+ 32. Kxf4 Rxh6 33. Nf3 Be6 34. a3 Rh5 35. Nd4 Bd5 36. Re2 Rh4+ 37. Ke3 Rh3+ 38. Kd2 Bc4 39. Re3 Rxe3 40. Kxe3 Ke5 41. Nf3+ Kd6 42. Kd4 Bd5 43. Ne5 Bh1 44. b4 a6 45. Nc4+ Kc6 46. a4 Kc7 47. Kc5 Bc6 48. Nb6 Bg2 49. a5 Bh1 50. Nc4 Bg2 51. Ne3 Bh1 52. Nf5 Bg2 53. Ng7 Bh1 54. Ne6+ Kd7 55. Nf4 Kc7 1/2-1/2"
+  },
+  {
+    "source": "https://lichess.org/broadcast/11-uluslararasi-cesme-ack-satranc-turnuvasi-11th-cesme-open/round-9/umZ7YnSm/S4RvtHia",
+    "pgn": "[Event \"11. Uluslararasi Çeşme Açık Satranç Turnuvasi (11th Çeşme Open)\"]\n[Date \"2025.06.29\"]\n[Round \"9.9\"]\n[White \"Saulina, Varvara\"]\n[Black \"Dogan, Nazmi Can\"]\n[Result \"1/2-1/2\"]\n\n1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 5. c3 Nf6 6. h3 e5 7. dxe5 Nxe5 8. Nf3 Nxd3+ 9. Qxd3 Bd6 10. O-O O-O 11. Bg5 h6 12. Bh4 g5 13. Bg3 Bxg3 14. fxg3 Ne4 15. Nd4 f5 16. Nd2 Qd6 17. Rf3 Bd7 18. Raf1 Qe5 19. N2b3 a5 20. Nc2 Ra6 21. Nbd4 Rb6 22. b3 Rbf6 23. Ne2 Rb6 24. Ne3 Rd6 25. Kh2 b5 26. Rd1 Re8 27. Qd4 g4 28. hxg4 Ng5 29. Rd3 Nxf3+ 30. gxf3 fxg4 31. fxg4 Qxd4 32. Nxd4 Rf6 33. Ndf5 Bxf5 34. gxf5 Re4 35. g4 h5 36. g5 Rxe3 37. Rxe3 Rxf5 38. Kg3 Rxg5+ 39. Kf4 Rg2 1/2-1/2"
+  },
+  {
+    "source": "https://lichess.org/broadcast/fide-grand-prix-2022-leg-1--group-stage/round-3/PpE0JD7Z/C5bLRzqj",
+    "pgn": "[Event \"FIDE Worldchess Grand Prix Berlin 2022\"]\n[Site \"Berlin, Germany\"]\n[Date \"2022.02.06\"]\n[Round \"3.6\"]\n[White \"Aronian, Levon\"]\n[Black \"Keymer, Vincent\"]\n[Result \"1-0\"]\n\n1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nf6 5. h3 Nc6 6. Nf3 Nb4 7. Nc3 g6 8. Ne5 a6 9. O-O Bg7 10. Re1 O-O 11. Bg5 Nxd3 12. cxd3 Qb6 13. Nf3 e6 14. Na4 Qd6 15. Qd2 a5 16. Rac1 Bd7 17. Nc5 b6 18. Bf4 Qe7 19. Nxd7 Nxd7 20. Rc7 Rfc8 21. Rec1 Qd8 22. Qc2 Rxc7 23. Qxc7 Qxc7 24. Rxc7 Rd8 25. Rb7 Kf8 26. Bd6+ Ke8 27. Ne5 Bxe5 28. dxe5 Rc8 29. d4 Kd8 30. Ra7 Rc4 31. b3 Rc1+ 32. Kh2 h6 33. Kg3 Rc3+ 34. f3 Rc6 35. h4 Rc8 36. h5 Rc6?! 37. Kh4 Rc8 38. g4 Ke8?! 39. f4 Kd8 40. hxg6 fxg6 41. g5 h5 42. f5 1-0"
+  },
+  {
+    "source": "https://lichess.org/broadcast/grenke-chess-festival-2026--grenke-open-a/round-3/slwwKoVh/b4kexVBa",
+    "pgn": "[Event \"Grenke Chess Festival 2026 Open\"]\n[Site \"https://lichess.org/broadcast/grenke-chess-festival-2026--grenke-open-a/round-3/slwwKoVh/b4kexVBa\"]\n[Date \"2026.04.03\"]\n[Round \"3.38\"]\n[White \"Garner, Isaac\"]\n[Black \"Selbes, Tamer Tarik\"]\n[Result \"1/2-1/2\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7 5. Nc3 d6 6. a3 O-O 7. Ba2 a5 8. h3 a4 9. Be3 Ra5 10. Bd2 b5 11. O-O Bd7 12. Re1 h6 13. Qc1 Kh7 14. Nd5 1/2-1/2"
+  },
+  {
+    "source": "https://lichess.org/broadcast/grenke-chess-festival-2026--grenke-open-a/round-4/93Fzj5U6/t7PHKCaO",
+    "pgn": "[Event \"Grenke Chess Festival 2026 Open\"]\n[Site \"https://lichess.org/broadcast/grenke-chess-festival-2026--grenke-open-a/round-4/93Fzj5U6/t7PHKCaO\"]\n[Date \"2026.04.04\"]\n[Round \"4.60\"]\n[White \"Selbes, Tamer Tarik\"]\n[Black \"Brilej, Jaka\"]\n[Result \"0-1\"]\n\n1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. g3 Nc6 5. d3 g6 6. Bg2 Bg7 7. O-O O-O 8. Re1 e5 9. a3 a5 10. a4 h6 11. Na3 Be6 12. Nb5 d5 13. exd5 Nxd5 14. Nd2 Nde7 15. Ne4 b6 16. f4 Kh7 17. Ned6 exf4 18. Bxf4 Bd5? 19. g4?? Bxg2 20. Kxg2 f5 21. Qb3?! fxg4 22. Qc4?! Qd7?! 23. Bg3 Nf5 24. Re6?? Ne5 25. Rxe5 Bxe5 26. Re1 Bxg3 27. hxg3 Nxd6 28. Qd5 Rad8 29. Re6 Qf7 0-1"
+  },
+  {
+    "source": "https://explorer.lichess.org/masters/pgn/6917OAdp",
+    "pgn": "[Event \"TCh-TUR Super League 2023\"]\n[Site \"Ankara TUR\"]\n[Date \"2023.07.17\"]\n[Round \"8.2\"]\n[White \"Caglar, Sila\"]\n[Black \"Salimova, Nurgyul\"]\n[Result \"0-1\"]\n\n1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nf6 5. c3 Bg4 6. Qb3 Qc7 7. h3 Bh5 8. Ne2 Bxe2 9. Bf4 Qd7 10. Bxe2 Nc6 11. Nd2 e6 12. Nf3 Bd6 13. Bxd6 Qxd6 14. Qxb7 Rb8 15. Qa6 O-O 16. Rb1 Ne4 17. O-O f5 18. Qd3 g5 19. b4 Rbc8 20. Rbc1 Rc7 21. a3 Ne7 22. c4 dxc4 23. Rxc4 Nd5 24. Rxc7 Qxc7 25. Qa6 Rf6 26. Ne5 Nf4 27. Bb5 g4 28. Qc6 Qxc6 29. Nxc6 gxh3 30. g3 Nd5 31. Bd3 Nd2 32. Rc1 Nf3+ 33. Kh1 h5 34. Be2 Ng5 35. Bxh5 Rh6 36. Be2 Ne4 37. Rf1 Nd2 38. Rd1 Ne4 39. Rf1 h2 40. Kg2 Nxf2 41. Kxf2 h1=Q 42. Rxh1 Rxh1 43. Nxa7 Nc3 44. Bc4 Kf7 45. Nc6 Ra1 46. b5 Ne4+ 47. Ke2 Nxg3+ 48. Kf3 Rxa3+ 49. Kf4 Kf6 0-1"
+  },
+  {
+    "source": "https://explorer.lichess.org/masters/pgn/9IkQ67ze",
+    "pgn": "[Event \"Rubinstein Memorial 20th\"]\n[Site \"Polanica Zdroj\"]\n[Date \"1982.??.??\"]\n[Round \"5\"]\n[White \"Vogt, Lothar\"]\n[Black \"Foisor, Ovidiu Doru\"]\n[Result \"1-0\"]\n\n1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 d6 6. g4 h6 7. Rg1 Be7 8. Be3 Nc6 9. Be2 a6 10. Qd2 Nxd4 11. Qxd4 e5 12. Qd3 Be6 13. O-O-O Nd7 14. Nd5 Bg5 15. Kb1 Rc8 16. f4 exf4 17. Nxf4 Bc4 18. Qd2 Ne5 19. b3 Bxe2 20. Qxe2 O-O 21. Nd5 Re8 22. Bb6 Qd7 23. Bf2 Bd8 24. h4 Ng6 25. g5 h5 26. Qxh5 Rxe4 27. Qf3 Qe6 28. h5 Nf8 29. Rge1 Re5 30. Bg3 Qh3 31. Rf1 Rxg5 32. Qxf7+ Kh7 33. Qxf8 Rxg3 34. h6 Bh4 35. hxg7 Rxg7 36. Rh1 1-0"
+  },
+  {
+    "source": "https://explorer.lichess.org/masters/pgn/UDBF6Xm0",
+    "pgn": "[Event \"Kislovodsk tt\"]\n[Site \"Kislovodsk\"]\n[Date \"1982.??.??\"]\n[Round \"1\"]\n[White \"Kholmov, Ratmir D\"]\n[Black \"Beliavsky, Alexander G\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Bxc6 dxc6 7. d3 Nd7 8. Nbd2 O-O 9. Nc4 Bf6 10. b3 Re8 11. Bb2 c5 12. a4 b6 13. h3 Rb8 14. Nh2 b5 15. axb5 axb5 16. Ne3 Bg5 17. Qe2 Nf8 18. Nf3 Bf4 19. Nd5 Ng6 20. Ra7 Bh6 21. Rfa1 Bb7 22. Ne3 Bxe3 23. Qxe3 c4 24. dxc4 bxc4 25. b4 Qd6 26. Bc3 f6 27. Nd2 Nf4 28. Kh2 Red8 29. g3 Ne6 30. Nxc4 Qd7 31. Na5 Ba8 32. h4 g5 33. Nb3 gxh4 34. gxh4 Kh8 35. Rg1 Rg8 36. Raa1 Qf7 37. Qf3 Nf4 38. Nc5 Rg6 39. Rxg6 Qxg6 40. Rg1 Qh6 41. Rg4 Bc6 42. Bd2 f5 43. Bxf4 fxg4 44. Bxe5+ Kg8 45. Qxg4+ Qg6 46. Qxg6+ hxg6 47. c3 Rc8 48. Kg3 1-0"
+  },
+  {
+    "source": "https://explorer.lichess.org/masters/pgn/gGipmcqE",
+    "pgn": "[Event \"14th Teplice Open 2019\"]\n[Site \"Teplice CZE\"]\n[Date \"2019.06.20\"]\n[Round \"6.3\"]\n[White \"Movsesian, S.\"]\n[Black \"Plat, V.\"]\n[Result \"1-0\"]\n\n1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 e6 5. Nc3 d6 6. g4 Be7 7. Be3 a6 8. Rg1 h6 9. Qd2 Nf6 10. Be2 Nxd4 11. Qxd4 e5 12. Qd3 Be6 13. O-O-O Rc8 14. Kb1 Qa5 15. Nd5 Nxd5 16. exd5 Bd7 17. f4 exf4 18. Bxf4 Qa4 19. Qe3 Qxc2+ 20. Ka1 Qc5 21. Qe4 Qb6 22. Rgf1 Kf8 23. Be3 Qd8 24. Bd4 Kg8 25. Bd3 Bf8 26. Qf3 Be8 27. Rde1 Be7 28. Bb6 Qxb6 29. Rxe7 Qd8 30. Rxf7 Rc1+ 31. Rxc1 Bxf7 32. Bf5 1-0"
+  },
+  {
+    "source": "https://explorer.lichess.org/masters/pgn/80qbPLMC",
+    "pgn": "[Event \"9th Masters Final 2016\"]\n[Site \"Bilbao ESP\"]\n[Date \"2016.07.15\"]\n[Round \"3.2\"]\n[White \"Carlsen, M.\"]\n[Black \"Karjakin, Sergey\"]\n[Result \"1-0\"]\n\n1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. Be2 g6 5. O-O Bg7 6. Bb5+ Nc6 7. d4 Qb6 8. Ba4 cxd4 9. cxd4 O-O 10. d5 Nb8 11. Nc3 Bg4 12. h3 Bxf3 13. Qxf3 Nbd7 14. Rb1 Rfc8 15. Bc2 Ne5 16. Qe2 Nfd7 17. Bg5 h6 18. Bh4 g5 19. Bg3 Qa6 20. Qd1 Rc4 21. Kh1 Rac8 22. f4 gxf4 23. Bxf4 Qb6 24. Qh5 Nf6 25. Qf5 Qd8 26. Bb3 Rd4 27. Bxe5 dxe5 28. Rbd1 Qd7 29. Qf3 Rb4 30. Rd2 Rf8 31. g4 a5 32. Rg2 Nh7 33. h4 Rb6 34. g5 Kh8 35. Rfg1 f5 36. Qh3 Rb4 37. gxh6 Bxh6 38. Qg3 Nf6 39. Qg6 Ng4 40. Rxg4 1-0"
+  },
+  {
+    "source": "https://explorer.lichess.org/masters/pgn/8y5qWUll",
+    "pgn": "[Event \"Interpolis\"]\n[Site \"Tilburg\"]\n[Date \"1982.09.30\"]\n[Round \"1\"]\n[White \"Portisch, Lajos\"]\n[Black \"Browne, Walter S\"]\n[Result \"0-1\"]\n\n1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 c5 5. Bd3 Nc6 6. Nf3 Bxc3+ 7. bxc3 d6 8. e4 e5 9. h3 h6 10. Be3 b6 11. d5 Ne7 12. Nd2 Ng6 13. g3 O-O 14. Kf1 Ne8 15. Kg2 Ne7 16. f3 f5 17. exf5 Bxf5 18. Ne4 Nf6 19. a4 a5 20. Rb1 Rb8 21. Qc2 Nxe4 22. fxe4 Bd7 23. Ra1 Qe8 24. Be2 Qg6 25. Kh2 Kh8 26. Rhf1 Ng8 27. g4 Rxf1 28. Rxf1 Nf6 29. Bf3 Rf8 30. Qb3 Nxg4+ 31. hxg4 Bxg4 32. Bg2 Rxf1 33. Bxf1 Qxe4 34. Bf2 Qf4+ 35. Kg1 Qc1 36. Kg2 e4 37. Qa2 Bf3+ 0-1"
+  },
+  {
+    "source": "https://explorer.lichess.org/masters/pgn/COlw0MQ9",
+    "pgn": "[Event \"WCh 2016\"]\n[Site \"New York USA\"]\n[Date \"2016.11.11\"]\n[Round \"1\"]\n[White \"Carlsen, M.\"]\n[Black \"Karjakin, Sergey\"]\n[Result \"1/2-1/2\"]\n\n1. d4 Nf6 2. Bg5 d5 3. e3 c5 4. Bxf6 gxf6 5. dxc5 Nc6 6. Bb5 e6 7. c4 dxc4 8. Nd2 Bxc5 9. Ngf3 O-O 10. O-O Na5 11. Rc1 Be7 12. Qc2 Bd7 13. Bxd7 Qxd7 14. Qc3 Qd5 15. Nxc4 Nxc4 16. Qxc4 Qxc4 17. Rxc4 Rfc8 18. Rfc1 Rxc4 19. Rxc4 Rd8 20. g3 Rd7 21. Kf1 f5 22. Ke2 Bf6 23. b3 Kf8 24. h3 h6 25. Ne1 Ke7 26. Nd3 Kd8 27. f4 h5 28. a4 Rd5 29. Nc5 b6 30. Na6 Be7 31. Nb8 a5 32. Nc6+ Ke8 33. Ne5 Bc5 34. Rc3 Ke7 35. Rd3 Rxd3 36. Kxd3 f6 37. Nc6+ Kd6 38. Nd4 Kd5 39. Nb5 Kc6 40. Nd4+ Kd6 41. Nb5+ Kd7 42. Nd4 Kd6 1/2-1/2"
+  },
+  {
+    "source": "https://explorer.lichess.org/masters/pgn/TBFOamfl",
+    "pgn": "[Event \"WCh 2016\"]\n[Site \"New York USA\"]\n[Date \"2016.11.24\"]\n[Round \"10\"]\n[White \"Carlsen, M.\"]\n[Black \"Karjakin, Sergey\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 Bc5 5. c3 O-O 6. Bg5 h6 7. Bh4 Be7 8. O-O d6 9. Nbd2 Nh5 10. Bxe7 Qxe7 11. Nc4 Nf4 12. Ne3 Qf6 13. g3 Nh3+ 14. Kh1 Ne7 15. Bc4 c6 16. Bb3 Ng6 17. Qe2 a5 18. a4 Be6 19. Bxe6 fxe6 20. Nd2 d5 21. Qh5 Ng5 22. h4 Nf3 23. Nxf3 Qxf3+ 24. Qxf3 Rxf3 25. Kg2 Rf7 26. Rfe1 h5 27. Nf1 Kf8 28. Nd2 Ke7 29. Re2 Kd6 30. Nf3 Raf8 31. Ng5 Re7 32. Rae1 Rfe8 33. Nf3 Nh8 34. d4 exd4 35. Nxd4 g6 36. Re3 Nf7 37. e5+ Kd7 38. Rf3 Nh6 39. Rf6 Rg7 40. b4 axb4 41. cxb4 Ng8 42. Rf3 Nh6 43. a5 Nf5 44. Nb3 Kc7 45. Nc5 Kb8 46. Rb1 Ka7 47. Rd3 Rc7 48. Ra3 Nd4 49. Rd1 Nf5 50. Kh3 Nh6 51. f3 Rf7 52. Rd4 Nf5 53. Rd2 Rh7 54. Rb3 Ree7 55. Rdd3 Rh8 56. Rb1 Rhh7 57. b5 cxb5 58. Rxb5 d4 59. Rb6 Rc7 60. Nxe6 Rc3 61. Nf4 Rhc7 62. Nd5 Rxd3 63. Nxc7 Kb8 64. Nb5 Kc8 65. Rxg6 Rxf3 66. Kg2 Rb3 67. Nd6+ Nxd6 68. Rxd6 Re3 69. e6 Kc7 70. Rxd4 Rxe6 71. Rd5 Rh6 72. Kf3 Kb8 73. Kf4 Ka7 74. Kg5 Rh8 75. Kf6 1-0"
+  },
+  {
+    "source": "https://explorer.lichess.org/masters/pgn/TTOqflCh",
+    "pgn": "[Event \"WCh 2016\"]\n[Site \"New York USA\"]\n[Date \"2016.11.21\"]\n[Round \"8\"]\n[White \"Carlsen, M.\"]\n[Black \"Karjakin, Sergey\"]\n[Result \"0-1\"]\n\n1. d4 Nf6 2. Nf3 d5 3. e3 e6 4. Bd3 c5 5. b3 Be7 6. O-O O-O 7. Bb2 b6 8. dxc5 Bxc5 9. Nbd2 Bb7 10. Qe2 Nbd7 11. c4 dxc4 12. Nxc4 Qe7 13. a3 a5 14. Nd4 Rfd8 15. Rfd1 Rac8 16. Rac1 Nf8 17. Qe1 Ng6 18. Bf1 Ng4 19. Nb5 Bc6 20. a4 Bd5 21. Bd4 Bxc4 22. Rxc4 Bxd4 23. Rdxd4 Rxc4 24. bxc4 Nf6 25. Qd2 Rb8 26. g3 Ne5 27. Bg2 h6 28. f4 Ned7 29. Na7 Qa3 30. Nc6 Rf8 31. h3 Nc5 32. Kh2 Nxa4 33. Rd8 g6 34. Qd4 Kg7 35. c5 Rxd8 36. Nxd8 Nxc5 37. Qd6 Qd3 38. Nxe6+ fxe6 39. Qe7+ Kg8 40. Qxf6 a4 41. e4 Qd7 42. Qxg6+ Qg7 43. Qe8+ Qf8 44. Qc6 Qd8 45. f5 a3 46. fxe6 Kg7 47. e7 Qxe7 48. Qxb6 Nd3 49. Qa5 Qc5 50. Qa6 Ne5 51. Qe6 h5 52. h4 a2 0-1"
+  },
+  {
+    "source": "https://explorer.lichess.org/masters/pgn/VYrCgd58",
+    "pgn": "[Event \"URS-ch47\"]\n[Site \"Minsk\"]\n[Date \"1979.12.??\"]\n[Round \"2\"]\n[White \"Tal, Mihail\"]\n[Black \"Geller, Efim P\"]\n[Result \"1/2-1/2\"]\n\n1. e4 c5 2. Nf3 d6 3. Bb5+ Bd7 4. Bxd7+ Nxd7 5. O-O Ngf6 6. Qe2 e6 7. b3 Be7 8. Bb2 O-O 9. c4 Re8 10. d4 cxd4 11. Nxd4 Qb6 12. Rd1 Nc5 13. Nc3 Rad8 14. Rab1 Bf8 15. Qf3 a6 16. Rd2 d5 17. cxd5 exd5 18. Nxd5 Nxd5 19. exd5 Qg6 20. Nf5 Ne4 21. Rd4 Ng5 22. Qd3 Re5 23. Ng3 Qxd3 24. Rxd3 Rexd5 25. Rxd5 Rxd5 26. Re1 1/2-1/2"
+  },
+  {
+    "source": "https://explorer.lichess.org/masters/pgn/rgbmOh0F",
+    "pgn": "[Event \"EU-chT (Men) 08th\"]\n[Site \"Plovdiv\"]\n[Date \"1983.??.??\"]\n[Round \"2.1\"]\n[White \"Karpov, Anatoly\"]\n[Black \"Timman, Jan H\"]\n[Result \"1/2-1/2\"]\n\n1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e6 6. g4 h6 7. Rg1 Nc6 8. Be3 a6 9. Qe2 Nxd4 10. Bxd4 e5 11. Be3 Be6 12. h4 g6 13. g5 hxg5 14. hxg5 Nh5 15. O-O-O Nf4 16. Bxf4 exf4 17. Nd5 Bg7 18. Qf3 Bxd5 19. Rxd5 Qb6 20. c3 Be5 21. Bc4 Rh2 22. Rd2 Qc7 23. Bd5 O-O-O 24. Rh1 Rxh1+ 25. Qxh1 Rh8 26. Qd1 Rh2 27. a3 Rg2 28. Qb3 Rxg5 29. Bxf7 Rg1+ 30. Kc2 Kb8 31. Be6 Ka7 32. f3 Rf1 33. Bg4 Qc5 34. Qb4 Qxb4 35. axb4 Rh1 36. Rg2 g5 37. Kb3 b5 38. Bf5 Bf6 39. e5 Bxe5 40. Rxg5 Kb6 41. Be4 Rh8 42. Rf5 Rd8 43. Bd5 a5 44. bxa5+ Kxa5 45. Rf7 Rc8 46. Ka3 Kb6 47. Kb4 Rc5 48. Be6 d5 49. Rd7 Kc6 50. Kb3 Bd6 51. Rh7 Be5 52. Bf5 Kb6 53. Rd7 Kc6 54. Bg4 Bd6 55. Rh7 Be5 56. Rh6+ Kc7 57. Rh7+ Kc6 58. Rf7 Bd6 59. Bd7+ Kb6 60. Be8 Rc8 61. Rf6 Rxe8 62. Rxd6+ Kc5 63. Rf6 Re3 64. Rxf4 b4 65. Rxb4 Rxf3 66. Ka4 Rf8 67. Rh4 Ra8+ 68. Kb3 Rg8 69. Kc2 Rg2+ 70. Kb1 Kc6 71. Ka2 Rf2 72. Ka3 Rg2 73. Rh8 Kc7 74. b4 Rg3 75. Kb2 Rf3 76. Kc2 Rg3 77. Rh6 Rf3 78. b5 Rg3 79. Rc6+ Kd7 1/2-1/2"
+  },
+  {
+    "source": "https://www.pgnmentor.com/players/Grischuk/",
+    "pgn": "[Event \"3rd Int\"]\n[Site \"Torshavn FAI\"]\n[Date \"2000.10.10\"]\n[Round \"5\"]\n[White \"Grischuk,A\"]\n[Black \"Ponomariov,R\"]\n[Result \"1-0\"]\n[WhiteElo \"2606\"]\n[BlackElo \"2630\"]\n[ECO \"B04\"]\n\n1.e4 Nf6 2.e5 Nd5 3.d4 d6 4.Nf3 g6 5.Bc4 Nb6 6.Bb3 Bg7 7.a4 a5 8.Ng5 e6 9.f4 dxe5\n10.fxe5 c5 11.c3 cxd4 12.O-O O-O 13.cxd4 Nc6 14.Nf3 f6 15.Nc3 fxe5 16.Bg5 Qd7\n17.dxe5 Nxe5 18.Nxe5 Rxf1+ 19.Qxf1 Qd4+ 20.Kh1 Qxe5 21.Bd8 Qc5 22.Ne4 Qb4\n23.Ng5 Kh8 24.Qf7 Bd7 25.Bxe6 Rxd8 26.Qg8+ Rxg8 27.Nf7+  1-0\n"
+  },
+  {
+    "source": "https://www.pgnmentor.com/players/Gelfand/",
+    "pgn": "[Event \"EUCup Gr4\"]\n[Site \"Berlin\"]\n[Date \"1996.??.??\"]\n[Round \"2\"]\n[White \"Gelfand, Boris\"]\n[Black \"Kramnik, Vladimir\"]\n[Result \"0-1\"]\n[WhiteElo \"2665\"]\n[BlackElo \"2765\"]\n[ECO \"D45\"]\n\n1.d4 d5 2.c4 c6 3.Nc3 Nf6 4.Nf3 e6 5.e3 Nbd7 6.Qc2 Bd6 7.g4 Bb4 8.Bd2 Qe7\n9.a3 Bxc3 10.Bxc3 b6 11.Bd3 Ba6 12.Qa4 dxc4 13.Qxa6 cxd3 14.Qxd3 O-O 15.g5 Nd5\n16.Bd2 f5 17.O-O-O c5 18.Kb1 b5 19.Qxb5 Rab8 20.Qa5 Rb3 21.Ka2 Rfb8 22.Rb1 e5\n23.Rhc1 Qe6 24.Ka1 exd4 25.Rxc5 Nxc5 26.Qxc5 Nc3 27.Nxd4 Rxb2 28.Rxb2 Qa2+  0-1\n"
+  },
+  {
+    "source": "https://www.pgnmentor.com/players/Gligoric/",
+    "pgn": "[Event \"Candidats Tournament\"]\n[Site \"Bled/Zagreb/Belgrade\"]\n[Date \"1959.??.??\"]\n[Round \"25\"]\n[White \"Gligoric, Svetozar\"]\n[Black \"Fischer, Robert James\"]\n[Result \"1/2-1/2\"]\n[WhiteElo \"\"]\n[BlackElo \"\"]\n[ECO \"B99\"]\n\n1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6 6.Bg5 e6 7.f4 Be7 8.Qf3 Qc7\n9.O-O-O Nbd7 10.g4 b5 11.Bxf6 gxf6 12.f5 Ne5 13.Qh3 O-O 14.Nce2 Kh8 15.Nf4 Rg8\n16.Rg1 d5 17.fxe6 dxe4 18.Nd5 Qc5 19.Nxe7 Qxe7 20.Nf5 Qxe6 21.Qh6 Bd7 22.Rd6 Nxg4\n23.Rxg4 Qxf5 24.Rxg8+ Rxg8 25.Rxf6 Qd5 26.Rd6 Qf5 27.Rf6 Qg5+ 28.Qxg5 Rxg5\n29.Rxf7 Bg4 30.Kd2 Bf3 31.Ke3 Rg1 32.Bh3 Re1+ 33.Kf4 Bd1 34.Ke5 e3 35.Bf5 Rg1\n36.Rxh7+ Kg8 37.Rc7 Bg4 38.Bxg4 Rxg4 39.Rc3 e2 40.Re3 Rg2 41.Kd4 e1=Q 42.Rxe1 Rxc2\n43.Rb1 Kf7 44.a3 Ke6 45.b3 Rxh2 46.Kc5 Kd7 47.Kb6 Ra2 48.Kxa6 Rxa3+ 49.Kb7 Kd6\n50.Kb6 Kd7 51.b4 Rh3 52.Rc1 Rh8 53.Kxb5 Rb8+ 54.Ka4 Ra8+ 55.Kb3 Rc8 56.Rxc8 Kxc8\n57.Kc4 Kb8  1/2-1/2\n"
+  }
+]

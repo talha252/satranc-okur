@@ -107,7 +107,7 @@ public class UpdateReleaseTest {
         try {
             status = 200;
             body = Files.readAllBytes(Paths.get(args[0]));
-            UpdateRelease full = new UpdateRelease(ID, FEED, ID, 3, "0.3.0", "3.apk", args[1], body.length);
+            UpdateRelease full = new UpdateRelease(ID, FEED, ID, 4, "0.3.1", "4.apk", args[1], body.length);
             full.download(dest);
             assertTrue(Arrays.equals(Files.readAllBytes(dest.toPath()),body));
             body[body.length-1]^=1;

@@ -302,6 +302,7 @@ public final class MainActivity extends Activity {
             for (String segment : path.split("/")) {
                 if (segment.equals(".") || segment.equals("..")) return missing();
             }
+            if (path.startsWith("/archive-data/")) return ArchiveRequests.handle(MainActivity.this, request);
             String file = path.substring(1);
             // SPA routes use the root document. Missing scripts and images must still return 404.
             if (file.isEmpty() || request.isForMainFrame() &&

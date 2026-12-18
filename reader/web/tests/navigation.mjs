@@ -125,7 +125,7 @@ async function upgrade(dir) {
   await p.reload();
   await expect(p.locator('.tabs a')).toHaveCount(Number(process.env.OLD_TABS || 5));
   await p.locator('.cover .mark').tap();
-  await p.locator('.cta').tap();
+  await p.locator('#headline a').tap();
   await p.locator('.toolbar .aa').tap();
   await p.locator('button.paper').tap();
   await p.locator('[aria-label="Kapat"]').tap();

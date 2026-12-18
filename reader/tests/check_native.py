@@ -33,7 +33,11 @@ with TemporaryDirectory() as tmp:
     out = Path(tmp)
     feed, updater, sim = out / 'magazine', out / 'updates', out / 'sim'
     compile_java(feed, [args.json_jar], [app / 'Publication.java', app / 'MagazineFeed.java',
+                                        app / 'GameArchive.java', app / 'MasterLookup.java',
+                                        tests / 'GameArchiveTest.java', tests / 'MasterLookupTest.java',
                                         tests / 'PublicationTest.java', tests / 'MagazineFeedTest.java'])
+    check('GameArchiveTest', [feed, args.json_jar])
+    check('MasterLookupTest', [feed, args.json_jar])
     check('PublicationTest', [feed, args.json_jar])
     options = ['--live', root / 'web/public', args.live] if args.live else []
     check('MagazineFeedTest', [feed, args.json_jar], *options)
