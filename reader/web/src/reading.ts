@@ -1,0 +1,115 @@
+import { useLayoutEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
+
+export function read<T>(k: string, fallback: T): T {
+  try {
+    return JSON.parse(localStorage.getItem('svs1.' + k) ?? 'null') ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+export function save(k: string, value: unknown) {
+  try {
+    localStorage.setItem('svs1.' + k, JSON.stringify(value));
+  } catch {
+    /* Private or full browser storage can leave a session memory-only. */
+  }
+}
+type Spot = { y: number; ratio: number; index: number; part: number };
+const pages = new Map<string, number>();
+export function usePosition(remember: boolean) {
+  const location = useLocation();
+  const progress = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const { pathname, hash, key } = location;
+    const storageKey = 'position.' + pathname;
+    const spot = remember ? read<Spot>(storageKey, null) : null;
+    const oldY = pages.get(key) ?? 0;
+    const blocks = () => document.querySelector('[data-cp]')?.children;
+    let restoring = true;
+    let lastY = -1;
+    let updateTimer = 0;
+    const capture = () => {
+      const y = window.scrollY;
+      const ratio = Math.min(
+        1,
+        Math.max(0, y / Math.max(1, document.documentElement.scrollHeight - innerHeight)),
+      );
+      if (progress.current) progress.current.style.transform = 'scaleX(' + ratio + ')';
+      if (restoring || lastY === y) return;
+      lastY = y;
+      pages.set(key, y);
+      if (!remember) return;
+      let index = -1,
+        part = 0;
+      const list = blocks();
+      if (list) {
+        for (let i = 0; i < list.length; i++) {
+          const r = list[i].getBoundingClientRect();
+          if (r.bottom >= 68) {
+            if (r.top <= 100) {
+              index = i;
+              part = (68 - r.top) / Math.max(r.height, 1);
+            }
+            break;
+          }
+        }
+      }
+      save(storageKey, { y, ratio, index, part });
+      if (y > 80) save('last', pathname);
+    };
+    const schedule = () => {
+      if (progress.current)
+        progress.current.style.transform =
+          'scaleX(' +
+          Math.min(1, window.scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) +
+          ')';
+      clearTimeout(updateTimer);
+      updateTimer = window.setTimeout(capture, 130);
+    };
+    const restore = () => {
+      if (!restoring) return;
+      const elem = spot && blocks()?.[spot.index];
+      const r = elem?.getBoundingClientRect();
+      const y = r ? window.scrollY + r.top + r.height * spot.part - 68 : (spot?.y ?? oldY);
+      window.scrollTo(0, Math.max(0, y));
+      capture();
+    };
+    const pending: number[] = [];
+    function finish() {
+      if (!restoring) return;
+      pending.forEach(clearTimeout);
+      restoring = false;
+      capture();
+    }
+    window.scrollTo(0, 0);
+    if (!hash && (spot?.y || oldY)) {
+      restore();
+      [70, 250, 600, 1150].forEach((ms) => pending.push(window.setTimeout(restore, ms)));
+      pending.push(window.setTimeout(finish, 1200));
+    } else {
+      restoring = false;
+      if (progress.current) progress.current.style.transform = 'scaleX(0)';
+    }
+    const events = ['touchstart', 'pointerdown', 'wheel', 'keydown'];
+    events.forEach((e) => window.addEventListener(e, finish, { passive: true }));
+    window.addEventListener('scroll', schedule, { passive: true });
+    document.addEventListener('visibilitychange', capture);
+    window.addEventListener('pagehide', capture);
+    // The outgoing page can already have been replaced by the time a layout
+    // cleanup runs. Capture the old document before the router changes it.
+    document.addEventListener('click', capture, true);
+    window.addEventListener('popstate', capture, true);
+    return () => {
+      document.removeEventListener('click', capture, true);
+      window.removeEventListener('popstate', capture, true);
+      pending.forEach(clearTimeout);
+      clearTimeout(updateTimer);
+      events.forEach((e) => window.removeEventListener(e, finish));
+      window.removeEventListener('scroll', schedule);
+      document.removeEventListener('visibilitychange', capture);
+      window.removeEventListener('pagehide', capture);
+    };
+  }, [location.key, location.pathname, location.hash, remember]);
+  return progress;
+}

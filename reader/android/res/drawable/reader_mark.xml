@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- A rook above an open book. The gutter and arch are transparent. -->
+    <path android:fillColor="@color/amber"
+        android:pathData="M36,29 H44 V36 H50 V29 H58 V36 H64 V29 H72 V41 L67,46 H41 L36,41 Z
+                          M42,49 H66 L68,61 Q61,62 58,64 V58 A4,4 0,0 0,50 58 V64 Q47,62 40,61 Z
+                          M30,64 Q43,63 52.5,69 V80 Q42,74 30,75 Z
+                          M78,64 Q65,63 55.5,69 V80 Q66,74 78,75 Z" />
+</vector>

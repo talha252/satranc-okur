@@ -1,0 +1,269 @@
+package app.satrancvs.okur;
+
+import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.AssetManager;
+import android.graphics.Insets;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.webkit.MimeTypeMap;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.Locale;
+
+public final class MainActivity extends Activity {
+    private static final String HOST = "appassets.androidplatform.net";
+    private static final String HOME = "https://" + HOST + "/";
+    private static final int CREATE_PGN = 1;
+    private static final int MAX_PGN_BYTES = 200 * 1024;
+    private byte[] pendingPgn;
+    private WebView reader;
+    private boolean awaitingBack;
+    private Runnable removeBackCallback;
+
+    @Override
+    @SuppressLint("SetJavaScriptEnabled")
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(getColor(R.color.night));
+        // On API 26–29 the decor already fits the system bars and adjustResize handles the IME.
+        if (Build.VERSION.SDK_INT >= 30) fitInsets(root);
+        reader = new WebView(this);
+        reader.setBackgroundColor(getColor(R.color.night));
+        root.addView(reader, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        setContentView(root);
+
+        WebSettings settings = reader.getSettings();
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setBlockNetworkLoads(true);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setGeolocationEnabled(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        reader.setWebViewClient(new ReaderClient());
+        if (Build.VERSION.SDK_INT >= 33) registerBack();
+        String saved = state == null ? null : state.getString("page");
+        if (state != null) pendingPgn = state.getByteArray("pendingPgn");
+        reader.loadUrl(saved != null && isLocal(Uri.parse(saved)) ? saved : HOME);
+    }
+
+    @TargetApi(30)
+    private void fitInsets(FrameLayout root) {
+        getWindow().setDecorFitsSystemWindows(false);
+        root.setOnApplyWindowInsetsListener((v, wi) -> {
+            Insets safe = wi.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+            v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return WindowInsets.CONSUMED;
+        });
+    }
+
+    @TargetApi(33)
+    private void registerBack() {
+        OnBackInvokedDispatcher dispatcher = getOnBackInvokedDispatcher();
+        OnBackInvokedCallback callback = this::handleBack;
+        dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
+        removeBackCallback = () -> dispatcher.unregisterOnBackInvokedCallback(callback);
+    }
+
+    @Override public void onBackPressed() { handleBack(); }
+
+    private void handleBack() {
+        if (awaitingBack || reader == null) return;
+        awaitingBack = true;
+        reader.evaluateJavascript("typeof window.svsBack === 'function' && window.svsBack() === true", value -> {
+            awaitingBack = false;
+            if (!isDestroyed() && !"true".equals(value)) finish();
+        });
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("page", reader.getUrl());
+        if (pendingPgn != null) state.putByteArray("pendingPgn", pendingPgn);
+    }
+
+    @Override protected void onDestroy() {
+        if (removeBackCallback != null) removeBackCallback.run();
+        if (reader != null) {
+            ((ViewGroup) reader.getParent()).removeView(reader);
+            reader.destroy();
+            reader = null;
+        }
+        super.onDestroy();
+    }
+
+    private static boolean isLocal(Uri url) {
+        return "https".equals(url.getScheme()) && HOST.equals(url.getEncodedAuthority());
+    }
+
+    private static String pgnName(String name) {
+        String stem = name == null ? "" : name.trim().replaceFirst("(?i)\\.pgn$", "");
+        stem = stem.replaceAll("[^A-Za-z0-9ÇĞİÖŞÜçğıöşü _-]+", "_");
+        stem = stem.substring(0, Math.min(stem.length(), 80)).replaceAll("^[ _-]+|[ _-]+$", "");
+        return (stem.isEmpty() ? "satranc" : stem) + ".pgn";
+    }
+
+    private void choosePgnDestination(Uri url) {
+        if (pendingPgn != null) return;
+        String text = url.getQueryParameter("text");
+        byte[] bytes = text == null ? null : text.getBytes(StandardCharsets.UTF_8);
+        if (bytes == null || bytes.length > MAX_PGN_BYTES || text.trim().isEmpty()) {
+            Toast.makeText(this, R.string.pgn_invalid, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/x-chess-pgn")
+                .putExtra(Intent.EXTRA_TITLE, pgnName(url.getQueryParameter("name")));
+        pendingPgn = bytes;
+        try {
+            startActivityForResult(save, CREATE_PGN);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            pendingPgn = null;
+            Toast.makeText(this, R.string.pgn_unavailable, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != CREATE_PGN) return;
+        byte[] bytes = pendingPgn;
+        pendingPgn = null;
+        if (resultCode == RESULT_CANCELED) return;
+        Uri destination = data == null ? null : data.getData();
+        if (resultCode != RESULT_OK || bytes == null || destination == null
+                || !"content".equals(destination.getScheme())) {
+            Toast.makeText(this, R.string.pgn_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Context app = getApplicationContext();
+        new Thread(() -> writePgn(app, destination, bytes), "save-pgn").start();
+    }
+
+    private static void writePgn(Context app, Uri destination, byte[] bytes) {
+        int message;
+        try (OutputStream output = app.getContentResolver().openOutputStream(destination, "w")) {
+            if (output == null) throw new IOException("Document provider unavailable");
+            output.write(bytes);
+            message = R.string.pgn_saved;
+        } catch (IOException | RuntimeException e) {
+            message = R.string.pgn_failed;
+        }
+        int feedback = message;
+        new Handler(Looper.getMainLooper()).post(() ->
+                Toast.makeText(app, feedback, Toast.LENGTH_SHORT).show());
+    }
+
+    private final class ReaderClient extends WebViewClient {
+        @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            Uri url = request.getUrl();
+            if (isLocal(url)) return false;
+            if (!request.isForMainFrame() || !request.hasGesture() || request.isRedirect()) return true;
+            String page = view.getUrl();
+            if (page == null || !isLocal(Uri.parse(page))) return true;
+            String scheme = url.getScheme();
+            Intent action;
+            if ("satrancokur".equals(scheme) && "pgn".equals(url.getEncodedAuthority())) {
+                choosePgnDestination(url);
+                return true;
+            } else if ("satrancokur".equals(scheme) && "share".equals(url.getEncodedAuthority())) {
+                String text = url.getQueryParameter("text");
+                if (text == null || text.trim().isEmpty() || text.length() > 20000) return true;
+                Intent share = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, text);
+                action = Intent.createChooser(share, getString(R.string.share));
+            } else if (("https".equals(scheme) || "http".equals(scheme)) && url.getHost() != null) {
+                action = new Intent(Intent.ACTION_VIEW, url).addCategory(Intent.CATEGORY_BROWSABLE);
+            } else if ("mailto".equals(scheme)) {
+                action = new Intent(Intent.ACTION_SENDTO, url);
+            } else {
+                return true;
+            }
+            try {
+                startActivity(action);
+            } catch (ActivityNotFoundException | SecurityException e) {
+                Toast.makeText(MainActivity.this, R.string.no_handler, Toast.LENGTH_SHORT).show();
+            }
+            return true;
+        }
+
+        @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            Uri url = request.getUrl();
+            if (!isLocal(url) || !"GET".equals(request.getMethod())) return missing();
+            String path = url.getPath();
+            if (path == null || !path.startsWith("/") || path.indexOf('\\') >= 0 || path.indexOf(0) >= 0)
+                return missing();
+            for (String segment : path.split("/")) {
+                if (segment.equals(".") || segment.equals("..")) return missing();
+            }
+            String file = path.substring(1);
+            // SPA routes use the root document. Missing scripts and images must still return 404.
+            if (file.isEmpty() || request.isForMainFrame() &&
+                    (file.endsWith("/") || file.lastIndexOf('.') <= file.lastIndexOf('/'))) {
+                file = "index.html";
+            }
+            String type = mime(file);
+            String charset = type.startsWith("text/") || type.equals("application/json")
+                    || type.equals("image/svg+xml") ? "UTF-8" : null;
+            try {
+                InputStream data = getAssets().open(file, AssetManager.ACCESS_STREAMING);
+                return new WebResourceResponse(type, charset, 200, "OK",
+                        Collections.singletonMap("X-Content-Type-Options", "nosniff"), data);
+            } catch (IOException e) {
+                return missing();
+            }
+        }
+    }
+
+    private static WebResourceResponse missing() {
+        return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
+    }
+
+    private static String mime(String file) {
+        String ext = file.substring(file.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        switch (ext) {
+            case "html": return "text/html";
+            case "css": return "text/css";
+            case "js":
+            case "mjs": return "text/javascript";
+            case "json": return "application/json";
+            case "webmanifest": return "application/manifest+json";
+            case "svg": return "image/svg+xml";
+            case "woff": return "font/woff";
+            case "woff2": return "font/woff2";
+            case "wasm": return "application/wasm";
+            default:
+                String type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+                return type == null ? "application/octet-stream" : type;
+        }
+    }
+}

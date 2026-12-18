@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Satranç Okur</string>
+    <string name="share">Paylaş</string>
+    <string name="no_handler">Bağlantıyı açacak uygulama bulunamadı.</string>
+    <string name="pgn_invalid">PGN boş veya 200 KB sınırını aşıyor.</string>
+    <string name="pgn_unavailable">Dosya seçici açılamadı.</string>
+    <string name="pgn_failed">PGN kaydedilemedi.</string>
+    <string name="pgn_saved">PGN kaydedildi.</string>
+    <color name="night">#111314</color>
+    <color name="amber">#F3B969</color>
+    <style name="ReaderTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:colorAccent">@color/amber</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
