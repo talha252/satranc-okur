@@ -1,0 +1,2166 @@
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index 212ffa7cdf2baba0ebc019603f1f1d5d655336e3..7bd06bfd7455bcbd04ffa45d28d81a936cac1a3c 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -23,7 +23,7 @@ jobs:
+       - run: pnpm run check:games
+       - run: pnpm test
+       - run: pnpm run build
+-      - run: cp dist/index.html dist/404.html
++      - run: node scripts/check-publication.mjs
+       - uses: actions/upload-pages-artifact@v5
+         with: { path: dist }
+   deploy:
+diff --git a/index.html b/index.html
+index d578ddd5c5faec3f47ed6024882169f0cba1c332..260f4536fa4ec693f765381b519e74f5db70db3b 100644
+--- a/index.html
++++ b/index.html
+@@ -25,26 +25,7 @@
+         }
+       } catch (e) {}
+     </script>
+-    <title data-mgx-overview="title">Satranç vs.</title>
+-    <meta data-mgx-overview="description" name="description" content="Satranç üzerine uzun okumalar, analizler, röportajlar ve hikâyeler yayımlayan bağımsız dergi." />
+-    <meta name="author" content="Satranç vs." />
+-
+-    <meta data-mgx-overview="og:title" property="og:title" content="Satranç vs." />
+-    <meta data-mgx-overview="og:description" property="og:description" content="Satranç üzerine uzun okumalar, analizler, röportajlar ve hikâyeler yayımlayan bağımsız dergi." />
+-    <meta property="og:type" content="website" />
+-    <meta property="og:site_name" content="Satranç vs." />
+-    <meta property="og:locale" content="tr_TR" />
+-    <meta property="og:url" content="https://satrancvs.com/" />
+-    <link rel="canonical" href="https://satrancvs.com/" />
+-    <meta property="og:image" content="https://satrancvs.com/og-default.png" />
+-    <meta property="og:image:width" content="1200" />
+-    <meta property="og:image:height" content="630" />
+-    <meta property="og:image:alt" content="Satranç vs. — bağımsız satranç dergisi" />
+-
+-    <meta name="twitter:card" content="summary_large_image" />
+-    <meta name="twitter:image" content="https://satrancvs.com/og-default.png" />
+-    <meta data-mgx-overview="twitter:title" name="twitter:title" content="Satranç vs." />
+-    <meta data-mgx-overview="twitter:description" name="twitter:description" content="Satranç üzerine uzun okumalar, analizler, röportajlar ve hikâyeler yayımlayan bağımsız dergi." />
++    <title data-svs>Satranç vs. — Bağımsız dijital satranç dergisi</title>
+   </head>
+ 
+   <body>
+diff --git a/scripts/article-pages.mjs b/scripts/article-pages.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..71627c0dc3936a47db7e0447081c46c071ab2c04
+--- /dev/null
++++ b/scripts/article-pages.mjs
+@@ -0,0 +1,92 @@
++import fs from 'node:fs';
++import path from 'node:path';
++import { createServer } from 'vite';
++import { gamePath } from '../src/lib/game-targets.js';
++import { origin, pageHead } from '../src/lib/seo.js';
++
++export const imageIds = root => {
++  const dir = path.join(root, 'public/og');
++  return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.jpg')).map(f => f.slice(0, -4)) : [];
++};
++
++export function articlePages() {
++  let root, outDir, images;
++  return {
++    name: 'article-pages',
++    apply: 'build',
++    configResolved(config) {
++      root = config.root;
++      images = imageIds(root);
++      outDir = path.resolve(root, config.build.outDir);
++    },
++    closeBundle: {
++      order: 'post',
++      async handler() {
++        const template = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
++        const records = JSON.parse(fs.readFileSync(path.join(root, 'src/data/articles.json'), 'utf8'));
++        const articles = records.filter(a => !a.draft);
++        const urls = [];
++        const reserved = new Set(['editor']);
++        const write = (slug, html) => {
++          if (slug && !/^[a-z0-9-]+(?:\/[a-z0-9-][a-z0-9.-]*)*$/.test(slug)) throw Error('Geçersiz adres: ' + slug);
++          if (reserved.has(slug)) throw Error('Aynı adres iki kez kullanıldı: ' + slug);
++          reserved.add(slug);
++          const dir = path.join(outDir, slug);
++          fs.mkdirSync(dir, { recursive: true });
++          fs.writeFileSync(path.join(dir, 'index.html'), html);
++        };
++        const page = (head, body) => {
++          const html = template.replace(/<title data-svs[^>]*>[^<]*<\/title>/, () => head)
++            .replace('<div id="root"></div>', () => '<div id="root">' + body + '</div>');
++          if (!html.includes(head) || (body && !html.includes(body))) throw Error('index.html şablonu değişmiş');
++          return html;
++        };
++        // Load the actual React routes and ?raw article imports with Vite. No socket, browser or remote requests.
++        const ssr = await createServer({
++          configFile: false, root, appType: 'custom', publicDir: false,
++          server: { middlewareMode: true, hmr: false, watch: null },
++          optimizeDeps: { noDiscovery: true, include: [] },
++          resolve: { alias: { '@': path.join(root, 'src') } },
++          esbuild: { jsx: 'automatic' },
++        });
++        try {
++          const { renderPage, gamesFor } = await ssr.ssrLoadModule('/scripts/static-reader.tsx');
++          for (const a of [null, ...articles]) {
++            const slug = a ? a.slug : '';
++            if (a && !slug) throw Error('Yazı adresi eksik: ' + a.id);
++            const route = slug ? '/' + slug + '/' : '/';
++            const url = origin + route;
++            const body = a?.unlisted ? '' : renderPage(route);
++            if (!a?.unlisted) {
++              if (!body.includes('<h1')) throw Error('Başlık bulunamadı: ' + route);
++              urls.push(url);
++            }
++            write(slug, page(pageHead(a, images), body));
++            if (a && !a.unlisted) {
++              for (const game of gamesFor(slug)) {
++                const path = gamePath(slug, game.id);
++                write(path.slice(1, -1), page(pageHead(a, images, false, game), renderPage(path)));
++                urls.push(origin + path);
++              }
++            }
++            for (const old of a?.oldSlugs ?? []) {
++              // The slug has been checked by write(). Preserve game fragments on moved articles.
++              write(old, '<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Satranç vs.</title>' +
++                '<meta name="robots" content="noindex">' + (a.unlisted ? '' : '<link rel="canonical" href="' + url + '">') +
++                '<meta http-equiv="refresh" content="0;url=' + route + '"><script>location.replace(' +
++                JSON.stringify(route) + ' + location.search + location.hash)</script></head><body><a href="' +
++                route + '">Yazıya git</a></body></html>');
++            }
++          }
++        } finally {
++          await ssr.close();
++        }
++        fs.writeFileSync(path.join(outDir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n' +
++          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
++          urls.map(url => '  <url><loc>' + url + '</loc></url>').join('\n') + '\n</urlset>\n');
++        fs.writeFileSync(path.join(outDir, '404.html'), page(pageHead(null, images, true),
++          '<main lang="tr" style="color:#f1e9dc;padding:3rem"><h1>Sayfa bulunamadı</h1><a href="/">Ana sayfaya dön</a></main>'));
++      },
++    },
++  };
++}
+diff --git a/scripts/check-discovery.mjs b/scripts/check-discovery.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..48b9eb7a7f9e6f5ea5c89a313ec6b5d264247354
+--- /dev/null
++++ b/scripts/check-discovery.mjs
+@@ -0,0 +1,161 @@
++// Chromium smoke tests for the generated site. All requests stay on localhost.
++import assert from 'node:assert/strict';
++import { chromium, expect } from '@playwright/test';
++import { preview } from 'vite';
++import { readFileSync } from 'node:fs';
++import { origin } from '../src/lib/seo.js';
++
++const articles = JSON.parse(readFileSync('src/data/articles.json')).filter(a => !a.unlisted && !a.draft);
++const path = id => '/' + articles.find(a => a.id === id).slug + '/';
++const analysis = (id, game) => '/oyun' + path(id) + game + '/';
++const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
++const server = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0 } });
++const base = 'http://127.0.0.1:' + server.httpServer.address().port;
++const errors = [];
++async function pageFor(options) {
++  const page = await browser.newPage({ ...options, permissions: ['clipboard-read', 'clipboard-write'] });
++  page.setDefaultTimeout(12000);
++  page.on('crash', () => errors.push('Crash ' + page.url()));
++  page.on('pageerror', e => errors.push(e.message));
++  await page.context().route('**/*', route => {
++    const url = new URL(route.request().url());
++    if (url.pathname === '/api/config') errors.push('Unexpected runtime config request');
++    return url.origin === base ? route.continue() : route.abort();
++  });
++  return page;
++}
++try {
++  const plain = await pageFor({ javaScriptEnabled: false });
++  await plain.goto(base);
++  for (const a of articles) assert.ok(await plain.locator('a[href="' + path(a.id) + '"]').count());
++  const paths = new Set();
++  for (const a of articles) {
++    await plain.goto(base + path(a.id));
++    await expect(plain.locator('article h1')).toBeVisible();
++    assert.ok((await plain.locator('article').innerText()).length > 300, a.id);
++    for (const href of await plain.locator('.game-index a, .game-permalink a').evaluateAll(links => links.map(l => l.pathname))) {
++      assert.ok(href.startsWith('/oyun' + path(a.id)));
++      paths.add(href);
++      assert.equal(await plain.locator('[id="' + href.split('/').at(-2) + '"]').count(), 1, a.id + href);
++    }
++  }
++  for (const href of paths) {
++    await plain.goto(base + href);
++    await expect(plain.locator('.analysis-page h1')).toBeVisible();
++    await expect(plain.locator('.analysis-page figure')).not.toHaveCount(0);
++    await expect(plain.locator('.analysis-source')).toHaveCount(1);
++    await expect(plain.locator('head link[rel=canonical]')).toHaveAttribute('href', origin + href);
++  }
++  await plain.close();
++  console.log('Without JS: all public articles and game anchors');
++  for (const width of [1280, 390]) {
++    const p = await pageFor({ viewport: { width, height: 850 }, hasTouch: width < 500 });
++    await p.goto(base + '/#yazilar');
++    const input = p.getByRole('searchbox');
++    await expect(p.locator('script[data-svs][type="application/ld+json"]')).toHaveCount(1);
++    await p.waitForFunction(() => window.scrollY > 100);
++    await input.fill('Timman Karpov');
++    const link = p.locator('.archive-game[href$="/oyun-5/"]');
++    await expect(link).toHaveCount(1);
++    const shared = p.url();
++    await p.reload();
++    await expect(input).toHaveValue('Timman Karpov');
++    await expect(link).toBeVisible();
++    if (process.env.CHECK_SHOTS) await p.screenshot({ path: '/tmp/svs-archive-' + width + '.png' });
++    await link.click();
++    await expect(p.locator('head link[rel=canonical]')).toHaveAttribute('href', origin + analysis('kapak', 'oyun-5'));
++    await expect(p.locator('.analysis-page h1')).toContainText('Karpov');
++    await expect(p.locator('.analysis-page h1')).toBeInViewport({ timeout: 10000 });
++    await expect(p.locator('#oyun-5 pgn-player .board-wrap')).toBeVisible();
++    await expect(p.locator('#oyun-5 [data-move-links]')).toHaveCount(0);
++    await expect(p.locator('#oyun-1')).toHaveCount(0);
++    await p.locator('.analysis-source').click();
++    await expect(p.locator('#oyun-5 .game-names')).toBeInViewport({ timeout: 10000 });
++    await expect(p.locator('#oyun-5 .game-permalink a')).toHaveAttribute('href', analysis('kapak', 'oyun-5'));
++    await p.getByRole('link', { name: 'Ana sayfaya dön', exact: true }).click();
++    await expect(input).toHaveValue('Timman Karpov');
++    assert.equal(p.url(), shared);
++    await input.fill('Aronian Keymer');
++    await expect(p.locator('.archive-game')).toHaveCount(1);
++    await p.locator('.archive-game').click();
++    const game = p.locator('#oyun-2-izle');
++    const study = game.locator('pgn-study.cp-ready');
++    await expect(study).toBeVisible();
++    await study.locator('.pgn-move[data-ply="6"]').click();
++    await game.getByRole('button', { name: 'Konumu kopyala' }).click();
++    const position = await p.evaluate(() => navigator.clipboard.readText());
++    assert.equal(position, base + analysis('aronian', 'oyun-2-izle') + '#hamle-7');
++    await p.goto('about:blank');
++    await p.goto(position);
++    await expect(study.locator('pgn-player .board-wrap .square-d3 img[data-piece="wB"]')).toHaveCount(1, { timeout: 10000 });
++    await expect(study.locator('.pgn-move[data-ply="6"]')).toBeInViewport();
++    await expect(game.getByRole('button', { name: 'Konumu kopyala' })).toBeVisible();
++    if (process.env.CHECK_SHOTS) await p.screenshot({ path: '/tmp/svs-game-' + width + '.png' });
++    await p.goto(base + path('aronian') + '#oyun-1');
++    const note = p.locator('#oyun-1 a[href$="/oyun-2-izle/#hamle-7"]').first();
++    await expect(note).toContainText('4. hamledeki notla');
++    assert.equal(await note.getAttribute('href'), analysis('aronian', 'oyun-2-izle') + '#hamle-7');
++    const newTab = (await note.getAttribute('target')) === '_blank';
++    const opened = newTab ? p.context().waitForEvent('page', { timeout: 10000 }) : Promise.resolve(p);
++    await note.click();
++    const dest = newTab ? await opened : p;
++    await expect(dest.locator('.analysis-page pgn-study .board-wrap .square-d3 img[data-piece="wB"]')).toHaveCount(1, { timeout: 10000 });
++    if (newTab) await dest.close();
++    await p.goto(base + analysis('kapak', 'oyun-2') + '#hamle-7');
++    await expect(p.locator('#oyun-2 .video-moves .white-half.active')).toContainText('d8');
++    await p.goto(base + '/?q=asdasdzzz#yazilar');
++    await expect(p.getByText(/Eşleşen yazı bulunamadı/)).toBeVisible();
++    await p.getByRole('button', { name: 'Tümünü göster' }).click();
++    await expect(p.locator('.archive-entry')).toHaveCount(articles.length);
++    await input.fill('dogan');
++    await expect(p.locator('.archive-entry').first()).toContainText('Doğan');
++    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
++    await p.close();
++    console.log(width + 'px: share, reload, search, return, board, clipboard and puzzle guard');
++  }
++  const boards = await pageFor({ viewport: { width: 390, height: 850 }, hasTouch: true });
++  for (const path of paths) {
++    await boards.goto(base + path);
++    await expect(boards.locator('.analysis-page [data-cp="ready"]')).toHaveCount(1, { timeout: 12000 });
++    await expect(boards.locator('.analysis-page .board-wrap img[data-piece]').first()).toBeVisible({ timeout: 10000 });
++    await expect(boards.locator('.pgn-error,.pgn-invalid-move,.player-error,.cp-game mark')).toHaveCount(0);
++    assert.ok(await boards.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'Overflow ' + path);
++  }
++  await boards.close();
++  console.log(paths.size + ' analysis boards opened on mobile');
++  const editor = await pageFor({ viewport: { width: 1430, height: 920 } });
++  // Optional workaround for minimal headless builds missing system font data.
++  if (process.env.CHECK_EDITOR_FONT) await editor.addInitScript(() => {
++    document.addEventListener('DOMContentLoaded', () => {
++      const style = document.createElement('style');
++      style.textContent = '*{font-family:"DejaVu Sans"!important;font-variant:normal!important}';
++      document.head.appendChild(style);
++    });
++  });
++  await editor.goto(base + '/editor/');
++  const cm = editor.locator('.cm-content');
++  await cm.click();
++  await editor.keyboard.press('Control+a');
++  const sample = '[Event "Test"]\n[White "Deneme A"]\n[Black "Deneme B"]\n[View "study"]\n\n1. e4 e5 2. Nf3 Nc6 *';
++  await editor.keyboard.insertText(sample);
++  await editor.keyboard.press('ArrowLeft');
++  await editor.getByRole('button', { name: /^Tahta/ }).last().click();
++  await editor.locator('.ed-game button.ml-m').filter({hasText: 'Nf3'}).first().click();
++  await editor.getByRole('button', {name: 'Hamle bağlantısını kopyala'}).click();
++  assert.equal(await editor.evaluate(() => navigator.clipboard.readText()), '[Beyazın 2. hamlesi](#oyun-1-izle-hamle-3)');
++  await editor.getByRole('button', {name: 'Oyun bağlantısını kopyala'}).click();
++  assert.equal(await editor.evaluate(() => navigator.clipboard.readText()), '[Deneme A – Deneme B](#oyun-1-izle)');
++  await editor.getByRole('menuitem', { name: 'Dosya' }).click();
++  await editor.getByRole('menuitem', { name: /Yazı bilgisi/ }).click();
++  await editor.getByLabel(/Adres/).fill('Deneme Yazısı');
++  await editor.getByRole('button', { name: 'Tamam' }).click();
++  await editor.getByRole('button', {name: 'Hamle bağlantısını kopyala'}).click();
++  assert.equal(await editor.evaluate(() => navigator.clipboard.readText()), '[Beyazın 2. hamlesi](/oyun/deneme-yazisi/oyun-1-izle/#hamle-3)');
++  assert.equal((await cm.locator('.cm-line').allTextContents()).join('\n'), sample);
++  await editor.close();
++  console.log('Editor: hyperlink copies and unmodified PGN');
++  assert.deepEqual(errors, []);
++} finally {
++  await browser.close();
++  server.httpServer.close();
++}
+diff --git a/scripts/check-publication.mjs b/scripts/check-publication.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5bf969403bf6e95d0dafcc3b1fa0c476168bdfa0
+--- /dev/null
++++ b/scripts/check-publication.mjs
+@@ -0,0 +1,140 @@
++// Run after vite build. Check generated files directly, without a browser or network access.
++import assert from 'node:assert/strict';
++import { existsSync, readdirSync, readFileSync } from 'node:fs';
++import { gamePath } from '../src/lib/game-targets.js';
++import { origin } from '../src/lib/seo.js';
++
++const dist = new URL('../dist/', import.meta.url);
++const read = path => readFileSync(new URL(path, dist), 'utf8');
++const records = JSON.parse(read('../src/data/articles.json'));
++const published = records.filter(a => !a.draft && !a.unlisted);
++const pathFor = slug => slug ? '/' + slug + '/' : '/';
++const expected = [origin + '/', ...published.map(a => origin + pathFor(a.slug))];
++const robots = read('robots.txt').split(/\r?\n/).map(line => line.trim().toLowerCase());
++assert.ok(robots.includes('sitemap: ' + origin + '/sitemap.xml'), 'robots.txt must point to the production sitemap');
++assert.ok(!robots.some(line => /^disallow:\s*\/\s*$/.test(line)), 'robots.txt blocks the site');
++const xml = read('sitemap.xml');
++assert.match(xml, /<urlset\b[^>]*sitemaps\.org\/schemas\/sitemap\/0\.9/);
++const urls = Array.from(xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g), m => m[1]);
++
++assert.equal(new Set(urls).size, urls.length, 'Duplicate sitemap URL');
++
++// Read only the static tags emitted by our HTML templates. Never execute the page's scripts.
++function tags(html, element) {
++  return Array.from(html.matchAll(new RegExp('<' + element + '\\b[^>]*>', 'gi')), m =>
++    Object.fromEntries(Array.from(m[0].matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gs), a => [a[1], a[3]])));
++}
++
++function inspect(file) {
++  const html = read(file);
++  const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
++  const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
++  assert.ok(head && body, file + ' incomplete HTML');
++  const meta = tags(head, 'meta');
++  const values = key => meta.filter(m => (m.name || m.property || m['http-equiv']) === key).map(m => m.content);
++  const canonical = tags(head, 'link').filter(l => l.rel === 'canonical').map(l => l.href);
++  const links = tags(body, 'a').map(a => a.href);
++  const graphs = Array.from(head.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi), m => JSON.parse(m[1]));
++  const noindex = values('robots').some(v => /\b(?:none|noindex)\b/i.test(v));
++  return { file, head, body, values, canonical, links, graphs, noindex };
++}
++
++function privatePage(file) {
++  const page = inspect(file);
++  assert.ok(page.noindex, file + ' must declare noindex');
++  assert.deepEqual(page.graphs, [], file + ' must not publish structured data');
++  return page;
++}
++
++const home = inspect('index.html');
++const articles = new Map(published.map(a => [a.slug, inspect(a.slug + '/index.html')]));
++const games = new Map();
++// Compare independently discovered links, build output and sitemap. This also
++// catches pages emitted for unpublished records or left behind by an old build.
++for (const [slug, parent] of articles) {
++  for (const href of parent.links) {
++    if (!href?.startsWith('/oyun/')) continue;
++    const path = href.split(/[?#]/)[0];
++    const id = path.split('/').at(-2);
++    assert.match(id, /^oyun-[a-z0-9.-]+$/, href + ' invalid game identifier');
++    // An author may refer to a game from another published article.
++    if (path !== gamePath(slug, id)) {
++      assert.ok(urls.includes(origin + path), href + ' unresolved cross-article link');
++      continue;
++    }
++    assert.ok(parent.body.includes('id="' + id + '"'), href + ' missing parent anchor');
++    games.set(path, { slug, id });
++  }
++}
++assert.ok(games.size > 0, 'No game links in the published articles');
++const files = readdirSync(new URL('oyun/', dist), { recursive: true })
++  .map(file => file.replaceAll('\\', '/')).filter(file => /(^|\/)index\.html$/.test(file))
++  .map(file => '/oyun/' + file.slice(0, -'index.html'.length));
++assert.deepEqual(files.sort(), [...games.keys()].sort(), 'Unlinked or missing analysis pages');
++expected.push(...files.map(path => origin + path));
++assert.deepEqual(urls.sort(), expected.sort(), 'Sitemap must contain only home, published articles and their games');
++const pages = [home, ...articles.values(), ...files.map(path => inspect(path.slice(1) + 'index.html'))];
++for (const page of pages) {
++  const { file, head, body, values, canonical, graphs, noindex } = page;
++  const path = '/' + file.slice(0, -'index.html'.length);
++  const url = origin + path;
++  assert.ok(!noindex, file + ' unexpectedly noindex');
++  assert.deepEqual(canonical, [url], file + ' canonical');
++  assert.deepEqual(values('og:url'), [url], file + ' og:url');
++  assert.equal(tags(head, 'title').length, 1, file + ' title');
++  for (const key of ['description', 'og:title', 'og:description', 'og:image', 'twitter:title', 'twitter:description', 'twitter:image', 'twitter:card']) {
++    const entries = values(key);
++    assert.ok(entries.length === 1 && entries[0]?.trim(), file + ' missing or duplicate ' + key);
++  }
++  for (const key of ['og:image', 'twitter:image']) {
++    const image = new URL(values(key)[0]);
++    if (image.origin === origin) assert.ok(existsSync(new URL(image.pathname.slice(1), dist)), file + ' missing ' + image.pathname);
++  }
++  assert.equal(graphs.length, 1, file + ' JSON-LD');
++  assert.equal(graphs[0]['@context'], 'https://schema.org');
++  const graph = graphs[0]['@graph'];
++  const main = graph.find(n => n['@type'] === (page === home ? 'WebSite' : 'Article'));
++  assert.equal(main?.url, url, file + ' schema URL');
++  assert.equal(tags(body, 'h1').length, 1, file + ' must have one static heading');
++  if (page === home) continue;
++  assert.ok(main.headline && main.author?.name, file + ' headline or author');
++  const crumbs = graph.find(n => n['@type'] === 'BreadcrumbList')?.itemListElement;
++  assert.equal(crumbs?.at(-1)?.item, url, file + ' breadcrumb');
++  const game = games.get(path);
++  if (game) {
++    const parent = pathFor(game.slug);
++    assert.ok(/<figure\b/.test(body), file + ' missing static score');
++    assert.equal(main.mainEntityOfPage, url, file + ' game identity');
++    assert.equal(crumbs.at(-2)?.item, origin + parent, file + ' parent breadcrumb');
++    assert.ok(page.links.includes(parent + '#' + game.id), file + ' missing link to annotated game');
++    continue;
++  }
++  assert.ok(home.links.includes(path), file + ' missing from home page');
++  const prose = body.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1] || '';
++  const text = prose.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '').replace(/<[^>]*>/g, ' ').trim();
++  assert.ok(/<p\b/i.test(prose) && text.length > 100, file + ' must have readable article content before JavaScript');
++}
++
++let aliases = 0;
++for (const a of records) {
++  const path = pathFor(a.slug);
++  const file = a.slug + '/index.html';
++  if (a.draft || a.unlisted) assert.ok(!home.links.includes(path), path + ' linked from home page');
++  if (a.draft) {
++    assert.ok(!existsSync(new URL(file, dist)), file + ' draft unexpectedly built');
++    continue;
++  }
++  if (a.unlisted) assert.deepEqual(privatePage(file).canonical, [], file + ' unlisted canonical');
++  for (const old of a.oldSlugs || []) {
++    const redirect = privatePage(old + '/index.html');
++    assert.deepEqual(redirect.canonical, a.unlisted ? [] : [origin + path], old + ' canonical');
++    assert.deepEqual(redirect.values('refresh'), ['0;url=' + path], old + ' redirect');
++    assert.ok(redirect.links.includes(path), old + ' missing clickable fallback');
++    assert.match(redirect.head, /location\.hash/, old + ' must preserve game fragments');
++    aliases++;
++  }
++}
++for (const file of ['editor/index.html', '404.html']) {
++  assert.deepEqual(privatePage(file).canonical, [], file + ' must not have a canonical');
++}
++console.log('Publication checks passed for %d sitemap URLs including %d games, %d excluded records and %d redirects.', urls.length, games.size, records.length - published.length, aliases);
+diff --git a/scripts/static-reader.tsx b/scripts/static-reader.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..59ff765ed605dcae1329d5694ef5cf6f461b7ee1
+--- /dev/null
++++ b/scripts/static-reader.tsx
+@@ -0,0 +1,25 @@
++import { renderToStaticMarkup } from 'react-dom/server';
++import { StaticRouter } from 'react-router-dom/server.js';
++import { Routes, Route } from 'react-router-dom';
++import { PUBLISHED } from '../src/data/articles';
++import { analysisGames } from '../src/lib/game-targets.js';
++import Index from '../src/pages/Index';
++import Post from '../src/pages/Post';
++
++export function gamesFor(slug: string) {
++  return analysisGames(PUBLISHED.find(a => a.slug === slug)?.chunks);
++}
++
++export function renderPage(pathname: string) {
++  return renderToStaticMarkup(
++    <StaticRouter location={pathname}>
++      <Routes>
++        <Route path="/" element={<Index />} />
++        <Route path="/oyun/:slug/:gameId" element={<Post />} />
++        <Route path="/oyun/:slug/:chapter/:gameId" element={<Post />} />
++        <Route path="/:slug" element={<Post />} />
++        <Route path="/:slug/:chapter" element={<Post />} />
++      </Routes>
++    </StaticRouter>
++  );
++}
+diff --git a/src/App.tsx b/src/App.tsx
+index bf7735c9fe2889c64ab14db85bcea6a413d1e1a1..1da884c63a9d817ab162263689dbfd3aa6f0a216 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -4,6 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+ import { useEffect } from 'react';
+ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+ import { initAnalytics, trackPageView } from './lib/analytics';
++import { analysisGames } from './lib/game-targets.js';
++import { pageHead } from './lib/seo';
++import { articleBySlug, articleByOldSlug } from './data/articles';
+ import Index from './pages/Index';
+ import Post from './pages/Post';
+ import NotFound from './pages/NotFound';
+@@ -12,12 +15,24 @@ import AuthError from './pages/AuthError';
+ // MODULE_IMPORTS_START
+ // MODULE_IMPORTS_END
+ 
++declare const __SVS_OG_IDS__: string[];
++
+ const queryClient = new QueryClient();
+ 
+ initAnalytics();
+ 
+ const PageViewTracker = () => {
+   const { pathname, search } = useLocation();
++  useEffect(() => {
++    const slug = pathname.replace(/^\/+|\/+$/g, '');
++    const match = slug.match(/^oyun\/(.+)\/([^/]+)$/);
++    const article = match ? articleBySlug(match[1]) : articleBySlug(slug) ?? articleByOldSlug(slug);
++    const game = match && article && !article.unlisted ? analysisGames(article.chunks).find(g => g.id === match[2]) : undefined;
++    const template = document.createElement('template');
++    template.innerHTML = pageHead(article, __SVS_OG_IDS__, Boolean((slug && !article) || (match && !game)), game);
++    document.head.querySelectorAll('[data-svs]').forEach(node => node.remove());
++    document.head.append(template.content);
++  }, [pathname]);
+   useEffect(() => {
+     // Başlık rota değişiminden sonra güncelleniyor; bir sonraki karede oku.
+     const id = requestAnimationFrame(() => trackPageView(pathname + search));
+@@ -33,6 +48,8 @@ const AppRoutes = () => (
+     <Route path="/auth/error" element={<AuthError />} />
+     {/* MODULE_ROUTES_START */}
+     {/* MODULE_ROUTES_END */}
++    <Route path="/oyun/:slug/:gameId" element={<Post />} />
++    <Route path="/oyun/:slug/:chapter/:gameId" element={<Post />} />
+     <Route path="/:slug" element={<Post />} />
+     <Route path="/:slug/:chapter" element={<Post />} />
+     <Route path="*" element={<NotFound />} />
+diff --git a/src/archive-search.css b/src/archive-search.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..264b184d9e4af34342607defe09d5c9d6f5dca63
+--- /dev/null
++++ b/src/archive-search.css
+@@ -0,0 +1,24 @@
++.archive { color-scheme: light; }
++.archive :is(a, input, select, button):focus-visible { outline: 2px solid #875017; outline-offset: 3px; }
++.archive-filter { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
++.archive-filter label { min-width: 0; }
++.archive-filter select { display: block; min-height: 44px; max-width: 100%; color: #0e0c0a; background: transparent; border-bottom: 1px solid #736655; font-size: 16px; font-family: 'Newsreader', serif; letter-spacing: 0; text-transform: none; }
++.archive-topic { min-height: 44px; color: #5d5954; text-align: left; border-bottom: 2px solid transparent; }
++.archive-topic:hover, .archive-topic[aria-pressed=true] { color: #0e0c0a; border-color: #a56c2b; }
++.archive-query { display: flex; gap: .8rem; align-items: center; border-bottom: 1px solid #736655; min-height: 56px; }
++.archive-query:focus-within { border-color: #875017; box-shadow: 0 1px #875017; }
++.archive-query input { flex: 1; min-width: 0; height: 44px; background: transparent; color: #0e0c0a; font-size: clamp(1rem, 1.75vw, 1.5rem); font-weight: 400; }
++.archive-query input::placeholder { color: #645d53; opacity: 1; }
++.archive-query input::-webkit-search-cancel-button { display: none; }
++.archive .archive-query input:focus-visible { outline: none; }
++.archive-query button { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
++.archive-reset, .archive-game { min-height: 44px; color: #774611; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #bd8b56; }
++.archive-reset:hover, .archive-game:hover { color: #0e0c0a; text-decoration-color: currentColor; }
++.archive-entry { padding-block: 1.65rem; border-bottom: 1px solid rgb(14 12 10 / .18); overflow-wrap: anywhere; }
++.archive-entry h3 { line-height: 1.08; }
++.archive-game { display: inline-flex; gap: .4rem; align-items: center; font-size: 1.125rem; }
++.archive-game svg { flex-shrink: 0; }
++@media (max-width: 420px) {
++  .archive-query { gap: .5rem; }
++  .archive-entry .f-mono { letter-spacing: .1em; }
++}
+diff --git a/src/components/ArchiveSearch.tsx b/src/components/ArchiveSearch.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3cf9f031a12b28b6cb87c624736081b18747355
+--- /dev/null
++++ b/src/components/ArchiveSearch.tsx
+@@ -0,0 +1,129 @@
++import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
++import { ArrowUpRight, Search, X } from 'lucide-react';
++import { Link, useHref, useLocation } from 'react-router-dom';
++import { LISTED, articlePath, catsOf, catLabel, issueOf, type Article } from '@/data/articles';
++import { gamePath, analysisGames, gameTargets } from '@/lib/game-targets.js';
++import { archiveUrl, indexArchive, readFilters, searchArchive } from '@/lib/archive-search.js';
++import '../archive-search.css';
++
++const order = ['Satranç dersleri', 'Satranç tarihi', 'Turnuva günlüğü', 'Analizli oyun', 'Açılış dosyası', 'Özel dosya', 'Söyleşi', 'Literatür inceleme'];
++const used = new Set(LISTED.flatMap(catsOf));
++const corners = [...order.filter(c => used.has(c)), ...[...used].filter(c => !order.includes(c))];
++const issues = [...new Set(LISTED.map(issueOf))].sort((a, b) => a - b);
++const index = indexArchive(LISTED, analysisGames);
++const empty = { query: '', issue: '', category: '' };
++
++type Result = { article: Article; games: ReturnType<typeof gameTargets> };
++type Props = { renderCredit: (credit: NonNullable<Article['credit']>) => ReactNode };
++
++export default function ArchiveSearch({ renderCredit }: Props) {
++  const location = useLocation();
++  const base = useHref('/');
++  const field = useRef<HTMLInputElement>(null);
++  const [filters, setFilters] = useState(() => readFilters(location.search, corners, issues));
++  useEffect(() => {
++    setFilters(readFilters(location.search, corners, issues));
++  }, [location.search, location.key]);
++  const { query, category, issue } = filters;
++  const results: Result[] = useMemo(() => searchArchive(index, filters), [filters]);
++  const active = !!(query || category || issue);
++  const returnState = { archiveReturn: archiveUrl(filters) };
++
++  function change(next: Partial<typeof empty>) {
++    const value = { ...filters, ...next };
++    setFilters(value);
++    // Her tuşta tarayıcı geçmişi ya da Analytics sayfa gösterimi ekleme.
++    const url = base + archiveUrl(value, window.location.search).slice(1);
++    window.history.replaceState(window.history.state, '', url);
++  }
++
++  function clear() {
++    change(empty);
++    field.current?.focus();
++  }
++
++  return (
++    <section id="yazilar" className="archive bg-[#F1E9DC] text-[#0E0C0A]" aria-labelledby="archive-heading">
++      <div className="max-w-[1440px] mx-auto px-6 md:px-10 py-24 md:py-40 grid md:grid-cols-12 gap-6 md:gap-10">
++        <div className="md:col-span-4 lg:col-span-3 min-w-0">
++          <p className="f-mono text-[#5D5954]"><span className="text-[#8A5217]">02</span> — Arşiv</p>
++          <h2 id="archive-heading" className="f-display text-[clamp(36px,4.5vw,72px)] mt-6 md:mt-8">Tüm <em className="italic md:block">yazılar</em></h2>
++          {!import.meta.env.SSR && <>
++            <div className="archive-filter mt-6 md:mt-10">
++              {issues.length > 1 ? (
++                <label className="f-mono">Sayı
++                  <select value={issue} onChange={e => change({ issue: e.target.value })}>
++                    <option value="">Tüm sayılar</option>
++                    {issues.map(n => <option key={n} value={n}>Sayı {n}</option>)}
++                  </select>
++                </label>
++              ) : <span className="f-mono text-[#5D5954]">Sayı {issues[0]}</span>}
++              <label id="koseler-m" className="md:hidden f-mono scroll-mt-28">
++                <span className="sr-only">Köşe</span>
++                <select value={category} onChange={e => change({ category: e.target.value })}>
++                  <option value="">Tüm köşeler</option>
++                  {corners.map(c => <option key={c}>{c}</option>)}
++                </select>
++              </label>
++            </div>
++            <h3 id="koseler" className="hidden md:block f-display text-[clamp(36px,4.5vw,72px)] mt-12 scroll-mt-28"><em>Köşeler</em></h3>
++            <div role="group" aria-label="Köşeler" className="hidden md:flex flex-col items-start mt-6">
++              {['', ...corners].map(c => (
++                <button key={c} type="button" aria-pressed={category === c} className="archive-topic f-mono"
++                  onClick={() => change({ category: c })}>{c || 'Tümü'}</button>
++              ))}
++            </div>
++          </>}
++        </div>
++        <div className="min-w-0 md:col-span-8 lg:col-span-9">
++          {!import.meta.env.SSR && <div role="search" aria-label="Dergi arşivi" className="archive-query">
++            <Search size={21} aria-hidden />
++            <input ref={field} type="search" maxLength={120} autoComplete="off" aria-label="Arşivde ara"
++              placeholder="Yazı, oyuncu, açılış veya yazar ara" value={query}
++              onChange={e => change({ query: e.target.value })}
++              onKeyDown={e => { if (e.key === 'Escape') change({ query: '' }); }} />
++            {query && <button type="button" aria-label="Aramayı temizle" onClick={() => { change({ query: '' }); field.current?.focus(); }}><X size={19} /></button>}
++          </div>}
++          <div className="flex items-center justify-between gap-3 min-h-12">
++            <span role="status" aria-live="polite" aria-atomic="true" className="f-mono text-[#5D5954]">
++              {active ? results.length + ' / ' + index.length + ' yazı' : index.length + ' yazı'}
++            </span>
++            {active && <button className="archive-reset" type="button" onClick={clear}>Tümünü göster</button>}
++          </div>
++          {!results.length && <p className="text-xl mt-6">Eşleşen yazı bulunamadı. Başka bir sözcük deneyin veya filtreleri temizleyin.</p>}
++          <ul>
++            {results.map(({ article: a, games }) => {
++              const i = LISTED.indexOf(a);
++              const path = articlePath(a);
++              return (
++                <li key={a.id} className="archive-entry">
++                  <Link to={path} state={returnState} className="group grid grid-cols-[2rem_1fr_auto] md:grid-cols-[3rem_1fr_auto] gap-3 md:gap-6 items-center">
++                    <span className="f-mono text-[#635C52]">{a.listNo ?? String.fromCharCode(97 + (i % 8)) + (i + 1)}</span>
++                    <div className="min-w-0">
++                      {(catLabel(a) || a.listLabel) && <p className="f-mono text-[#875017]">{catLabel(a) || a.listLabel}</p>}
++                      <h3 className="f-display text-2xl md:text-4xl mt-2 group-hover:italic">{a.title}</h3>
++                      <p className="text-base text-[#5D5954] mt-2">{a.credit ? renderCredit(a.credit) : a.author} · {a.date}</p>
++                    </div>
++                    <ArrowUpRight aria-hidden className="group-hover:rotate-45 transition-transform" />
++                  </Link>
++                  {games.length > 0 && (
++                    <ul aria-label="Eşleşen oyunlar" className="ml-11 md:ml-[4.5rem] mt-2">
++                      {games.map(g => (
++                        <li key={g.id}>
++                          <Link to={gamePath(a.slug, g.id)} state={returnState} className="archive-game">
++                            <span>{g.white} – {g.black}{g.round && g.round !== '?' && ' · ' + g.round + '.\u00a0tur'}</span>
++                            <ArrowUpRight size={16} aria-hidden />
++                          </Link>
++                        </li>
++                      ))}
++                    </ul>
++                  )}
++                </li>
++              );
++            })}
++          </ul>
++        </div>
++      </div>
++    </section>
++  );
++}
+diff --git a/src/components/ArticleBody.tsx b/src/components/ArticleBody.tsx
+index 19db89aea4bedf033c5261a89bdb0bf16e0ebfcf..f29f5e5f27cf6b1f4ea0dbc75dcc0550c82c27e8 100644
+--- a/src/components/ArticleBody.tsx
++++ b/src/components/ArticleBody.tsx
+@@ -1,8 +1,9 @@
+-import { Children, Fragment, isValidElement, useEffect, useRef, useState } from 'react';
++import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
+ import type { ReactNode } from 'react';
+ import { createPortal } from 'react-dom';
+ import FlipGame from '@/components/FlipGame';
+-import { Link } from 'react-router-dom';
++import { Link, useLocation } from 'react-router-dom';
++import GameLinks, { followMove } from './GameLinks';
+ import Markdown from 'markdown-to-jsx';
+ import { Chess } from 'chess.js';
+ import { useChessPublica } from '@/lib/chesspublica';
+@@ -14,6 +15,7 @@ import { watchLocalization } from '@/lib/localize-dom';
+ import { watchStudy } from '@/lib/study-fix';
+ import { watchVariationFix } from '@/lib/variation-fix';
+ import { GLYPH_COLOR } from '@/components/FenDiagram';
++import { analysisGames, gamePath, gameTargets, linkAnnotations, type GameTarget } from '@/lib/game-targets.js';
+ import { splitChunks } from '@/lib/split-chunks';
+ import MatchPicker from '@/components/MatchPicker';
+ import ChampionTimeline from '@/components/ChampionTimeline';
+@@ -44,6 +46,14 @@ function cleanMoves(raw: string) {
+     .trim();
+ }
+ 
++// Keep links in the static score without interpreting arbitrary HTML in comments.
++function StaticComment({ text }: { text: string }) {
++  return text.split(/(\[[^\]\n]+\]\(\/oyun\/[a-z0-9./-]+(?:#hamle-\d+)?\))/g).map((part, i) => {
++    const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
++    return m ? <a key={i} className="underline" href={m[2]}>{m[1]}</a> : part;
++  });
++}
++
+ function Game({ header, moves }: { header: string; moves: string }) {
+   const t = parseTags(header);
+   const result = (t.Result ?? '').replace('1/2-1/2', '½–½').replace(/-/g, '–');
+@@ -57,7 +67,7 @@ function Game({ header, moves }: { header: string; moves: string }) {
+       <p className="mt-4 text-[1.3125rem] leading-[1.7] text-[color:rgb(var(--fg-rgb)/0.85)]" style={{ fontVariantNumeric: 'tabular-nums' }}>
+         {parts.map((p, i) =>
+           p.startsWith('{') ? (
+-            <span key={i} className="italic text-[color:var(--mute)]"> {p.slice(1, -1).trim()} </span>
++            <span key={i} className="italic text-[color:var(--mute)]"> <StaticComment text={p.slice(1, -1).trim()} /> </span>
+           ) : (
+             <Fragment key={i}>{p}</Fragment>
+           ),
+@@ -143,7 +153,7 @@ const commentMarkup = (movetext: string, player = false) => {
+   // <pgn-player> kaynağı textContent ile okunur (ve boşlukları sadeleştirir): etiketler orada kaçışlı yazılır, oynatıcının yorum süzgecinden geçer (satır sonu <br> dahil).
+   const tag = (name: string) => (player ? `&lt;${name}&gt;` : `<${name}>`);
+   return mergeComments(movetext).replace(/\{([^}]*)\}/g, (_, body: string) =>
+-    `{${body.replace(COMMENT_FIG, '<span class="cp-fig"></span>\n').replace(COMMENT_HEADING, (_m, pre: string, title: string) => `${pre}<span class="cp-heading">${title.trim()}</span> `).replace(/==(?=\S)([^=]+?)(?<=\S)==/g, player ? '&lt;ins&gt;$1&lt;/ins&gt;' : '<ins>$1</ins>').replace(QUOTE_CONT, '\u0001').replace(QUOTE_LINE, (_m, pre: string, text: string) => `${pre}${tag('blockquote')}${text.replace(/\u0001/g, tag('br'))}${tag('/blockquote')}`).replace(/(?<!<span class="cp-fig"><\/span>)\n\s*/g, `${tag('br')}${tag('br')}`).replace(new RegExp(`(?:${tag('br')})+(?=${tag('blockquote')})`, 'g'), '').replace(new RegExp(`${tag('/blockquote')}(?:${tag('br')})+`, 'g'), tag('/blockquote'))}}`);
++    `{${body.replace(COMMENT_FIG, '<span class="cp-fig"></span>\n').replace(COMMENT_HEADING, (_m, pre: string, title: string) => `${pre}<span class="cp-heading">${title.trim()}</span> `).replace(/==(?=\S)([^=]+?)(?<=\S)==/g, player ? '&lt;ins&gt;$1&lt;/ins&gt;' : '<ins>$1</ins>').replace(QUOTE_CONT, '\u0001').replace(QUOTE_LINE, (_m, pre: string, text: string) => `${pre}${tag('blockquote')}${text.split('\u0001').join(tag('br'))}${tag('/blockquote')}`).replace(/(?<!<span class="cp-fig"><\/span>)\n\s*/g, `${tag('br')}${tag('br')}`).replace(new RegExp(`(?:${tag('br')})+(?=${tag('blockquote')})`, 'g'), '').replace(new RegExp(`${tag('/blockquote')}(?:${tag('br')})+`, 'g'), tag('/blockquote'))}}`);
+ }
+ 
+ // ChessPublica `<pgn>`/`<pgn-study>` varyantın ilk hamlesinden ÖNCEKİ yorumu `( { metin } 35... Re1 )` sessizce siler (ana hattaki ilk yorum gibi); ayrıca bir varyantın
+@@ -274,7 +284,7 @@ function PgnGame({ header, moves }: { header: string; moves: string }) {
+     ? <div ref={box} className="cp-game pb-4" onClick={openLichess} dangerouslySetInnerHTML={{ __html: `<div class="cp-loading">Oyun yükleniyor...</div><${tag}>\n${raw}\n</${tag}>` }} />
+     : <div ref={box} className="cp-game cp-placeholder pb-4" />;
+   const figures = slots.map((el, k) => figs[k] && createPortal(COMMENT_FEN.test(figs[k]) ? <FenBlock fen={figs[k].match(COMMENT_FEN)![1]} ready analysis badge={(m => (m[2] ? { glyph: m[2], square: m[3] } : undefined))(figs[k].match(COMMENT_FEN)!)} /> : <Figure chunk={figs[k]} />, el, `fig${k}`));
+-  return intro ? <><p className="art-prose pb-4">{intro}</p>{game}{figures}</> : <>{game}{figures}</>;
++  return intro ? <><p className="art-prose pb-4"><Markdown options={{ forceInline: true, overrides: { a: { component: MdLink } } }}>{intro}</Markdown></p>{game}{figures}</> : <>{game}{figures}</>;
+ }
+ 
+ // İçindekiler: yazıdaki tüm oyunlar, [Event] başlıklarından otomatik çıkarılır.
+@@ -291,13 +301,12 @@ const fullName = (name?: string) => (name ?? '').split(',').map((x) => x.trim())
+ 
+ function gameToc(chunks: string[]): GameItem[] {
+   const items: GameItem[] = [];
+-  chunks.forEach((c, at) => {
+-    if (!c.trim().startsWith('[Event ')) return;
++  gameTargets(chunks).forEach(({ at, id, watch }) => {
++    const c = chunks[at];
+     const t = parseTags(c);
+     const n = items.length + 1;
+-    const watch = WATCH_TAG.test(c);
+     items.push({
+-      id: `oyun-${t.Round || n}${watch ? '-izle' : ''}`,
++      id,
+       key: gameKey(c),
+       watch,
+       study: STUDY_TAG.test(c),
+@@ -606,6 +615,7 @@ function ChapterNav({ text }: { text: string }) {
+ // Yazı içindeki `/…` adresleri (bölümler arası bağlantılar) aynı sekmede açılır; `/#…` ve dış adresler olduğu gibi (yeni sekme).
+ function MdLink({ href, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+   const cls = 'text-[color:var(--accent)] underline underline-offset-4';
++  if (href?.startsWith('#oyun-')) return <a href={href} className={cls}>{children}</a>;
+   if (href && /^\/[^#/]/.test(href)) return <Link to={href} className={cls}>{children}</Link>;
+   return <a href={href} className={cls} target="_blank" rel="noreferrer" {...rest}>{children}</a>;
+ }
+@@ -661,22 +671,28 @@ function gameMoves(chunks: string[], i: number): { moves: string; own: boolean }
+   return { moves: next, own: true };
+ }
+ 
+-export default function ArticleBody({ chunks }: { chunks: string[] }) {
++export default function ArticleBody({ chunks: source, slug, analysis }: { chunks: string[]; slug?: string; analysis?: GameTarget }) {
++  const chunks = useMemo(() => linkAnnotations(source, slug), [source, slug]);
++  const targets = useMemo(() => slug ? analysisGames(chunks) : [], [chunks, slug]);
++  const { hash } = useLocation();
+   const hasGames = chunks.some((c) => c.trim().startsWith('[Event ') || FEN_BLOCK.test(c.trim()) || (c.startsWith('>') && /^>\s*\[FEN\s/m.test(c)));
+-  const hasStudy = chunks.some((c) => STUDY_TAG.test(c));
++  const hasStudy = analysis ? STUDY_TAG.test(chunks[analysis.at]) : chunks.some((c) => STUDY_TAG.test(c));
+   const cp = useChessPublica(hasGames, { study: hasStudy });
+   // ChessPublica yüklenemezse eski düz metin görünümüne düşülür.
+-  const useFallback = cp === 'error';
++  const useFallback = import.meta.env.SSR || cp === 'error';
+   const games = gameToc(chunks);
+-  const toc = sectionToc(chunks, games);
++  const toc = analysis ? [] : sectionToc(chunks, games);
+   // Tembel yüklenen fotoğraflar kaydırma sırasında sayfa yüksekliğini değiştirir; bu yüzden kaydırma
+   // bittikten sonra konum (scroll-mt-8 = 32 px) gerekirse yeniden düzeltilir.
+   // `fallback`: oyun yorumundaki başlık oyun henüz kurulmadıysa (tembel yükleme) önce oyun bölümüne gidilir; başlık çizilince konum düzeltilir.
++  const pending = useRef<number[]>([]);
++  const cancel = () => { pending.current.forEach(clearTimeout); pending.current = []; };
+   const scrollToGame = (id: string, smooth: boolean, fallback?: string) => {
++    cancel();
+     const find = () => document.getElementById(id) ?? (fallback ? document.getElementById(fallback) : null);
+     const go = (behavior: ScrollBehavior) => find()?.scrollIntoView({ behavior, block: 'start' });
+     go(smooth ? 'smooth' : 'auto');
+-    [900, 1800].forEach((ms) =>
++    pending.current = [900, 1800].map((ms) =>
+       window.setTimeout(() => {
+         const el = find();
+         if (el && Math.abs(el.getBoundingClientRect().top - 32) > 4) go('auto');
+@@ -685,9 +701,9 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
+   };
+   const goTo = (id: string) => {
+     scrollToGame(id, true, toc.find((t) => t.id === id)?.game);
+-    window.history.replaceState(null, '', `#${id}`);
++    window.history.replaceState(window.history.state, '', `#${id}`);
+   };
+-  let gameNo = 0;
++  let gameNo = analysis ? games.findIndex(game => game.at === analysis.at) : 0;
+   let hubNo = 0;
+   let tocPlaced = false;
+   const out: JSX.Element[] = [];
+@@ -721,13 +737,35 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
+     }
+   }, [cp]);
+ 
+-  // Adresteki #oyun-N bağlantısı ile açılırsa, oyunlar çizildikten sonra o oyuna kaydırır.
++  // A direct URL, an in-page annotation and history navigation share one handler.
+   useEffect(() => {
+     if (cp !== 'ready' && cp !== 'error') return;
+-    const id = decodeURIComponent(window.location.hash.slice(1));
+-    if (!id) return;
+-    window.setTimeout(() => scrollToGame(id, false, toc.find((t) => t.id === id)?.game), 80);
+-  }, [cp]); // eslint-disable-line react-hooks/exhaustive-deps
++    let stopMove: (() => void) | undefined;
++    const stop = () => { cancel(); stopMove?.(); };
++    const jump = () => {
++      stop();
++      let fragment: string;
++      try { fragment = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
++      if (!fragment) return;
++      if (analysis && /^hamle-\d{1,5}$/.test(fragment)) fragment = analysis.id + '-' + fragment;
++      const target = fragment.match(/^(oyun-.+?)-hamle-(\d{1,5})$/);
++      const id = target?.[1] ?? fragment;
++      const section = document.getElementById(id);
++      scrollToGame(id, false, toc.find(t => t.id === id)?.game);
++      if (target && Number(target[2]) > 0 && section?.querySelector('[data-move-links]')) {
++        stopMove = followMove(section, Number(target[2]));
++      }
++    };
++    jump();
++    window.addEventListener('hashchange', jump);
++    const interrupts = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
++    interrupts.forEach(name => window.addEventListener(name, stop, { passive: true }));
++    return () => {
++      stop();
++      window.removeEventListener('hashchange', jump);
++      interrupts.forEach(name => window.removeEventListener(name, stop));
++    };
++  }, [cp, hash, chunks, analysis?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+ 
+   // `[MAÇ SEÇİCİ: Etiket]` işaretinden sonraki `#### …` blokları: oyun seçici öğeleri. Veri alanıdır; işaretin kendi yerinde bir şey çizilmez.
+   const collectPicker = (i: number): { items: PickItem[]; end: number } => {
+@@ -806,6 +844,7 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
+ 
+   for (let i = 0; i < chunks.length; i++) {
+     const c = chunks[i].trim();
++    if (analysis && i !== analysis.at) continue;
+     if (toc.length > 1 && !tocPlaced && i === toc[0].at) {
+       out.push(<Toc key="toc" items={toc} onGo={goTo} />);
+       tocPlaced = true;
+@@ -814,13 +853,19 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
+       const item = games[gameNo++];
+       const { moves, own } = gameMoves(chunks, i);
+       // Aynı oyunun yazının sonunda oynatıcılı (View "player") bir bölümü varsa, metin halinin başlığına oraya kaydıran bir düğme konur.
+-      const watchItem = !item.watch ? games.find((g) => g.watch && g.key === item.key) : undefined;
++      const watchItem = !analysis && !item.watch ? games.find((g) => g.watch && g.key === item.key) : undefined;
+       // Düğme, izleme bölümünün hemen önünde "###" başlığı varsa (Oyunu izleyin / Oyunu inceleyin) o başlığa kaydırır, yoksa bölümün kendisine.
+       const watchTarget = watchItem && chunks[watchItem.at - 1]?.trim().startsWith('### ')
+         ? toc.find((t) => t.chunk === watchItem.at - 1)?.id ?? watchItem.id
+         : watchItem?.id;
++      const locked = FLIP_TAG.test(c) || (!item.study && PUZZLE_MARK.test(moves));
++      const canSeek = !locked && (item.watch || PLAYER_TAG.test(c));
++      const target = targets.find(g => g.key === item.key);
++      const links = slug && target && <GameLinks path={gamePath(slug, target.id)} standalone={!!analysis}
++        label={item.players} moves={canSeek && target.id === item.id} />;
+       const game = useFallback
+-        ? <Game header={c} moves={moves} />
++        ? (locked ? <details><summary>Oyun ve çözüm</summary><div data-nosnippet=""><Game header={c} moves={moves} /></div></details>
++          : <Game header={c} moves={moves} />)
+         : <PgnGame header={c} moves={moves} />;
+       // <pgn> (oynatıcısız) oyunlar bir başlangıç FEN'inden başlıyorsa, hamle metninin üstünde o konum bir diyagramla gösterilir.
+       // İlk hamlenin hemen ardından yazarın kendi diyagramı ([D]) geliyorsa başlangıç diyagramı gösterilmez (Andersson–Timman).
+@@ -844,17 +889,18 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
+           if (FLIP_TAG.test(c) && !useFallback) {
+             flipBox = <div id={puzzle.id} className="scroll-mt-8"><FlipGame front={game} between={bridge ? <p><Markdown options={{ forceInline: true }}>{bridge}</Markdown></p> : undefined} back={<PgnGame header={hdr} moves={pm.moves} />} /></div>;
+           } else {
+-            puzzleBox = <>{bridge && <p><Markdown options={{ forceInline: true }}>{bridge}</Markdown></p>}<div id={puzzle.id} className="scroll-mt-8 mt-8">{useFallback ? <Game header={hdr} moves={pm.moves} /> : <PgnGame header={hdr} moves={pm.moves} />}</div></>;
++            puzzleBox = <>{bridge && <p><Markdown options={{ forceInline: true }}>{bridge}</Markdown></p>}<div id={puzzle.id} className="scroll-mt-8 mt-8">{useFallback ? <details><summary>Bulmaca ve çözüm</summary><div data-nosnippet=""><Game header={hdr} moves={pm.moves} /></div></details> : <PgnGame header={hdr} moves={pm.moves} />}</div></>;
+           }
+           skip = nextAt - i + (pm.own ? 1 : 0);
+         }
+         out.push(
+           <section key={i} id={item.id} className="scroll-mt-8">
+             <blockquote className="quote quote-game">
+-              <div className="mx-auto mb-4 w-full max-w-[620px] py-2 text-center not-italic">
++              {!analysis && <div className="mx-auto mb-4 w-full max-w-[620px] py-2 text-center not-italic">
+                 <h4 className="game-names"><WithElo text={item.players} /></h4>
+                 {item.venue && <p className="mt-1 text-[color:var(--mute)]">{item.venue}</p>}
+-              </div>
++              </div>}
++              {links}
+               {startFen && <FenBlock fen={startFen} ready={cp === 'ready'} />}
+               {flipBox ?? game}
+               {puzzleBox}
+@@ -866,7 +912,8 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
+         continue;
+       }
+       out.push(
+-        <GameSection key={i} item={item} watchId={watchTarget} watchLabel={watchItem?.study ? 'Oyunu incele' : undefined} onWatch={(id) => scrollToGame(id, true)}>
++        <GameSection key={i} item={item} noHead={!!analysis} watchId={watchTarget} watchLabel={watchItem?.study ? 'Oyunu incele' : undefined} onWatch={(id) => scrollToGame(id, true)}>
++          {links}
+           {startFen && <FenBlock fen={startFen} ready={cp === 'ready'} />}
+           {game}
+         </GameSection>,
+@@ -936,6 +983,17 @@ export default function ArticleBody({ chunks }: { chunks: string[] }) {
+       );
+     }
+   }
++  // A replay of the same game appears once in the index. The order follows the prose.
++  if (slug && !analysis && targets.length > 1 && !chunks.some(c => MATCH_PICKER.test(c.trim()))) out.unshift(
++    <details key="games" className="game-index">
++      <summary>Yazıdaki oyunlar ({targets.length})</summary>
++      <ol>{targets.map(g => (
++        <li key={g.id}>
++          <a href={gamePath(slug, g.id)}>{g.hasRound && <span>{g.round}. tur</span>}{g.white} – {g.black}</a>
++        </li>
++      ))}</ol>
++    </details>,
++  );
+   if (toc.length > 1 && !tocPlaced) out.unshift(<Toc key="toc" items={toc} onGo={goTo} />);
+   return (
+     <div ref={rootRef} className="text-[1.3125rem] leading-[1.7] text-[color:rgb(var(--fg-rgb)/0.85)]" data-cp={cp}>
+diff --git a/src/components/GameLinks.tsx b/src/components/GameLinks.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..180363c3240bcf8b254b1408434691f072528bd3
+--- /dev/null
++++ b/src/components/GameLinks.tsx
+@@ -0,0 +1,75 @@
++import { useEffect, useRef, useState } from 'react';
++import { Copy, Link2 } from 'lucide-react';
++import { copyText } from '@/lib/copy-text';
++
++type Props = { path: string; standalone: boolean; label: string; moves: boolean };
++
++// The PGN renderer owns its DOM. Keep selection state in this sibling so a
++// navigation click never recreates the board or resets a reader's analysis.
++export default function GameLinks({ path, standalone, label, moves }: Props) {
++  const ref = useRef<HTMLDivElement>(null);
++  const [ply, setPly] = useState(0);
++  const [copied, setCopied] = useState(false);
++  const timer = useRef<number>();
++  useEffect(() => {
++    const section = ref.current?.closest('section');
++    if (!section || !moves) return;
++    const update = (event: Event) => {
++      const index = (event as CustomEvent).detail?.moveIndex;
++      setPly(event.type === 'cp-move' && Number.isInteger(index) && index >= 0 ? index + 1 : 0);
++      setCopied(false);
++    };
++    section.addEventListener('cp-move', update);
++    section.addEventListener('cp-variation-move', update);
++    return () => {
++      section.removeEventListener('cp-move', update);
++      section.removeEventListener('cp-variation-move', update);
++    };
++  }, [path, moves]);
++  useEffect(() => () => clearTimeout(timer.current), []);
++
++  if (import.meta.env.SSR && standalone) return null;
++  const fragment = ply ? '#hamle-' + ply : '';
++  const copy = async () => {
++    const url = location.origin + path + fragment;
++    if (!await copyText(url)) { window.prompt('Bağlantıyı kopyalayın', url); return; }
++    setCopied(true);
++    clearTimeout(timer.current);
++    timer.current = window.setTimeout(() => setCopied(false), 1800);
++  };
++
++  return (
++    <div ref={ref} data-move-links={moves ? "1" : undefined} className="game-permalink">
++      {!standalone && <a href={path + fragment} aria-label={'Analizi aç · ' + label}><Link2 size={16} aria-hidden /> Analizi aç</a>}
++      {!import.meta.env.SSR && <button type="button" onClick={copy}>
++        <Copy size={14} aria-hidden />
++        <span>{copied ? 'Kopyalandı' : ply ? 'Konumu kopyala' : 'Bağlantıyı kopyala'}</span>
++      </button>}
++      <span className="sr-only" role="status">{copied ? 'Bağlantı kopyalandı' : ''}</span>
++    </div>
++  );
++}
++
++// A PGN half-move is one based in links, zero based in ChessPublica. Trigger
++// its own controls to preserve evaluation, active comment and board orientation.
++export function followMove(section: HTMLElement, ply: number) {
++  let stopped = false;
++  let timer = 0;
++  const move = () => {
++    if (stopped || !section.isConnected) return;
++    const study = section.querySelector('pgn-study');
++    if (study && !study.classList.contains('cp-ready')) return;
++    const row = study
++      ? study.querySelector<HTMLElement>('.pgn-move[data-ply="' + (ply - 1) + '"]')
++      : section.querySelectorAll<HTMLElement>('pgn-player .video-moves .move .white-half')[ply - 1];
++    if (!row?.textContent?.trim() || row.style.display === 'none') return;
++    stop();
++    row.click();
++  };
++  const observer = new MutationObserver(move);
++  const stop = () => { stopped = true; observer.disconnect(); clearTimeout(timer); };
++  observer.observe(section, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
++  timer = window.setTimeout(stop, 8000);
++  move();
++  return stop;
++}
+diff --git a/src/components/NewsletterForm.tsx b/src/components/NewsletterForm.tsx
+index 87fd1847b40ce3a194a240d5aa11f9dc4a2567dd..39e333fed0f89135f695a92dcac279bd768b019b 100644
+--- a/src/components/NewsletterForm.tsx
++++ b/src/components/NewsletterForm.tsx
+@@ -22,7 +22,7 @@ export default function NewsletterForm() {
+       const res = await fetch(`${SENDER_API}/forms/${SENDER_FORM}/subscribe`, {
+         method: 'POST',
+         headers: { 'content-type': 'application/json' },
+-        body: JSON.stringify({ email: email.trim(), site_visit: true, url: window.location.href }),
++        body: JSON.stringify({ email: email.trim(), site_visit: true, url: window.location.origin + window.location.pathname }),
+       });
+       const data = await res.json().catch(() => ({}));
+       if (!res.ok || data.success === false) throw new Error(data.message || '');
+diff --git a/src/components/ProgressiveImage.tsx b/src/components/ProgressiveImage.tsx
+index 9dec365022db63143acfb46437d1266ad42355d6..303754f9a070a91df17e4c2f07827fdebf69c663 100644
+--- a/src/components/ProgressiveImage.tsx
++++ b/src/components/ProgressiveImage.tsx
+@@ -22,7 +22,7 @@ export default function ProgressiveImage({ path, alt, lazy = true, cover = false
+   const gray = !cover && !meta?.color;
+   const src = /^(https?:)?\/\//.test(path) ? path : `${import.meta.env.BASE_URL}${key}`;
+   const ref = useRef<HTMLImageElement>(null);
+-  const [loaded, setLoaded] = useState(false);
++  const [loaded, setLoaded] = useState(import.meta.env.SSR);
+   // Önbellekten gelen görsel onLoad tetiklenmeden tamamlanmış olabilir.
+   useEffect(() => { if (ref.current?.complete) setLoaded(true); }, []);
+   if (!meta) {
+diff --git a/src/components/ShareButton.tsx b/src/components/ShareButton.tsx
+index 9595d7f28984a11de4b4ce420d44ef50a577c848..83f4ec4c174da1f0f51f197cdb33729321e4d0bb 100644
+--- a/src/components/ShareButton.tsx
++++ b/src/components/ShareButton.tsx
+@@ -1,32 +1,10 @@
++import { copyText } from '@/lib/copy-text';
+ import { useCallback, useEffect, useRef, useState } from 'react';
+ import { Share2 } from 'lucide-react';
+ 
+ // Yazı sayfalarında sağ altta duran paylaş düğmesi (sağ üstteki tema ve kapat düğmeleriyle aynı biçimde).
+ // Dokunmatik cihazlarda (telefon, tablet) yerel paylaşım sayfası açılır (`navigator.share`); masaüstünde bağlantı panoya kopyalanır ve kısa bir bildirim görünür.
+ // Pano erişimi yoksa (eski tarayıcı, izin verilmedi) gizli bir metin alanı ve `execCommand('copy')` denenir; o da olmazsa bağlantı bir kutuda gösterilir.
+-async function copyText(text: string): Promise<boolean> {
+-  try {
+-    if (navigator.clipboard?.writeText) {
+-      await navigator.clipboard.writeText(text);
+-      return true;
+-    }
+-  } catch { /* güvensiz bağlam ya da izin yok: aşağıdaki yedek yola düşülür */ }
+-  try {
+-    const ta = document.createElement('textarea');
+-    ta.value = text;
+-    ta.setAttribute('readonly', '');
+-    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+-    document.body.appendChild(ta);
+-    ta.select();
+-    ta.setSelectionRange(0, text.length);
+-    const ok = document.execCommand('copy');
+-    ta.remove();
+-    return ok;
+-  } catch {
+-    return false;
+-  }
+-}
+-
+ export default function ShareButton({ title, url }: { title: string; url: string }) {
+   const [note, setNote] = useState('');
+   const timer = useRef(0);
+diff --git a/src/content/aronian-caro-kann.md b/src/content/aronian-caro-kann.md
+index 2667bc17429a5086b3c4ad4d44bf9c4840c66308..19ddf43e4a7a68ba68f4f67432b50e880cdc570a 100644
+GIT binary patch
+delta 55
+zcmaEu|1*C>B&$}miJn46Vs1`qN@{kdLSBAJPGYQva(-oLp01H@W>rqAE?8FATyt|a
+HYnc%MQ7#kj
+
+delta 31
+mcmeyF|1f_;B&(2#o<c@qZcb`SYIdeVUVceV;^t=7G9v)ZOAH_Y
+
+diff --git a/src/editor/EditorApp.tsx b/src/editor/EditorApp.tsx
+index 0336cd1c243e78c83e5d5e7b17910906f275ad22..4dfdc5922d1e10337b58d0e49b4f7f8435b01602 100644
+--- a/src/editor/EditorApp.tsx
++++ b/src/editor/EditorApp.tsx
+@@ -281,7 +281,7 @@ export default function EditorApp() {
+                   <div className="ed-rbody">
+                     {/* Önizleme sekme değişince yeniden kurulmasın diye gizlenir, kaldırılmaz. */}
+                     <div style={{ display: tab === 'onizleme' ? 'block' : 'none', height: '100%' }}><Preview md={content} meta={file?.meta} light={light} /></div>
+-                    {tab === 'tahta' && ref?.kind === 'game' && <GameEditor gref={ref} onReplace={replace} />}
++                    {tab === 'tahta' && ref?.kind === 'game' && <GameEditor gref={ref} content={content} slug={file?.meta?.slug} onReplace={replace} />}
+                     {tab === 'tahta' && ref?.kind === 'fen' && <FenEditor fref={ref} onReplace={replace} />}
+                     {tab === 'sorunlar' && (
+                       <div className="ed-problems">
+diff --git a/src/editor/GameEditor.tsx b/src/editor/GameEditor.tsx
+index cb5748da39b46a39948996161ae1fc44bc390c1b..8c0778257fd992ac981774c8b2add6b115bd59d5 100644
+--- a/src/editor/GameEditor.tsx
++++ b/src/editor/GameEditor.tsx
+@@ -4,13 +4,16 @@ import MiniBoard from './MiniBoard';
+ import { Chess } from 'chess.js';
+ import { find, gameAt, lastId, nodeById, parseMovetext, playMove, removeFrom, step, writeMovetext, type Line, type PNode, type Tree } from './pgn-tree';
+ import { setTag, tagValue, type GameRef } from './doc-chunks';
++import { annotationTarget } from './annotation-links';
++import { gamePath } from '../lib/game-targets.js';
++import { slugify } from './export';
+ 
+ const SUF = ['!', '?', '!!', '??', '!?', '?!'];
+ const EVAL = ['=', '∞', '⩲', '⩱', '±', '∓', '+-', '-+', '□'];
+ const TAGS: [string, string][] = [['White', 'Beyaz'], ['Black', 'Siyah'], ['WhiteElo', 'Beyaz Elo'], ['BlackElo', 'Siyah Elo'], ['Event', 'Etkinlik'], ['Site', 'Yer'], ['Date', 'Tarih'], ['Round', 'Tur'], ['Result', 'Sonuç']];
+ 
+ /** İmlecin bulunduğu oyun için Lichess Study benzeri düzenleyici: tahtada hamle, varyant, yorum, işaret. Değişiklik PGN metnine geri yazılır. */
+-export default function GameEditor({ gref, onReplace }: { gref: GameRef; onReplace: (from: number, to: number, text: string) => void }) {
++export default function GameEditor({ content, slug, gref, onReplace }: { content: string; slug?: string; gref: GameRef; onReplace: (from: number, to: number, text: string) => void }) {
+   const header = gref.header.text;
+   const fen = tagValue(header, 'FEN');
+   const movesText = gref.moves?.text ?? '';
+@@ -55,7 +58,7 @@ export default function GameEditor({ gref, onReplace }: { gref: GameRef; onRepla
+     else { tree.root.lead = v.trim() ? [v] : []; commit(tree); }
+   };
+   const del = () => { if (node) { const id = removeFrom(tree, sel); commit(tree, id); } };
+-  const comment = node ? node.comments.join('\n\n') : tree.root.lead.filter((x) => !/^\[/.test(x)).join('\n\n');
++  const comment = node ? node.comments.join('\n\n') : tree.root.lead.filter(isLeadComment).join('\n\n');
+   const addMarker = (m: string) => {
+     const cur = comment;
+     setComment(cur ? `${cur} ${m}` : m);
+@@ -66,6 +69,27 @@ export default function GameEditor({ gref, onReplace }: { gref: GameRef; onRepla
+   const turn = game?.turn();
+   const status = game ? (game.isCheckmate() ? 'Mat' : game.isStalemate() ? 'Pat' : game.inCheck() ? 'Şah' : turn === 'w' ? 'Beyaz oynar' : 'Siyah oynar') : 'Geçersiz konum';
+   const title = `${tagValue(header, 'White') ?? '?'} – ${tagValue(header, 'Black') ?? '?'}`;
++  const target = useMemo(() => annotationTarget(content, gref), [content, gref]);
++  // Yazı bilgisi → Adres, dışa aktarma ile aynı biçimde normalleştirilir.
++  const address = slugify(slug || '');
++  const gameUrl = target ? (address ? gamePath(address, target.id) : `#${target.id}`) : '';
++  const moveUrl = gameUrl + (address ? '#' : '-') + `hamle-${found.idx + 1}`;
++  const [copied, setCopied] = useState('');
++  useEffect(() => {
++    if (!copied) return;
++    const timer = window.setTimeout(() => setCopied(''), 2300);
++    return () => window.clearTimeout(timer);
++  }, [copied]);
++  const copyLink = async (markdown: string) => {
++    try {
++      await navigator.clipboard.writeText(markdown);
++      setCopied('Bağlantı kopyalandı. Bir yoruma yapıştırabilirsiniz.');
++    } catch {
++      window.prompt('Markdown bağlantısını kopyalayın', markdown);
++    }
++  };
++  const ply = startPly(tree.fen) + found.idx;
++  const moveLabel = `${ply % 2 ? 'Siyahın' : 'Beyazın'} ${Math.floor(ply / 2) + 1}. hamlesi`;
+ 
+   return (
+     <div className="ed-game">
+@@ -86,6 +110,16 @@ export default function GameEditor({ gref, onReplace }: { gref: GameRef; onRepla
+         <MoveLine line={tree.root} ply={startPly(tree.fen)} sel={sel} onSel={setSel} main />
+         {tree.result && <span className="ed-res">{tree.result}</span>}
+       </div>
++      {target && <div className="ed-annot">
++        <div className="ed-lbl">{address ? 'Analiz sayfasına Markdown bağlantısı' : 'Yalnızca bu yazı için taşınabilir bağlantı'}</div>
++        {!address && <p className="ed-hint">Bağlantı yayında analiz sayfasını açar. Başka yazılarda kullanmak için Yazı bilgisi bölümündeki Adres alanını doldurun.</p>}
++        <div className="ed-chips">
++          <button type="button" onClick={() => copyLink(`[${target.label}](${gameUrl})`)}>Oyun bağlantısını kopyala</button>
++          {target.playable && game && node && found.line === tree.root &&
++            <button type="button" title={moveLabel} onClick={() => copyLink(`[${moveLabel}](${moveUrl})`)}>Hamle bağlantısını kopyala</button>}
++        </div>
++        <p className="ed-hint" role="status">{copied}</p>
++      </div>}
+       <div className="ed-annot">
+         <div className="ed-lbl">Hamle işareti</div>
+         <div className="ed-chips">
+@@ -121,12 +155,13 @@ export default function GameEditor({ gref, onReplace }: { gref: GameRef; onRepla
+ }
+ 
+ const startPly = (fen: string) => { const p = fen.split(/\s+/); return ((parseInt(p[5] ?? '1', 10) || 1) - 1) * 2 + (p[1] === 'b' ? 1 : 0); };
++const isLeadComment = (text: string) => !text.startsWith('[') || /^\[[^\]]+\]\(/.test(text);
+ 
+ function MoveLine({ line, ply, sel, onSel, main }: { line: Line; ply: number; sel: number; onSel: (id: number) => void; main?: boolean }) {
+   let needNum = true;
+   return (
+     <span className={main ? 'ml-main' : 'ml-var'}>
+-      {line.lead.filter((c) => !/^\[/.test(c)).map((c, i) => <em key={i} className="ml-c">{c.slice(0, 60)}</em>)}
++      {line.lead.filter(isLeadComment).map((c, i) => <em key={i} className="ml-c">{c.slice(0, 60)}</em>)}
+       {line.nodes.map((n, i) => {
+         const p = ply + i;
+         const num = p % 2 === 0 ? `${p / 2 + 1}.` : needNum || i === 0 ? `${(p - 1) / 2 + 1}...` : '';
+diff --git a/src/editor/annotation-links.ts b/src/editor/annotation-links.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d70434ab085ab83ec01708f4fc47e4ccfe58569c
+--- /dev/null
++++ b/src/editor/annotation-links.ts
+@@ -0,0 +1,31 @@
++import { analysisGames, gameTargets } from '../lib/game-targets.js';
++import { splitChunks } from '../lib/split-chunks.js';
++import type { GameRef } from './doc-chunks';
++
++// Başlıkların sırası ve tur çakışmaları okur görünümüyle aynı olmalı.
++// Kopyalamak için oyun ağacını tekrar yazmayız. Metin aynen kalır.
++export function annotationTarget(content: string, ref: GameRef) {
++  const chunks: string[] = splitChunks(content);
++  const at = splitChunks(content.slice(0, ref.header.to)).length - 1;
++  const games = gameTargets(chunks);
++  const current = games.find(g => g.at === at);
++  if (!current || chunks[at].trim() !== ref.header.text.trim()) return null;
++  // Maç seçici içindeki veri satırları tek başına bir bölüm olarak çizilmez.
++  const boundary = chunks.slice(0, at).reverse().find(c => /^(?:### |\[MAÇ SEÇİCİ)/.test(c.trim()));
++  if (boundary?.trim().startsWith('[MAÇ SEÇİCİ')) return null;
++
++  const moves = ref.moves?.text.trim() ?? '';
++  // Birleşik analiz / bulmaca için yalnızca yayımlanan sayfanın kimliğini kullan.
++  const target = analysisGames(chunks).find(g => g.key === current.key);
++  if (!target) return null;
++  const own = chunks[target.at + 1]?.trim() ?? '';
++  const first = games.find(g => !g.watch && g.key === current.key);
++  const sameLine = target.at === at || (target.watch && target.at > at &&
++    (/^(?:\d+\s*\.|\{)/.test(own) ? own === moves : current === first));
++  const header = chunks[target.at];
++  const playable = sameLine && (target.watch || /^\[Player\s+"/im.test(header))
++    && !/^\[Flip\s+"/im.test(header) && !/\[P\s*\d*\]/i.test(moves)
++    && !!moves && (header.match(/^\[FEN\s+"[^"]+"\]/m)?.[0] === ref.header.text.match(/^\[FEN\s+"[^"]+"\]/m)?.[0]);
++  const label = current.white && current.black ? `${current.white} – ${current.black}` : 'Oyunu incele';
++  return { id: target.id, playable, label: label.replace(/[\\[\]{}()<>*_\x60]/g, '') };
++}
+diff --git a/src/editor/pgn-tree.ts b/src/editor/pgn-tree.ts
+index 0683630265f25c64c300829fcf08c87e7258bf4f..bd0e74c6abff64ff14122bb9a2732b57a9927c3c 100644
+--- a/src/editor/pgn-tree.ts
++++ b/src/editor/pgn-tree.ts
+@@ -58,7 +58,7 @@ const plyOf = (fen: string) => {
+ };
+ 
+ function writeLine(line: Line, ply: number, out: string[]) {
+-  line.lead.forEach((c) => out.push(c.startsWith('[') && !c.includes(' ') ? c : `{ ${c} }`));
++  line.lead.forEach((c) => out.push(c.startsWith('[') && !c.includes(' ') && !c.includes('](') ? c : `{ ${c} }`));
+   let needNum = true;
+   line.nodes.forEach((n, i) => {
+     const p = ply + i;
+diff --git a/src/lib/analytics.ts b/src/lib/analytics.ts
+index 282c854b2208aa60dfaee5f862972b12d3287489..212dae51087fbf644ef03f2c16bd62c4fa0529e6 100644
+--- a/src/lib/analytics.ts
++++ b/src/lib/analytics.ts
+@@ -33,8 +33,8 @@ export function initAnalytics() {
+ export function trackPageView(path: string) {
+   if (!ready || !window.gtag) return;
+   window.gtag('event', 'page_view', {
+-    page_path: path,
+-    page_location: window.location.href,
++    page_path: path.split('?')[0],
++    page_location: window.location.origin + window.location.pathname,
+     page_title: document.title,
+   });
+ }
+diff --git a/src/lib/archive-search.js b/src/lib/archive-search.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf7ad304b4412a53bc26c9d0e79c7c13a7f85da5
+--- /dev/null
++++ b/src/lib/archive-search.js
+@@ -0,0 +1,79 @@
++// Kapsam filtresi ve Türkçe küçük harfle alan içi arama.
++// Türkçe klavyesi olmayan okurlar için "Doğan" ve "Dogan" da eşleşir.
++export function fold(value) {
++  return String(value ?? '').toLocaleLowerCase('tr').normalize('NFD')
++    .replace(/\p{M}/gu, '').replace(/ı/g, 'i').replace(/ł/g, 'l')
++    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
++}
++
++function prose(s) {
++  return s.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]*>/g, ' ')
++    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
++    .replace(/\[(?:FEN|SetUp|Player|Orientation|Result)\s+"[^"]*"\]/gi, ' ')
++    .replace(/\[\w+\s+"([^"]*)"\]/g, '$1');
++}
++
++// Derleme aşamasında değil, yayın listesi yüklendiğinde bir kez hazırlanır.
++export function indexArchive(articles, gameTargets) {
++  return articles.filter(a => !a.draft && !a.unlisted).map(article => {
++    const categories = article.cats ?? (article.cat ? [article.cat] : []);
++    const games = new Map();
++    for (const g of gameTargets(article.chunks || [])) {
++      if (!g.white || !g.black || !g.id) continue;
++      // Hedef kimliğinde kullanılan sıra sayısını gerçek tur numarası gibi göstermeyelim.
++      const round = article.chunks[g.at]?.match(/^\[Round\s+"([\d.]+)"\]/m)?.[1] || '';
++      const text = fold([g.white, g.black, g.event, g.place, g.year, round].join(' '));
++      const key = g.key || g.id;
++      if (!games.has(key) || g.watch) games.set(key, { ...g, round, text });
++    }
++    const targets = Array.from(games.values());
++    const fields = [
++      fold(article.title),
++      fold([article.author, article.translator, article.credit?.text, ...categories].join(' ')),
++      targets.map(g => g.text).join(' '),
++      fold([article.dek, article.excerpt, article.date, article.listLabel].join(' ')),
++      fold(prose((article.chunks || article.body || []).join('\n'))),
++    ];
++    return { article, categories, games: targets, fields };
++  });
++}
++
++export function searchArchive(index, { query = '', category = '', issue = '' } = {}) {
++  const phrase = fold(query);
++  const terms = [...new Set(phrase.split(' ').filter(Boolean))];
++  const matches = [];
++  for (const { article, categories, fields, games } of index) {
++    if (issue && String(article.issue ?? 1) !== String(issue)) continue;
++    if (category && !categories.includes(category)) continue;
++    if (!terms.length && query.trim()) continue;
++    const hits = terms.map(term => fields.findIndex(s => s.includes(term)));
++    if (hits.includes(-1)) continue;
++    const score = hits.reduce((sum, i) => sum + [12, 8, 6, 3, 1][i], 0)
++      + (phrase && fields[0].includes(phrase) ? 20 : 0);
++    // "Timman Karpov" yalnız o ikilinin oyununa bağlantı vermeli.
++    const gameTerms = terms.filter(t => fields[2].includes(t));
++    const links = gameTerms.length ? games.filter(g => gameTerms.every(t => g.text.includes(t))) : [];
++    matches.push({ article, games: links, score });
++  }
++  return matches.sort((a, b) => b.score - a.score);
++}
++
++export function readFilters(search, categories, issues) {
++  const params = new URLSearchParams(search);
++  const category = params.get('kose');
++  const issue = params.get('sayi');
++  return {
++    query: (params.get('q') || '').slice(0, 120),
++    category: categories.find(c => fold(c) === fold(category)) || '',
++    issue: issues.map(String).includes(issue) ? issue : '',
++  };
++}
++
++export function archiveUrl({ query, category, issue }, search = '') {
++  const params = new URLSearchParams(search);
++  for (const [key, value] of [['q', query.trim()], ['kose', category], ['sayi', issue]]) {
++    if (value) params.set(key, value);
++    else params.delete(key);
++  }
++  return '/' + (params.size ? '?' + params.toString() : '') + '#yazilar';
++}
+diff --git a/src/lib/copy-text.ts b/src/lib/copy-text.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..80f0259414476d53a884b9e8d84129c3c5aa3d0a
+--- /dev/null
++++ b/src/lib/copy-text.ts
+@@ -0,0 +1,21 @@
++export async function copyText(text: string): Promise<boolean> {
++  try {
++    if (navigator.clipboard?.writeText) {
++      await navigator.clipboard.writeText(text);
++      return true;
++    }
++  } catch { /* güvensiz bağlam ya da izin yok: aşağıdaki yedek yola düşülür */ }
++  try {
++    const ta = document.createElement('textarea');
++    ta.value = text;
++    ta.setAttribute('readonly', '');
++    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
++    document.body.appendChild(ta);
++    ta.select();
++    ta.setSelectionRange(0, text.length);
++    try { return document.execCommand('copy'); }
++    finally { ta.remove(); }
++  } catch {
++    return false;
++  }
++}
+diff --git a/src/lib/game-targets.d.ts b/src/lib/game-targets.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e6d950ce58f91a5d13eb2c626ea96735bca8e40b
+--- /dev/null
++++ b/src/lib/game-targets.d.ts
+@@ -0,0 +1,8 @@
++export interface GameTarget {
++  at: number; id: string; round: string; watch: boolean; hasRound: boolean;
++  white: string; black: string; year: string; event: string; place: string; key: string;
++}
++export function gameTargets(chunks?: string[]): GameTarget[];
++export function analysisGames(chunks?: string[]): GameTarget[];
++export function gamePath(slug: string, id: string): string;
++export function linkAnnotations(chunks: string[], slug?: string): string[];
+diff --git a/src/lib/game-targets.js b/src/lib/game-targets.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..80664fde49dd0149bda2e888633265f1500daa5f
+--- /dev/null
++++ b/src/lib/game-targets.js
+@@ -0,0 +1,51 @@
++// Both the reader and search use these keys. Keep published #oyun-… URLs valid.
++export function gameTargets(chunks = []) {
++  const seen = new Set();
++  const games = [];
++  chunks.forEach((chunk, at) => {
++    if (!chunk.trim().startsWith('[Event ')) return;
++    const tags = Object.fromEntries(Array.from(chunk.matchAll(/^\[(\w+)\s+"([^"]*)"\]\s*$/gm), m => [m[1], m[2]]));
++    const watch = /^(player|study)$/i.test(tags.View ?? '');
++    const round = tags.Round || String(games.length + 1);
++    const base = 'oyun-' + round + (watch ? '-izle' : '');
++    let id = base;
++    for (let n = 2; seen.has(id); n++) id = base + '-' + n;
++    seen.add(id);
++    const full = name => (name ?? '').split(',').map(s => s.trim()).filter(Boolean).reverse().join(' ');
++    games.push({
++      at, id, round, watch, hasRound: !!tags.Round, white: full(tags.White), black: full(tags.Black),
++      year: tags.Date?.match(/\b\d{4}\b/)?.[0] ?? '', event: tags.Event ?? '', place: tags.Site ?? '',
++      key: [tags.White, tags.Black, tags.Date, tags.Round].join('|'),
++    });
++  });
++  return games;
++}
++
++// A printed score and its playable copy represent one game. Prefer the
++// interactive view. A paired puzzle stays with its introduction.
++export function analysisGames(chunks = []) {
++  const byKey = new Map();
++  for (const game of gameTargets(chunks)) {
++    if (!game.white || !game.black || !/^oyun-[a-z0-9.-]+$/.test(game.id)) continue;
++    if (game.watch || !byKey.has(game.key)) byKey.set(game.key, game);
++  }
++  return [...byKey.values()];
++}
++
++export function gamePath(slug, id) {
++  return '/oyun/' + slug + '/' + id + '/';
++}
++
++// Copyable author links remain valid before a new article has a slug.
++// Resolve them only when rendering the published article and its game pages.
++export function linkAnnotations(chunks, slug) {
++  if (!slug) return chunks;
++  const byKey = new Map(analysisGames(chunks).map(game => [game.key, game.id]));
++  const byId = new Map(gameTargets(chunks).map(g => [g.id, byKey.get(g.key)]));
++  return chunks.map(chunk => chunk.replace(/\]\(#(oyun-[a-z0-9.-]+?)(?:-hamle-(\d{1,5}))?\)/g,
++    (original, id, ply) => {
++      const target = byId.get(id);
++      if (!target) return original;
++      return '](' + gamePath(slug, target) + (ply ? '#hamle-' + ply : '') + ')';
++    }));
++}
+diff --git a/src/lib/seo.js b/src/lib/seo.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ffc4be4872fd882596d25485404376a70072de04
+--- /dev/null
++++ b/src/lib/seo.js
+@@ -0,0 +1,79 @@
++import { gamePath } from './game-targets.js';
++import { toTypography } from './curly.js';
++
++export const origin = 'https://satrancvs.com';
++const brand = 'Satranç vs.';
++const home = origin + '/';
++const subtitle = 'Bağımsız dijital satranç dergisi';
++const summary = 'Satranç tarihi, analizli oyunlar, turnuva günlükleri, açılış dosyaları ve satranç dersleri. Türkçe yazılar ve etkileşimli tahtalar.';
++const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
++  .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
++const plain = value => toTypography(value.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
++  .replace(/<[^>]*>/g, ' ').replace(/[*_]/g, '').replace(/\s+/g, ' ').trim());
++
++export function pageHead(article, imageIds = [], missing = false, game = null) {
++  const a = article;
++  if (missing || a?.draft) {
++    return '<title data-svs>Sayfa bulunamadı — Satranç vs.</title>\n<meta data-svs name="robots" content="noindex" />';
++  }
++  const parent = a ? home + a.slug + '/' : home;
++  const url = game ? origin + gamePath(a.slug, game.id) : parent;
++  const venue = game && [...new Set([game.event, game.place, game.year, game.hasRound && game.round + '. tur'].filter(v => v && v !== '?'))].join(' · ');
++  const name = game ? plain(game.white + ' – ' + game.black) + (venue ? ' · ' + venue : '') : a ? plain(a.title) : brand;
++  const title = a ? name + ' — ' + brand : brand + ' — ' + subtitle;
++  const description = game ? plain(name + '. Hamleler ve analiz. ' + a.title + ' · ' + a.author) : a ? plain(a.excerpt || a.dek || (a.title + ' · ' + a.author + ' · ' + brand)) : summary;
++  const custom = a && imageIds.includes(a.id);
++  const image = home + (custom ? 'og/' + a.id + '.jpg' : 'og-default.png');
++  const tags = ['<title data-svs>' + esc(title) + '</title>'];
++  const meta = (key, value) => {
++    const attr = key.startsWith('og:') ? 'property' : 'name';
++    tags.push('<meta data-svs ' + attr + '="' + key + '" content="' + esc(value) + '" />');
++  };
++  meta('description', description);
++  meta('author', a?.author || brand);
++  meta('og:type', a ? 'article' : 'website');
++  meta('og:site_name', brand);
++  meta('og:locale', 'tr_TR');
++  meta('og:image:width', custom ? 200 : 1200);
++  meta('og:image:height', custom ? 200 : 630);
++  meta('twitter:card', custom ? 'summary' : 'summary_large_image');
++  for (const prefix of ['og:', 'twitter:']) {
++    meta(prefix + 'title', title);
++    meta(prefix + 'description', description);
++    meta(prefix + 'image', image);
++    meta(prefix + 'image:alt', custom ? name : brand + ' — ' + subtitle);
++  }
++  if (a?.unlisted) {
++    meta('robots', 'noindex, nofollow');
++    return tags.join('\n');
++  }
++  tags.push('<link data-svs rel="canonical" href="' + esc(url) + '" />');
++  meta('og:url', url);
++  const publisher = { '@type': 'Organization', '@id': home + '#dergi', name: brand, url: home };
++  const website = { '@type': 'WebSite', '@id': home + '#site', name: brand, url: home,
++    inLanguage: 'tr', description: summary, publisher: { '@id': publisher['@id'] } };
++  const graph = [publisher];
++  if (!a) graph.push(website);
++  else {
++    const author = a.author === 'Yayın ekibi' ? publisher :
++      { '@type': 'Person', name: a.author.replace(/^(GM|IM|FM|CM|WGM|WIM|WFM|WCM)\s+/, '') };
++    const section = a.cats || a.cat || a.listLabel;
++    const item = { '@type': 'Article', '@id': url + '#yazi', url, mainEntityOfPage: url,
++      headline: name, inLanguage: 'tr', description, author, publisher: { '@id': publisher['@id'] },
++      articleSection: section, isPartOf: { '@type': 'PublicationIssue', issueNumber: a.issue ?? 1, name: a.date } };
++    if (game) item.isPartOf = { '@type': 'Article', '@id': parent + '#yazi', url: parent, headline: plain(a.title) };
++    // An issue label is not a publication timestamp. Only use a date provided by the editor.
++    if (a.datePublished) item.datePublished = a.datePublished;
++    if (a.dateModified) item.dateModified = a.dateModified;
++    const photo = a.photo ? 'images/jan-timman-1973.jpg' : a.thumb;
++    if (photo && /^images\/[^?#]+$/.test(photo)) item.image = [home + photo];
++    graph.push(item, { '@type': 'BreadcrumbList', itemListElement: [
++      { '@type': 'ListItem', position: 1, name: brand, item: home },
++      ...(game ? [{ '@type': 'ListItem', position: 2, name: plain(a.title), item: parent }] : []),
++      { '@type': 'ListItem', position: game ? 3 : 2, name, item: url },
++    ] });
++  }
++  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
++  tags.push('<script data-svs type="application/ld+json">' + json + '</script>');
++  return tags.join('\n');
++}
+diff --git a/src/main.tsx b/src/main.tsx
+index 7eb51087d707535001f00b0d14f101b9f8922db7..68e5eaeb1c7889dd4efd9f8f3e8a02e72ca66c5d 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -1,23 +1,6 @@
+ import { createRoot } from 'react-dom/client';
+ import App from './App.tsx';
+ import './index.css';
+-import { loadRuntimeConfig } from './lib/config.ts';
+ 
+-// Load runtime configuration before rendering the app
+-async function initializeApp() {
+-  try {
+-    await loadRuntimeConfig();
+-    console.log('Runtime configuration loaded successfully');
+-  } catch (error) {
+-    console.warn(
+-      'Failed to load runtime configuration, using defaults:',
+-      error
+-    );
+-  }
+-
+-  // Render the app
+-  createRoot(document.getElementById('root')!).render(<App />);
+-}
+-
+-// Initialize the app
+-initializeApp();
++// GitHub Pages serves static HTML. The magazine does not consume /api/config.
++createRoot(document.getElementById('root')!).render(<App />);
+diff --git a/src/pages/Index.tsx b/src/pages/Index.tsx
+index bb1267dd29fa62103f2f0ba6c4fd576d569173d9..497dbf71b09d3ea9b17f54a42a5d7b1801bd15d8 100644
+--- a/src/pages/Index.tsx
++++ b/src/pages/Index.tsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
++import { useEffect, useLayoutEffect as useBrowserLayoutEffect, useRef, useState } from 'react';
+ import { ArrowUpRight, Mail, Menu as MenuIcon, X } from 'lucide-react';
+ import Markdown from 'markdown-to-jsx';
+ import { Link, useLocation, useNavigationType } from 'react-router-dom';
+@@ -9,11 +9,13 @@ import ProgressiveImage from '@/components/ProgressiveImage';
+ import FenDiagram from '@/components/FenDiagram';
+ import NewsletterForm from '@/components/NewsletterForm';
+ import { preloadChessPublica } from '@/lib/chesspublica';
+-import { ARTICLES, LISTED, PUBLISHED, articlePath, catLabel, catsOf, issueOf } from '@/data/articles';
++import { ARTICLES, PUBLISHED, articlePath, catLabel } from '@/data/articles';
+ import '../site.css';
++import ArchiveSearch from '@/components/ArchiveSearch';
+ 
+ // Ana sayfadan en son ayrılırken kaydırma konumu (yazı sayfasındaki çarpı buraya döner).
+ let homeY = 0;
++const useLayoutEffect = import.meta.env.SSR ? useEffect : useBrowserLayoutEffect;
+ 
+ const NAV = [
+   ['Kapak', 'kapak'],
+@@ -45,14 +47,7 @@ function CreditLink({ credit }: { credit: { text: string; href: string } }) {
+ }
+ 
+ // authorLang (örn. "hu"): yazar adının dili; büyük harfe çevirmede Türkçe İ yerine o dilin kuralı kullanılır (GÖMÖRI).
+-// Köşelerin görünme sırası. Henüz yazısı olmayan köşe (örn. Söyleşi) sekmelerde görünmez; yazısı çıkınca (articles.json `cat`) bu sırayla yerini alır.
+-// Listede olmayan bir kategori yine de gizlenmez, sona eklenir.
+ const intro = PUBLISHED.find((a) => a.id === 'giris');
+-const CORNER_ORDER = ['Satranç dersleri', 'Satranç tarihi', 'Turnuva günlüğü', 'Analizli oyun', 'Açılış dosyası', 'Özel dosya', 'Söyleşi', 'Literatür inceleme'];
+-const USED = new Set(PUBLISHED.flatMap((a) => catsOf(a)));
+-const CORNERS = [...CORNER_ORDER.filter((c) => USED.has(c)), ...[...USED].filter((c) => !CORNER_ORDER.includes(c))];
+-const tabCls = (on: boolean) => `f-mono h-11 border-b-2 transition-colors ${on ? 'border-[#C8893E] text-[#0E0C0A]' : 'border-transparent text-[#0E0C0A]/50 hover:text-[#0E0C0A]'}`;
+-
+ // bio (Markdown bağlantıları olabilir) isteğe bağlıdır; boşsa kartta gösterilmez.
+ // Yazar biyografilerindeki bağlantılar: `/` ile başlayanlar sitenin kendi sayfası (aynı sekmede router Link), diğerleri yeni sekmede açılır.
+ const BIO_LINK = 'underline decoration-[#C8893E]/50 underline-offset-4 hover:text-[#C8893E] hover:decoration-[#C8893E]';
+@@ -118,24 +113,7 @@ function ChessGrid({ w, h }: { w: number; h: number }) {
+ 
+ export default function Index() {
+   const [open, setOpen] = useState(false);
+-  const [cat, setCat] = useState('Tümü');
+-  // Mobil (md altı): ilk liste her zaman sayının tüm yazıları; "Köşeler" altındaki ikinci liste seçilen köşeyi gösterir.
+-  const [mcat, setMcat] = useState(CORNERS[0]);
+   const [scrolled, setScrolled] = useState(false);
+-  // Bir köşe seçilince liste "Köşeler" başlığıyla hizalanır (Tümü seçiliyken "Tüm yazılar" başlığıyla): sol sütunda başlığın
+-  // üst boşluğu ölçülür, liste o kadar aşağı itilir. Yalnızca iki sütunlu düzende (md ve üstü).
+-  const leftCol = useRef<HTMLDivElement>(null);
+-  const koseHead = useRef<HTMLHeadingElement>(null);
+-  const [listShift, setListShift] = useState(0);
+-  useLayoutEffect(() => {
+-    const measure = () => {
+-      const wide = window.matchMedia('(min-width: 768px)').matches;
+-      setListShift(wide && cat !== 'Tümü' && cat !== 'Sayı 2' && koseHead.current ? koseHead.current.offsetTop : 0);
+-    };
+-    measure();
+-    window.addEventListener('resize', measure);
+-    return () => window.removeEventListener('resize', measure);
+-  }, [cat]);
+   const [y, setY] = useState(0);
+   useReveal();
+   // Ana sayfa her açılışta (yenileme, geri tuşu dahil) sayfa başında görünür: tarayıcı bu girişin kaydırma konumunu
+@@ -165,8 +143,6 @@ export default function Index() {
+     events.forEach((ev) => window.addEventListener(ev, stop, { once: true, passive: true }));
+     return () => { stop(); events.forEach((ev) => window.removeEventListener(ev, stop)); };
+   }, []);
+-  // Yazı adresi doğrudan açıldıysa sekme başlığı yazının başlığıdır; yazı sayfası çıkarken onu geri yüklediği için burada sabitliyoruz.
+-  useEffect(() => { document.title = 'Satranç vs.'; }, []);
+   // Öne çıkanlardaki diyagram için ChessPublica ve taş görselleri sayfa yüklenince boşta önceden indirilir (diyagram ekrana gelince hazır olur).
+   useEffect(() => { if (ARTICLES.some((x) => x.diagram)) preloadChessPublica(); }, []);
+   // Yazı sayfasındaki büyük “Satranç vs.” yazısı buraya state={{ top: true }} ile gelir: sayfa başına git.
+@@ -176,7 +152,8 @@ export default function Index() {
+   // bağlantıyı kendisi kaydırmaz; fotoğraflar ve diyagramlar yüklendikçe sayfa yüksekliği değiştiğinden konum birkaç kez yeniden uygulanır
+   // (Post.tsx'teki gibi) ve kullanıcı kaydırmaya başlarsa bırakılır. Bölümlerin scroll-margin'i sabit menünün altında kalmayı önler.
+   useEffect(() => {
+-    const id = decodeURIComponent(hash.slice(1));
++    let id: string;
++    try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
+     if (!id) return;
+     let live = true;
+     const go = () => { if (live) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+@@ -208,23 +185,6 @@ export default function Index() {
+ 
+   const [cover, ...rest] = ARTICLES.filter((a) => !a.unlisted);
+   const featured = rest.slice(0, 3);
+-  const issue1 = LISTED.filter((a) => issueOf(a) === 1);
+-  const issue2 = LISTED.filter((a) => issueOf(a) === 2);
+-  const list = cat === 'Tümü' ? issue1 : cat === 'Sayı 2' ? issue2 : LISTED.filter((a) => catsOf(a).includes(cat));
+-  const mlist = LISTED.filter((a) => catsOf(a).includes(mcat));
+-  const renderRows = (items: typeof LISTED, keyPrefix: string) => items.map((a, i) => (
+-    <li key={keyPrefix + a.id}>
+-      <Link to={articlePath(a)} className="group w-full text-left grid grid-cols-[48px_1fr_auto] md:grid-cols-[48px_1fr_auto] items-center gap-4 md:gap-6 py-7 border-b border-[#0E0C0A]/15">
+-        <span className="f-mono normal-case text-[#0E0C0A]/40">{a.listNo ?? <>{String.fromCharCode(97 + (i % 8))}{i + 1}</>}</span>
+-        <div>
+-          {(catLabel(a) || a.listLabel) && <p className="f-mono text-[#9A5F1E] text-[11px]">{catLabel(a) || a.listLabel}</p>}
+-          <p className={`f-display text-2xl md:text-4xl ${catLabel(a) || a.listLabel ? 'mt-2' : ''} group-hover:italic group-hover:translate-x-2 transition-all duration-500`}>{a.title}</p>
+-          <p className="text-base text-[#0E0C0A]/60 mt-2">{a.credit ? <CreditLink credit={a.credit} /> : a.author} · <span className="whitespace-nowrap">{a.date}</span></p>
+-        </div>
+-        <ArrowUpRight className="group-hover:rotate-45 transition-transform" />
+-      </Link>
+-    </li>
+-  ));
+ 
+   return (
+     <div className="sk min-h-screen overflow-x-hidden">
+@@ -332,53 +292,7 @@ export default function Index() {
+       </section>
+ 
+       {/* KATEGORİLER / ARŞİV */}
+-      <section id="yazilar" className="bg-[#F1E9DC] text-[#0E0C0A]">
+-        <div className="max-w-[1440px] mx-auto px-6 md:px-10 py-24 md:py-40 grid md:grid-cols-12 gap-10">
+-          <div ref={leftCol} className="md:col-span-3 reveal relative">
+-            <p className="f-mono text-[#0E0C0A]/60"><span className="text-[#9A5F1E]">02</span> — Bu Sayıdaki</p>
+-            <h2 className="f-display text-[clamp(36px,4.5vw,72px)] mt-8">Tüm<br /><em className="italic">yazılar</em></h2>
+-            <div role="tablist" aria-label="Tüm yazılar" className="hidden md:block mt-12">
+-              <button role="tab" aria-selected={cat === 'Tümü'} onClick={() => setCat('Tümü')} className={tabCls(cat === 'Tümü')} >Sayı 1</button>
+-              <span aria-hidden className="f-mono text-[#0E0C0A]/35 mx-3">·</span>
+-              <button role="tab" aria-selected={cat === 'Sayı 2'} onClick={() => setCat('Sayı 2')} className={tabCls(cat === 'Sayı 2')}>Sayı 2</button>
+-            </div>
+-            <p className="md:hidden f-mono mt-12 text-[#0E0C0A]/50">Sayı 1</p>
+-            <h2 id="koseler" ref={koseHead} className="hidden md:block f-display text-[clamp(36px,4.5vw,72px)] mt-14 scroll-mt-28"><em className="italic">Köşeler</em></h2>
+-            <div role="tablist" aria-label="Köşeler" className="hidden md:flex flex-wrap items-center gap-x-3 gap-y-2 mt-8">
+-              {CORNERS.map((k, i) => (
+-                <span key={k} className="inline-flex items-center gap-x-3 whitespace-nowrap">
+-                <button role="tab" aria-selected={cat === k} onClick={() => setCat(k)} className={tabCls(cat === k)}>{k}</button>
+-                {i < CORNERS.length - 1 && <span aria-hidden className="f-mono text-[#0E0C0A]/35">·</span>}
+-                </span>
+-              ))}
+-            </div>
+-          </div>
+-          {/* Masaüstü: sol sütundaki sekmelere bağlı tek liste. */}
+-          <ul className="hidden md:block md:col-span-9 transition-[margin] duration-300" style={{ marginTop: listShift }}>
+-            {renderRows(list, cat)}
+-          </ul>
+-          {/* Mobil: önce sayının tüm yazıları, ardından Köşeler ve seçilen köşenin yazıları. */}
+-          <ul className="md:hidden -mt-4">{renderRows(issue1, 'all')}</ul>
+-          {issue2.length > 0 && (
+-            <div className="md:hidden">
+-              <p className="f-mono text-[#0E0C0A]/50">Sayı 2</p>
+-              <ul>{renderRows(issue2, 'i2')}</ul>
+-            </div>
+-          )}
+-          <div className="md:hidden mt-6">
+-            <h2 id="koseler-m" className="f-display text-[clamp(36px,4.5vw,72px)] scroll-mt-28"><em className="italic">Köşeler</em></h2>
+-            <div role="tablist" aria-label="Köşeler" className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-8">
+-              {CORNERS.map((k, i) => (
+-                <span key={k} className="inline-flex items-center gap-x-3 whitespace-nowrap">
+-                <button role="tab" aria-selected={mcat === k} onClick={() => setMcat(k)} className={tabCls(mcat === k)}>{k}</button>
+-                {i < CORNERS.length - 1 && <span aria-hidden className="f-mono text-[#0E0C0A]/35">·</span>}
+-                </span>
+-              ))}
+-            </div>
+-            <ul className="mt-6">{renderRows(mlist, 'm' + mcat)}</ul>
+-          </div>
+-        </div>
+-      </section>
++      <ArchiveSearch renderCredit={credit => <CreditLink credit={credit} />} />
+ 
+       {/* YAZARLAR */}
+       <section id="yazarlar" className="py-24 md:py-40">
+diff --git a/src/pages/Post.tsx b/src/pages/Post.tsx
+index 8dd833910e005469a95ec977a286a778fee4bab8..046ba950cfaff67648b8877e6878454509f5073f 100644
+--- a/src/pages/Post.tsx
++++ b/src/pages/Post.tsx
+@@ -1,5 +1,5 @@
+ import { useCallback, useEffect, useState } from 'react';
+-import { Link, Navigate, useParams } from 'react-router-dom';
++import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
+ import { Moon, Sun, X } from 'lucide-react';
+ import Markdown from 'markdown-to-jsx';
+ import SiteFooter from '@/components/SiteFooter';
+@@ -9,6 +9,7 @@ import ArticleBody from '@/components/ArticleBody';
+ import ProgressiveImage, { boxWidth } from '@/components/ProgressiveImage';
+ import PhotoCredit, { PHOTO } from '@/components/PhotoCredit';
+ import { articleByOldSlug, articleBySlug, articlePath, catLabel } from '@/data/articles';
++import { analysisGames } from '@/lib/game-targets.js';
+ import NotFound from './NotFound';
+ import '../site.css';
+ 
+@@ -38,19 +39,22 @@ const readTheme = (): 'dark' | 'light' => savedTheme() ?? systemTheme();
+ 
+ // Adresi değişen yazının eski adresi yeni adrese yönlendirilir (kanca kuralları için ayrı bileşen).
+ export default function Post() {
+-  const { slug: s1, chapter } = useParams();
++  const { slug: s1, chapter, gameId } = useParams();
+   const slug = chapter ? `${s1}/${chapter}` : s1;
+   const moved = !articleBySlug(slug) ? articleByOldSlug(slug) : undefined;
+-  if (moved) return <Navigate to={articlePath(moved)} replace />;
++  if (moved && !gameId) return <Navigate to={articlePath(moved)} replace />;
+   return <PostPage />;
+ }
+ 
+ function PostPage() {
+-  const { slug: s1, chapter } = useParams();
++  const { slug: s1, chapter, gameId } = useParams();
+   const slug = chapter ? `${s1}/${chapter}` : s1;
+   const a = articleBySlug(slug);
++  const game = gameId && a && !a.unlisted ? analysisGames(a.chunks).find(g => g.id === gameId) : undefined;
++  const back = useLocation().state?.archiveReturn;
++  const archive = typeof back === 'string' && /^\/(?:\?[^#]*)?#yazilar$/.test(back) ? back : '/';
+ 
+-  const [theme, setTheme] = useState<'dark' | 'light'>(readTheme);
++  const [theme, setTheme] = useState<'dark' | 'light'>(import.meta.env.SSR ? 'dark' : readTheme);
+   const light = theme === 'light';
+   const toggleTheme = useCallback(() => {
+     setTheme((t) => {
+@@ -98,6 +102,7 @@ function PostPage() {
+   // Yazının sonuna gelinmişse konum silinir (yazı bitmiş sayılır), bir dahaki giriş baştan açılır.
+   useEffect(() => {
+     if (!a) return;
++    if (gameId) { window.scrollTo(0, 0); return; }
+     const key = `scroll:${a.slug}`;
+     const read = () => { try { return Number(localStorage.getItem(key)) || 0; } catch { return 0; } };
+     // Okur yazının sonuna geldiyse (yazı gövdesinin alt kenarı ekrana girdiyse) yazıyı bitirmiş sayılır: konum hatırlanmaz, sonraki girişte yazı baştan açılır.
+@@ -142,16 +147,9 @@ function PostPage() {
+       window.removeEventListener('pagehide', onHide);
+       ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((ev) => window.removeEventListener(ev, stop));
+     };
+-  }, [a]);
++  }, [a, gameId]);
+ 
+-  useEffect(() => {
+-    if (!a) return;
+-    const prev = document.title;
+-    document.title = `${a.title} — Satranç vs.`;
+-    return () => { document.title = prev; };
+-  }, [a]);
+-
+-  if (!a) return <NotFound />;
++  if (!a || (gameId && !game)) return <NotFound />;
+ 
+   const rest = a.chunks;
+ 
+@@ -161,8 +159,21 @@ function PostPage() {
+       <button type="button" onClick={toggleTheme} aria-pressed={light} aria-label={light ? 'Koyu temaya geç' : 'Açık temaya geç'} title={light ? 'Koyu tema' : 'Açık tema'} className="fixed top-5 left-5 z-50 w-12 h-12 rounded-full bg-[color:var(--fg)] text-[color:var(--bg)] grid place-items-center hover:bg-[color:var(--accent)]">
+         {light ? <Moon size={20} aria-hidden /> : <Sun size={20} aria-hidden />}
+       </button>
+-      <Link to="/" state={{ restore: true }} aria-label="Ana sayfaya dön" className="fixed top-5 right-5 z-50 w-12 h-12 rounded-full bg-[color:var(--fg)] text-[color:var(--bg)] grid place-items-center hover:bg-[color:var(--accent)]"><X /></Link>
+-      <ShareButton title={a.title} url={`${window.location.origin}${articlePath(a)}`} />
++      <Link to={archive} state={{ restore: true }} aria-label="Ana sayfaya dön" className="fixed top-5 right-5 z-50 w-12 h-12 rounded-full bg-[color:var(--fg)] text-[color:var(--bg)] grid place-items-center hover:bg-[color:var(--accent)]"><X /></Link>
++      {game && rest ? (
++        <article className="analysis-page max-w-[760px] mx-auto px-6 pt-24 relative pb-20">
++          <header>
++            <Link className="analysis-source" to={articlePath(a) + '#' + game.id} state={{ archiveReturn: archive }}>
++              <span aria-hidden>← </span>{a.title}
++            </Link>
++            <h1 className="f-display mt-4 text-[clamp(30px,4vw,48px)]">{game.white} – {game.black}</h1>
++            <p className="mt-3 text-[color:var(--mute)]">{[...new Set([game.event, game.place, game.year, game.hasRound && game.round + '. tur'].filter(v => v && v !== '?'))].join(' · ')}</p>
++            <p className="f-mono mt-2 text-[color:var(--accent)]">{a.authorLabel ?? 'Yazar'} · {a.author}</p>
++          </header>
++          <ArticleBody key={a.id + game.id} slug={a.slug} chunks={rest} analysis={game} />
++        </article>
++      ) : <>
++      {!import.meta.env.SSR && <ShareButton title={a.title} url={`${window.location.origin}${articlePath(a)}`} />}
+       <article className="max-w-[760px] mx-auto px-6 pt-32 relative pb-32">
+         {catLabel(a) && <p className="f-mono text-[color:var(--accent)]">{catLabel(a)}</p>}
+         <h1 className={`f-display text-[clamp(44px,6vw,88px)] ${catLabel(a) ? 'mt-6' : ''}`}>{a.title}</h1>
+@@ -187,9 +198,10 @@ function PostPage() {
+           </figure>
+         )}
+         <div className="mt-10 space-y-6 text-[1.3125rem] leading-[1.7] text-[color:rgb(var(--fg-rgb)/0.85)]">
+-          {rest ? <ArticleBody chunks={rest} /> : a.body.map((p, i) => <p key={i} className={i === 0 ? 'first-letter:f-display first-letter:text-7xl first-letter:float-left first-letter:mr-3 first-letter:text-[color:var(--accent)] first-letter:leading-[0.8]' : ''}>{p}</p>)}
++          {rest ? <ArticleBody key={a.id} slug={a.unlisted ? undefined : a.slug} chunks={rest} /> : a.body.map((p, i) => <p key={i} className={i === 0 ? 'first-letter:f-display first-letter:text-7xl first-letter:float-left first-letter:mr-3 first-letter:text-[color:var(--accent)] first-letter:leading-[0.8]' : ''}>{p}</p>)}
+         </div>
+       </article>
++      </>}
+       <SiteFooter page="post" />
+     </div>
+   );
+diff --git a/src/site.css b/src/site.css
+index a465568d5e1c17a224468c76add5edfdc375f8e1..bc6da44b8e7378c537f33bc1e6cebaf00f0aafe7 100644
+--- a/src/site.css
++++ b/src/site.css
+@@ -1045,3 +1045,22 @@ html.post-custom-sb::-webkit-scrollbar { display: none; width: 0; height: 0; }
+ .picker .pk-side { display: flex; flex-direction: column; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+ .picker .pk-side > * { flex-shrink: 0; }
+ @media (min-width: 56em) { .picker .mpb-main > .pk-side { overflow: hidden; } .picker .pk-side .pk-intro { margin-bottom: 5px; } }
++
++/* Links to annotated games follow the existing reading theme. */
++.game-index { margin: 0 0 2rem; border-block: 1px solid var(--line); }
++.game-index summary { cursor: pointer; padding-block: .7rem; font-weight: 500; }
++.game-index li { border-top: 1px solid var(--line); }
++.game-index a { display: flex; gap: .9rem; align-items: baseline; padding-block: .5rem; font-size: 1.16rem; }
++.game-index a span { min-width: 3.4rem; color: var(--mute); font-size: .94rem; }
++.game-permalink { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 1.2rem; margin: -.5rem 0 .45rem; font: 500 1rem/1.2 'Newsreader', serif; color: var(--mute); }
++.game-permalink a, .game-permalink button { display: inline-flex; align-items: center; min-height: 44px; gap: .35rem; }
++.game-permalink a:hover, .game-permalink button:hover, .game-index a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .22rem; }
++@media (max-width: 480px) {
++  .game-permalink { column-gap: .7rem; font-size: .94rem; }
++}
++
++.analysis-page > header { text-align: center; margin-bottom: 1.2rem; }
++.analysis-source { color: var(--mute); font-size: 1.12rem; text-underline-offset: .2em; }
++.analysis-source:hover, .analysis-source:focus-visible { text-decoration: underline; color: var(--accent); }
++.analysis-page .game-permalink { margin: 0 auto .35rem; }
++.game-permalink a { color: var(--accent); }
+diff --git a/tests/archive-search.test.js b/tests/archive-search.test.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ec2817a5b45acfdccd8de5a1284091ecadc10ee
+--- /dev/null
++++ b/tests/archive-search.test.js
+@@ -0,0 +1,74 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { archiveUrl, indexArchive, readFilters, searchArchive } from '../src/lib/archive-search.js';
++import { gameTargets, analysisGames, linkAnnotations } from '../src/lib/game-targets.js';
++import { splitChunks } from '../src/lib/split-chunks.js';
++
++const read = name => readFileSync(new URL('../src/' + name, import.meta.url), 'utf8');
++const data = JSON.parse(read('data/articles.json'));
++const sample = { id: 's', title: 'Üç şampiyon', author: 'Oğul Köseoğlu', cat: 'Söyleşi', body: ['Karpov turnuvada.'] };
++const index = indexArchive([
++  sample,
++  { ...data.find(a => a.id === 'kapak'), chunks: splitChunks(read('content/mar-del-plata-1982.md')) },
++  { ...data.find(a => a.id === 'aronian'), chunks: splitChunks(read('content/aronian-caro-kann.md')) },
++  { ...sample, id: 'b', issue: 2, title: 'Karpov ile konuşma' },
++  { ...sample, draft: true, title: 'Gizli' },
++  { ...sample, unlisted: true, title: 'Gizli' },
++], analysisGames);
++const find = (query, filters) => searchArchive(index, { query, ...filters });
++
++test('Turkish dotted and dotless I, ASCII, accents, phrases and hyphens', () => {
++  for (const q of ['ÜÇ ŞAMPİYON', 'uc sampiyon', ' OGUL KOSEOGLU ', 'OĞUL KÖSEOĞLU']) {
++    assert.equal(find(q)[0].article.id, 's');
++  }
++  assert.equal(find('ACILIS Caro Kann')[0].article.id, 'aronian');
++  assert.equal(find('ŞAMPİYON zzzzzzzzz').length, 0);
++});
++
++test('Soren scope, multiple categories, publication flags and empty states', () => {
++  assert.equal(find('').length, 4);
++  assert.equal(find('gizli').length, 0);
++  assert.equal(find('!!!').length, 0);
++  assert.equal(find('Aronian', { category: 'Analizli oyun' }).length, 1);
++  assert.equal(find('Aronian', { category: 'Açılış dosyası' }).length, 1);
++  assert.equal(find('Karpov', { issue: '2', category: 'Söyleşi' })[0].article.id, 'b');
++  assert.equal(find('Karpov', { issue: '2', category: 'Satranç tarihi' }).length, 0);
++});
++
++test('title > game > prose, actual Timman round anchors, deduplicated study links', () => {
++  assert.deepEqual(find('Karpov').map(r => r.article.id), ['b', 'kapak', 's']);
++  const [result] = find('Timman Karpov');
++  assert.deepEqual(result.games.map(g => g.id), ['oyun-5']);
++  assert.equal(result.games[0].white, 'Anatoly Karpov');
++  assert.deepEqual(find('Aronian Keymer')[0].games.map(g => g.id), ['oyun-2-izle']);
++  assert.equal(find('Aronian Keymer')[0].games[0].round, '');
++});
++
++test('shareable URL restores filters, handles punctuation and invalid scopes', () => {
++  const filters = { query: 'Oğul + & #', category: 'Söyleşi', issue: '2' };
++  const url = new URL(archiveUrl(filters, '?ref=a'), 'https://satrancvs.com');
++  assert.equal(url.hash, '#yazilar');
++  assert.equal(url.searchParams.get('ref'), 'a');
++  assert.deepEqual(readFilters(url.search, ['Söyleşi'], [1, 2]), filters);
++  const reset = readFilters('?kose=xyz&sayi=8', ['Söyleşi'], [1, 2]);
++  assert.equal(archiveUrl(reset, url.search), '/?ref=a#yazilar');
++  assert.equal(archiveUrl({ ...reset, query: 'Karpov' }), '/?q=Karpov#yazilar');
++});
++
++test('a portable annotation resolves to the shared playable game and keeps its ply', () => {
++  const chunks = splitChunks(read('content/aronian-caro-kann.md'));
++  const slug = data.find(a => a.id === 'aronian').slug;
++  assert.equal(analysisGames(chunks).length, 1);
++  const sample = [...chunks, '[Tahta](#oyun-1) [Konum](#oyun-2-izle-hamle-7) [Metin](#bolum)'];
++  const path = '/oyun/' + slug + '/oyun-2-izle/';
++  assert.equal(linkAnnotations(sample, slug).at(-1), '[Tahta](' + path + ') [Konum](' + path + '#hamle-7) [Metin](#bolum)');
++  assert.equal(linkAnnotations(sample), sample);
++  assert.equal(linkAnnotations(sample, slug).filter(c => c.includes('4. hamledeki notla](' + path + '#hamle-7)')).length, 1);
++});
++
++test('the flip puzzle and its opening analysis share a destination', () => {
++  const chunks = splitChunks(read('content/selim-palavan.md'));
++  assert.equal(gameTargets(chunks).length, 2);
++  assert.deepEqual(analysisGames(chunks).map(g => g.id), ['oyun-1']);
++});
+diff --git a/tests/seo.test.js b/tests/seo.test.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..bad8de2edb3e0cf567e5ef42882ab3c35525f1b0
+--- /dev/null
++++ b/tests/seo.test.js
+@@ -0,0 +1,110 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { origin, pageHead } from '../src/lib/seo.js';
++import { gamePath } from '../src/lib/game-targets.js';
++
++const article = {
++  id: 'test', title: 'İlk ders', author: 'FM Örnek Yazar', slug: 'ilk-ders',
++  dek: '**Açılış** ve [oyunsonu](https://example.org)', date: 'Ekim–Aralık 2026',
++  cats: ['Açılış dosyası', 'Analizli oyun'], issue: 3,
++};
++
++function graphOf(html) {
++  const scripts = Array.from(html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs));
++  assert.equal(scripts.length, 1);
++  return JSON.parse(scripts[0][1])['@graph'];
++}
++
++test('home metadata uses the production origin and the magazine publisher', () => {
++  assert.equal(origin, 'https://satrancvs.com');
++  const head = pageHead(null);
++  const graph = graphOf(head);
++  const site = graph.find(n => n['@type'] === 'WebSite');
++  assert.equal(site.url, origin + '/');
++  assert.equal(site.publisher['@id'], graph.find(n => n['@type'] === 'Organization')['@id']);
++  assert.equal((head.match(/rel="canonical"/g) || []).length, 1);
++  assert.ok(head.includes('href="' + site.url + '"'));
++  assert.doesNotMatch(head, /noindex/i);
++});
++
++test('article markup uses clean text, real dates and a canonical breadcrumb', () => {
++  const head = pageHead(article, ['test']);
++  const graph = graphOf(head);
++  const item = graph.find(n => n['@type'] === 'Article');
++  assert.equal(item.url, origin + '/ilk-ders/');
++  assert.equal(item.mainEntityOfPage, item.url);
++  assert.equal(item.author.name, 'Örnek Yazar');
++  assert.equal(item.headline, article.title);
++  assert.equal(item.description, 'Açılış ve oyunsonu');
++  assert.deepEqual(item.articleSection, article.cats);
++  assert.equal(item.isPartOf.issueNumber, 3);
++  assert.ok(!('datePublished' in item) && !('dateModified' in item));
++  assert.equal(graph.find(n => n['@type'] === 'BreadcrumbList').itemListElement.at(-1).item, item.url);
++  assert.match(head, /\/og\/test\.jpg/);
++  const dated = pageHead({ ...article, datePublished: '2026-10-08', dateModified: '2026-11-01' });
++  const changed = graphOf(dated).find(n => n['@type'] === 'Article');
++  assert.equal(changed.datePublished, '2026-10-08');
++  assert.equal(changed.dateModified, '2026-11-01');
++  assert.match(dated, /\/og-default\.png/);
++});
++
++test('drafts, missing routes and unlisted pages remain excluded', () => {
++  const draft = pageHead({ ...article, draft: true });
++  for (const html of [draft, pageHead(null, [], true), pageHead({ ...article, unlisted: true })]) {
++    assert.match(html, /name="robots"[^>]*content="noindex/);
++    assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json|property="og:url"/);
++  }
++  assert.ok(!draft.includes(article.title));
++});
++
++test('untrusted metadata stays text inside HTML attributes and JSON-LD', () => {
++  const author = 'İpek & "Ali"><img src=x></script><script>broken()</script>';
++  const html = pageHead({ ...article, author, title: 'Kent & Kale</title><b>yazı</b>', dek: '<em>A & B</em>' });
++  assert.doesNotMatch(html, /<img\b|<b>|<em>|<script>broken/);
++  assert.equal((html.match(/<script\b/g) || []).length, 1);
++  assert.equal((html.match(/<\/script>/g) || []).length, 1);
++  assert.equal((html.match(/<\/title>/g) || []).length, 1);
++  assert.match(html, /İpek &amp; &quot;Ali&quot;&gt;&lt;img/);
++  const item = graphOf(html).find(n => n['@type'] === 'Article');
++  assert.equal(item.author.name, author);
++  assert.equal(item.description, 'A & B');
++});
++
++const game = {
++  id: 'oyun-5', white: 'Anatoly Karpov', black: 'Jan Timman', round: '5',
++  year: '1982', event: 'Mar del Plata', place: 'Mar del Plata',
++};
++
++test('game analysis is an independently addressable article linked to its parent', () => {
++  const parent = origin + '/' + article.slug + '/';
++  const path = gamePath(article.slug, game.id);
++  assert.equal(path, '/oyun/ilk-ders/oyun-5/');
++  const url = origin + path;
++  const head = pageHead(article, [], false, game);
++  assert.equal((head.match(/rel="canonical"/g) || []).length, 1);
++  assert.ok(head.includes('href="' + url + '"'));
++  assert.ok(head.includes('property="og:url" content="' + url + '"'));
++  const graph = graphOf(head);
++  const item = graph.find(n => n['@type'] === 'Article');
++  assert.equal(item.url, url);
++  assert.equal(item.mainEntityOfPage, url);
++  assert.match(item.headline, /Karpov/);
++  assert.match(item.headline, /Timman/);
++  const items = graph.find(n => n['@type'] === 'BreadcrumbList').itemListElement;
++  assert.deepEqual(items.map(n => n.item), [origin + '/', parent, url]);
++  assert.deepEqual(items.map(n => n.position), [1, 2, 3]);
++});
++
++test('game metadata respects parent visibility and safely escapes player text', () => {
++  for (const hidden of [{ draft: true }, { unlisted: true }]) {
++    const head = pageHead({ ...article, ...hidden }, [], false, game);
++    assert.match(head, /name="robots"[^>]*content="noindex/);
++    assert.doesNotMatch(head, /rel="canonical"|application\/ld\+json|property="og:url"/);
++  }
++  const head = pageHead(article, [], false, {
++    ...game, white: 'A & B"><img src=x>', event: 'Winter </script><script>extra()</script>',
++  });
++  assert.doesNotMatch(head, /<img\b|<script>extra/);
++  assert.equal((head.match(/<\/script>/g) || []).length, 1);
++  assert.ok(graphOf(head).some(n => n['@type'] === 'Article'));
++});
+diff --git a/vite.config.ts b/vite.config.ts
+index a8ee1faec44c85fad37624cc3a736f753fe6d102..c0f7e17e763b2794dfdcfd6033171d2f3080ec23 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -5,7 +5,7 @@ import path from 'path';
+ import { viteSourceLocator } from '@metagptx/vite-plugin-source-locator';
+ import { atoms } from '@metagptx/web-sdk/plugins';
+ import { reactHmrGuard } from './plugins/react-hmr-guard';
+-import { toTypography } from './src/lib/curly.js';
++import { articlePages, imageIds } from './scripts/article-pages.mjs';
+ 
+ function escapeHtmlAttr(str: string): string {
+   return str
+@@ -36,76 +36,11 @@ function ensureBuildOutDir() {
+   };
+ }
+ 
+-const SITE_URL = 'https://satrancvs.com';
+-
+-// Her yazı için dist/<slug>/index.html üretir (yazıya özel başlık, açıklama ve paylaşım
+-// etiketleriyle) ve sitemap.xml'i yazı adresleriyle birlikte oluşturur.
+-function articlePages() {
+-  let outDir = path.resolve(__dirname, 'dist');
+-  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+-  const setMeta = (html: string, attr: string, key: string, value: string) =>
+-    html.replace(new RegExp(`(<meta[^>]*${attr}="${key}"[^>]*content=")[^"]*(")`), `$1${esc(value)}$2`);
+-  return {
+-    name: 'article-pages',
+-    configResolved(config) {
+-      outDir = path.resolve(config.root, config.build.outDir);
+-    },
+-    closeBundle: {
+-      order: 'post' as const,
+-      handler() {
+-        const articles = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'src/data/articles.json'), 'utf8')).filter((a: { draft?: boolean }) => !a.draft);
+-        const template = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+-        const urls = [`${SITE_URL}/`];
+-        for (const a of articles) {
+-          const hasOgImg = (id: string) => fs.existsSync(path.resolve(__dirname, 'public/og', `${id}.jpg`));
+-          const url = `${SITE_URL}/${a.slug}/`;
+-          const title = `${toTypography(a.title)} — Satranç vs.`;
+-          // Özeti (excerpt/dek) olmayan yazıda sitenin genel açıklaması kalır.
+-          const descRaw = a.excerpt ?? a.dek;
+-          let html = template.replace(/<title[^>]*>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+-          if (descRaw) {
+-            const desc = toTypography(descRaw.replace(/[*_]/g, ''));
+-            html = setMeta(html, 'name', 'description', desc);
+-            html = setMeta(html, 'property', 'og:description', desc);
+-            html = setMeta(html, 'name', 'twitter:description', desc);
+-          }
+-          html = setMeta(html, 'property', 'og:title', title);
+-          html = setMeta(html, 'property', 'og:type', 'article');
+-          html = setMeta(html, 'name', 'twitter:title', title);
+-          // Kare fotoğraflı (200 px) yazılar küçük kartta kalır; varsayılan geniş görsel (1200 × 630) şablondaki summary_large_image'ı kullanır.
+-          if (hasOgImg(a.id)) html = html.replace('content="summary_large_image"', 'content="summary"');
+-          const extra = a.unlisted ? ['<meta name="robots" content="noindex, nofollow" />'] : [`<link rel="canonical" href="${url}" />`, `<meta property="og:url" content="${url}" />`];
+-          // Paylaşım görseli (kompakt kart): yazıdan kare fotoğraf (public/og/<id>.jpg, scripts/make-og.py), yoksa ortalanmış logo (og-logo.png; Facebook kareyi geniş karta kırparsa logo kesilmesin).
+-          const hasOg = hasOgImg(a.id);
+-          const img = `${SITE_URL}${hasOg ? `/og/${a.id}.jpg` : '/og-default.png'}`;
+-          const [iw, ih] = hasOg ? [200, 200] : [1200, 630];
+-          extra.push(`<meta property="og:image:width" content="${iw}" />`, `<meta property="og:image:height" content="${ih}" />`);
+-          extra.push(`<meta property="og:image" content="${img}" />`, `<meta name="twitter:image" content="${img}" />`);
+-          // Ana sayfa şablonundaki adres/görsel etiketlerini yazıya özel olanlarla değiştir (çift etiket olmasın).
+-          html = html.replace(/\s*<(meta property="og:(url|image(:\w+)?)"|meta name="twitter:image"|link rel="canonical")[^>]*>/g, '');
+-          html = html.replace('</head>', `    ${extra.join('\n    ')}\n  </head>`);
+-          const dir = path.join(outDir, a.slug);
+-          fs.mkdirSync(dir, { recursive: true });
+-          fs.writeFileSync(path.join(dir, 'index.html'), html);
+-          if (!a.unlisted) urls.push(url);
+-          // Eski adresler (`oldSlugs`): yeni adrese yönlendiren küçük bir sayfa (arama motorları için canonical, tarayıcı için refresh + script).
+-          for (const old of a.oldSlugs ?? []) {
+-            const oldDir = path.join(outDir, old);
+-            fs.mkdirSync(oldDir, { recursive: true });
+-            fs.writeFileSync(path.join(oldDir, 'index.html'), `<!doctype html>\n<html lang="tr"><head><meta charset="utf-8" /><title>${esc(title)}</title><link rel="canonical" href="${url}" /><meta http-equiv="refresh" content="0; url=/${a.slug}/" /><meta name="robots" content="noindex" /><script>location.replace(${JSON.stringify(`/${a.slug}/`)} + location.hash);</script></head><body><a href="${url}">${esc(title)}</a></body></html>\n`);
+-          }
+-        }
+-        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`;
+-        fs.writeFileSync(path.join(outDir, 'sitemap.xml'), xml);
+-      },
+-    },
+-  };
+-}
+-
+ // https://vitejs.dev/config/
+ export default defineConfig(() => {
+   return {
+     base: '/',
++    define: { __SVS_OG_IDS__: JSON.stringify(imageIds(__dirname)) },
+     plugins: [
+       viteSourceLocator({
+         prefix: 'mgx', // Prefix used to identify source locations; do not change.
