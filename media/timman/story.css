@@ -1,0 +1,102 @@
+@import url(../../reader/web/public/type/fonts.css);
+@page{size:1080px 1350px; margin:0}
+*{box-sizing:border-box}
+:root{--ink:#15120f;--paper:#f4ecdd;--copper:#a24b1a;--gold:#ffb560;--sand:#d9cbbb}
+body{margin:0;background:#282521;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section{position:relative;isolation:isolate;overflow:hidden;width:1080px;height:1350px;background:var(--ink);color:var(--paper);font:430 48px/1.25 'DM Sans';letter-spacing:0px;break-after:page}
+section:last-child{break-after:auto}
+.paper{background:var(--paper);color:var(--ink)}
+header,footer,.margin{position:absolute;left:74px;right:74px;z-index:3}
+header,footer{display:flex;align-items:center;justify-content:space-between}
+header{top:59px;height:53px}
+.logo{font:530 46px/1 'Fraunces';display:flex;align-items:center;letter-spacing:-2.5px}
+.logo img{width:33px;height:33px;margin-right:14px}
+.logo i{font-weight:440;letter-spacing:-3px;margin-left:8px}
+.no{font:520 26px/1 'DM Sans';font-variant-numeric:tabular-nums;letter-spacing:1.8px}
+.no i{font-weight:350;opacity:.6;padding:0 10px}
+footer{bottom:55px;font:480 24px/1.1 'DM Sans';letter-spacing:.25px;opacity:.89;height:33px}
+footer .series{font-size:21px;letter-spacing:2.5px;font-weight:640}
+p,h1,h2{margin:0}
+h1,h2{font:430 96px/.99 'Fraunces';letter-spacing:-2.1px}
+i,em{font-family:'Fraunces';font-weight:390}
+em{color:var(--gold)}
+.paper em{color:var(--copper)}
+.label{color:var(--gold);font:670 28px/1.2 'DM Sans';letter-spacing:4px}
+.paper .label{color:var(--copper)}
+strong{font-weight:690}
+.pic{display:block;width:100%;height:100%;object-fit:cover}
+.full{position:absolute;z-index:-2;inset:0}
+.wash{position:absolute;z-index:-1;inset:0}
+.crop{position:absolute;overflow:hidden}
+.cover .pic{object-position:center 26%}
+.cover .wash{background:linear-gradient(0deg,#0b0907 0%,#0d0c0bea 16%,#100e0b8c 36%,#100e0b00 58%,#110e0b03 76%,#100c08bc 100%)}
+.cover .logo{font-size:57px}
+.cover .logo img{width:41px;height:41px}
+.cover .logo i{color:var(--gold)}
+.cover .label{margin-bottom:25px}
+.cover h1{font:460 131px/.935 'Fraunces';letter-spacing:-3px}
+.cover .lead{bottom:148px}
+.cover .deck{font:450 43px/1.22 'DM Sans';margin-top:35px;letter-spacing:0px}
+.cover .hint{font-weight:600;color:var(--gold);letter-spacing:2.5px;font-size:22px}
+.arrival .intro{top:185px}
+.arrival h2{font-size:101px; margin-top:23px}
+.arrival .crop{top:362px;left:0;width:1080px;height:535px}
+.arrival .pic{object-position:50% 40%}
+.arrival .copy{top:951px;line-height:1.26}
+.wins .crop{left:0;right:0;top:0;height:770px}
+.wins .pic{object-position:center 23%}
+.wins .wash{z-index:1;background:linear-gradient(#000a,transparent 18%,transparent 41%,var(--ink) 57%)}
+.wins .content{top:694px}
+.wins h2{font-size:102px; margin:23px 0 35px}
+.wins p{font-size:48px;line-height:1.25}
+.versus .pic{object-position:50% 54%}
+.versus .wash{background:linear-gradient(#0a090797,transparent 23%,transparent 42%,#100e0cbf 65%,#100e0cff 85%)}
+.versus h2{margin:19px 0 29px;font-size:100px;line-height:1.01}
+.versus .content{bottom:156px}
+.versus p{font:425 46px/1.24 'DM Sans';max-width:915px}
+.ending .headline{display:flex;align-items:center;justify-content:space-between;top:156px}
+.ending h2 {font-weight:490;font-size:101px}
+.ending .label{line-height:1.5; text-align:right;font-size:25px}
+.chess{position:absolute;width:708px;height:708px;top:305px;left:186px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);outline:1.8px solid #281d16}
+.cell{position:relative;display:grid;place-items:center;background:#fff6e4}
+.cell.dark{background:#af9173}
+.cell.to{background:#f49b3f}
+.cell.from{background:#f3ca82}
+.cell img {width:93%;height:93%}
+.coord{position:absolute;font-size:25px;letter-spacing:0;color:#7a553d}
+.rank{left:-36px}
+.file{bottom:-39px}
+.ending .body{top:1095px;font-size:43px;line-height:1.26;text-align:center}
+.ending footer{font-size:21px}
+.run{background:#f0ab5f;color:var(--ink)}
+.run .crop{position:absolute;left:461px;top:155px;right:0;height:666px}
+.run .pic{object-position:50% 48%}
+.run .big{top:225px;right:auto}
+.run .big h2{font:435 227px/.98 'Fraunces';letter-spacing:-17px}
+.run .big i{font-size:194px;display:inline-block;margin:0 8px 0 -1px;transform:translateY(-3px)}
+.run .big .label{color:var(--ink);font-size:25px;letter-spacing:3px}
+.run .big p{font:440 57px/1.02 'Fraunces';letter-spacing:-2px;margin-top:18px;}
+.run .content {top:890px;font-size:47px;line-height:1.26}
+.finish .crop{top:156px;left:0;right:0;height:554px}
+.finish .pic{object-position:center 53%}
+.finish .content{top:765px}
+.finish h2{font-size:91px;margin-bottom:32px;letter-spacing:-2.1px}
+.finish .read{position:absolute;top:1074px;left:74px;right:74px;font:510 38px/1.26 'DM Sans';letter-spacing:-.9px}
+.finish .read a{font:480 56px/1.39 'Fraunces';letter-spacing:-2px;color:var(--copper);text-decoration:none}
+.finish p{font-size:46px}
+
+
+p{word-spacing:2px;text-wrap:pretty}
+h1,h2{word-spacing:5px}
+.cover h1{line-height:1.01;font-size:134px}
+.cover .deck{font-size:46px}
+.arrival .intro{top:162px}
+.arrival .copy{top:937px;font-size:47px}
+.wins h2{margin-bottom:41px}
+.wins p {line-height:1.29}
+.versus p{font-size:47px}
+.run .big p {font-size:55px;line-height:1.09}
+.run .content{font-size:48px}
+.finish p{font-size:45px}
+.finish .read{top:1090px;font-size:37px}
+section p:not(.deck):not(.body){text-wrap:balance} .finish .read{font-size:38px} .versus p{font-size:46px}

@@ -1,0 +1,5 @@
+**/output/
+__pycache__/
+reel/score/*.wav
+reel/voices/*.onnx
+reel/voices/*.onnx.json

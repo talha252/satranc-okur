@@ -1,0 +1,41 @@
+@import url(../timman/story.css);
+.cover .pic{object-position:center 20%}
+.cover .wash{background:linear-gradient(0deg,#0b0907 0%,#100e0bf2 15%,#100e0bab 40%,#100e0b00 65%,#100e0b03 80%,#110d0ac9 100%)}
+.cover .lead{bottom:149px}
+.cover .deck {font-size:45px;margin-top:34px}
+.cover h1{font-size:111px;line-height:.96}
+.cover .label{margin-bottom:25px}
+.cover.alt .pic{object-position:45% 50%}
+.cover.alt .full{height:890px}
+.cover.alt .wash{background:linear-gradient(0deg,#15120f 0%,#15120f 34.5%,#15120fea 40%,#15120f00 76%,#110e0bac 100%)}
+.arrival .pic{object-position:50% 43%}
+.arrival .copy{font-size:46px}
+.wins .pic{object-position:50% 44%}
+.wins h2{font-size:100px}
+.versus .pic{object-position:81% center}
+.versus h2{font-size:106px}
+.ending h2{font-size:89px}
+.ending .label {font-size:24px}
+.run .chess{left:492px;top:190px;width:515px;height:515px;background:var(--paper)}
+.run .chess .coord {color:#302116;font-size:22px}
+.run .chess .from{background:#ffcf7e}
+.run .chess .to{background:#ef772b}
+.run .big{top:207px;width:359px}
+.run .big .label{font-size:25px}
+.run .big h2{font-size:143px;letter-spacing:-5px;margin:20px 0 33px}
+.run .big p{font:465 42px/1.24 'DM Sans';letter-spacing:0;word-spacing:0;text-wrap:pretty!important}
+.run .reply{top:827px;font-size:45px}
+.run .reply p{text-wrap:pretty!important}
+.run .reply h2{margin-top:47px;font-size:93px;letter-spacing:-3px}
+.run .reply em{color:#69300f}
+.run footer{font-size:21px}
+.finish .pic{object-position:50% 48%}
+.finish .crop{height:497px}
+.finish .label{font-size:25px;margin-bottom:18px}
+.finish .content{top:700px}
+.finish h2{font-size:88px;margin-bottom:30px}
+.finish p{font-size:43px;line-height:1.25}
+.finish .read{top:1094px;font-size:38px}
+.finish p i{font-size:1.04em;color:var(--copper)}
+
+.versus .pic{height:calc(100% + 100px);position:relative;top:-60px;} .versus footer{font-size:22px}.finish .read{top:1090px}.cover .deck{font-size:43px}.arrival .copy{font-size:48px}

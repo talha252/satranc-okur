@@ -1,0 +1,52 @@
+JAN TIMMAN’IN GERİ DÖNÜŞÜ
+Mar del Plata, 1982  /  Satranç vs.
+
+Dikey video  ·  1080 × 1920  ·  30 kare/sn  ·  59,1 saniye
+Müzik ve efektli ikinci sürümde seslendirme yok. Görüntüye işlenen Türkçe metinler her iki sürümde de var. SRT, metni düzenlemek veya yeni kayıt için zamanları görmek isteyenlere yöneliktir.
+Anlatıcısız sürümde paylaşım metninin sonundaki yapay ses cümlesini çıkarın.
+
+TÜRKÇE SES
+Sesli önizlemede Piper tr_TR-dfki-medium kullanıldı. Yapay anlatıcı, tarihî kişilerin sesini taklit etmiyor. Model kartı konuşma veri kümesini CC BY-NC-SA 4.0 olarak belirtiyor. Ticari kullanıma ilişkin ayrıca izin doğrulanmadı. Yeni bir ses kaydı için anlatıcısız sürümü kullanabilirsiniz.
+https://huggingface.co/rhasspy/piper-voices/tree/main/tr/tr_TR/dfki/medium
+https://github.com/marytts/dfki-ot-data/
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+Piyano ve yaylılar için özgün müzik, satranç saati ile ahşap taş sesleri bu video için sayısal olarak üretildi.
+
+YAZI
+FM Nazmi Can Doğan
+“Mar del Plata, 1982: Jan Timman ve bir zaferin anatomisi”
+https://satrancvs.com/mar-del-plata-1982-jan-timman-ve-bir-zaferin-anatomisi/
+Zenón Franco Ocampos, “Torneos memorables: IV Magistral Clarín, Mar del Plata 1982”, ChessBase
+https://es.chessbase.com/post/zenon-franco-683-magistral-clarin-1982
+
+OYUNLAR
+PGN Mentor  https://www.pgnmentor.com/players/Timman/
+4. tur  /  Jan Timman – Oscar Panno, 12 Şubat 1982
+40…Şxf6 41.Ve5#  1–0
+5. tur  /  Anatoli Karpov – Jan Timman, 13 Şubat 1982
+50…Kxh4 51.Şe1 Ke4+  0–1
+Satranç taşları Colin M. L. Burnett (Cburnett) / Wikimedia Commons, CC BY-SA 3.0. Satranç vs. ChessPublica taşları boyutlandırılarak konumlara yerleştirildi. Tahta sekansları aynı lisansla paylaşılabilir.
+https://creativecommons.org/licenses/by-sa/3.0/
+
+ARŞİV FOTOĞRAFLARI
+Fotoğraflar 1978 ve 1979 yıllarında Hollanda’da çekildi. Her görselde fotoğrafın arşiv yılı ayrıca belirtilmiştir.
+Anefo / Hollanda Ulusal Arşivi, Wikimedia Commons, CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/deed.tr
+
+Tilburg, 1979  /  Rob C. Croes
+https://commons.wikimedia.org/wiki/File:4e_Ronde_Jan_Timman,_Bestanddeelnr_930-5268.jpg
+
+Leeuwarden, 1979  /  Rob Croes
+https://commons.wikimedia.org/wiki/File:Schaker_Jan_Timman_tijdens_een_partij,_Bestanddeelnr_930-1565.jpg
+
+Amsterdam, 1978  /  Koen Suyk
+https://commons.wikimedia.org/wiki/File:IBM_schaaktoernooi_Amsterdam_Jan_Timman_in_actie,_Bestanddeelnr_929-8170.jpg
+
+Karpov ve Timman, 1979  /  Koen Suyk
+https://commons.wikimedia.org/wiki/File:2e_Ronde_Karpov_op_de_voorgrond,_Timman_op_de_achtergrond,_Bestanddeelnr_930-5234.jpg
+
+Amsterdam, 1978  /  Rob Croes
+https://commons.wikimedia.org/wiki/File:IBM_schaaktoernooi_3e_ronde_Timman_aan_zet,_Bestanddeelnr_929-8190.jpg
+
+Amsterdam, 1978  /  Hans Peters
+https://commons.wikimedia.org/wiki/File:IBM_schaaktoernooi,_12e_ronde_Timman_tijdens_partij_tegen_Romanistren,_Bestanddeelnr_929-8370.jpg
