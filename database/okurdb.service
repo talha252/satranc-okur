@@ -1,0 +1,37 @@
+[Unit]
+Description=Satranç Okur read-only game archive
+After=local-fs.target
+ConditionPathExists=/var/lib/okurdb/games.db
+
+[Service]
+User=okurdb
+Group=okurdb
+WorkingDirectory=/opt/okurdb
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m uvicorn app:app --host 127.0.0.1 --port 18796 --workers 1 --no-proxy-headers --no-server-header --no-access-log --limit-concurrency 32 --timeout-keep-alive 4 --lifespan off --ws none
+Restart=on-failure
+RestartSec=5
+UMask=0077
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+InaccessiblePaths=-/var/lib/okurdb/raw
+MemoryMax=256M
+CPUQuota=85%
+TasksMax=32
+LimitNOFILE=512
+
+[Install]
+WantedBy=multi-user.target
+
