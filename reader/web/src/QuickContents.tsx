@@ -1,3 +1,4 @@
+import { asset } from './portable';
 import {useLayoutEffect, useMemo, useRef, useState, type PointerEvent} from 'react';
 import {Link} from 'react-router-dom';
 import {ArrowUpRight, BookOpen, ChevronRight, ChevronUp, List, Search, X} from 'lucide-react';
@@ -70,7 +71,7 @@ function Row({a,current,close,all}:{a:Article;current:boolean;close:()=>void;all
     }}>
     <span className="quick-photo" aria-hidden>
       {num?String(num).padStart(2,'0'):<BookOpen size={21}/>}
-      {src && <img src={src} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}
+      {src && <img src={asset(src)} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}
     </span>
     <span className="quick-words">
       <strong>{title}</strong>

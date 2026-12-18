@@ -63,7 +63,7 @@ const photos = {
   kapak: 'jan-timman-1973',
   karlsruhe: 'salon',
   zebra: 'three-zebras-drinking',
-  palavan: 'selim-palavan',
+  palavan: import.meta.env.MODE === 'portable' ? 'Tokatliyan' : 'selim-palavan',
   atfil: 'at-fil',
   aronian: 'levon-aronian-2023',
   giris: 'editor',

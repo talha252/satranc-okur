@@ -1,3 +1,4 @@
+import { asset } from './portable';
 import { Fragment, memo, type ReactNode } from 'react';
 import { Chess } from 'chess.js';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
@@ -29,7 +30,7 @@ export const PrintBoard=memo(function PrintBoard({fen,crop,black=false,marks='',
       if(!/^[rnbkqp]$/i.test(p)||file>=8)return null;
       const code=(p===p.toUpperCase()?'w':'b')+p.toUpperCase();
       const [x,row]=point(file++,y);
-      pieces.push(<image key={y*8+file} x={x} y={row} width="1" height="1" href={'/chesspublica/pieces/'+code+'.png'}/>);
+      pieces.push(<image key={y*8+file} x={x} y={row} width="1" height="1" href={asset('/chesspublica/pieces/'+code+'.png')}/>);
     }
     if(file!==8)return null;
   }
@@ -94,7 +95,7 @@ function notes(text:string,fen?:string){
     if(line.startsWith('>'))return <span key={k} className="print-quote">{rich(line.slice(1).trim(),fen)}</span>;
     const img=line.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"(.*)")?\)$/);
     if(img&&safeImage(img[2]))return <span key={k} className="print-photo">
-      <img alt={img[1]} src={'/'+img[2].replace(/^\//,'')}/>{rich(img[3]||'')}
+      <img alt={img[1]} src={asset('/'+img[2].replace(/^\//,''))}/>{rich(img[3]||'')}
     </span>;
     prose=true;
     return <Fragment key={k}>{needsBreak&&<br/>}{rich(line,fen)}</Fragment>;

@@ -1,0 +1,43 @@
+SELİM PALAVAN’IN UNUTAMADIĞI BERABERLİK
+Satranç vs.  /  60 saniyelik kısa film
+
+Fotoğraflar arşivden alınmış sabit karelerdir. Moskova fotoğrafı turnuvayı gösterir. Odessa’daki karşılaşmadan fotoğraf kullanılmadı. Şatrancın Esasları için çizilen kapak temsilîdir.
+
+SÖYLEŞİ VE TARİHÇE
+Behiç Besler, Türkiye Şatranç Mecmuası, Haziran 1944, ilk sayı.
+Satranç vs.  /  1944 yılından: Selim Palavan kimdir?
+https://satrancvs.com/1944-yilindan-selim-palavan-kimdir/
+İstanbul Satranç Derneği  /  Selim Palavan, yaşam öyküsü ve söyleşi
+https://www.isd1943.org.tr/selim-palavan/
+FIDE Museum  /  Max Euwe, 1935 Dünya Şampiyonası
+https://museum.fide.com/champions/max-euwe
+
+ARŞİV
+00:05  Frank Marshall ile Richard Réti, 1925 Moskova turnuvası. Fotoğrafçı bilinmiyor. «64», 1925, sayı 21, s. 4. Wikimedia Commons’ta kamu malı olarak işaretli.
+https://commons.wikimedia.org/wiki/File:F_Marshall_R_Reti_1925.JPG
+00:11  José Raúl Capablanca, Harris & Ewing / Library of Congress. Wikimedia Commons, kamu malı.
+https://commons.wikimedia.org/w/index.php?curid=67186745
+00:23  Max Euwe ve Aleksandr Alekhine, Delft, 12 Ekim 1935. Fotobureau Gompers / Stadsarchief Delft. Wikimedia Commons, kamu malı. Palavan’ın 1934’teki rakibini gösteren bu fotoğraf bir yıl sonra çekildi.
+https://commons.wikimedia.org/wiki/File:Max_Euwe_in_Phoenix.jpg
+00:50  Tokatlıyan Oteli’nin Osmanlı döneminden kartpostalı, tarih belirtilmemiş. Wikimedia Commons, kamu malı.
+https://commons.wikimedia.org/wiki/File:Tokatliyan.jpg
+
+OYUNSONU
+00:27  Palavan – Euwe, Odessa 1934. Satranç vs.’de Selim Palavan’ın Satranç kitabından aktarılan oyunsonu kesiti. Hamleler bu kesitten itibaren numaralandırıldı.
+Başlangıç konumu (FEN)
+2r5/1p6/3RB1nk/1K6/7P/3P3P/8/8 b - - 0 1
+Türkçe notasyon
+1…Kc6!! 2.Kxc6 bxc6+ 3.Şc5 Af4 4.Ff5 Axd3+ 5.Fxd3 ½–½
+Uluslararası notasyon
+1...Rc6!! 2.Rxc6 bxc6+ 3.Kc5 Nf4 4.Bf5 Nxd3+ 5.Bxd3 ½–½
+Taşlar Colin M. L. Burnett (Cburnett) / Wikimedia Commons, CC BY-SA 3.0. Satranç vs. ChessPublica taşları boyutlandırılarak konumlara yerleştirildi. Diyagramlar aynı lisansla paylaşılabilir.
+https://creativecommons.org/licenses/by-sa/3.0/
+
+SES
+“Dokuz Yıl” ve efektler bu film için sayısal sentezle üretildi. Dokuz-Yil-ME.m4a, seslendirme olmadan müzik ve efektleri içerir. İlk kareyle hizalayın.
+Seslendirme yapaydır. Tarihî kişilerin sesi kullanılmadı. Türkçe Piper tr_TR-dfki-medium model kartı eğitim verisini CC BY-NC-SA 4.0 olarak belirtir. Sesli kurgu özel izleme içindir. Yayımdan önce sesin kullanım koşullarını inceleyin veya kendi kaydınızı kullanın.
+https://github.com/marytts/dfki-ot-data/
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+ALTYAZI
+Türkçe altyazı görüntüye işlendi. Selim-Palavan-TR.srt, kurgu ve çeviri için ayrı olarak da verilir. Oynatıcıda bir kez daha açılırsa yazılar çift görünür.

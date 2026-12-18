@@ -1,3 +1,4 @@
+import { asset, portable } from './portable';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, FlipVertical2, Pin, PinOff, Scan, Grid2X2, ArrowUpRight } from 'lucide-react';
@@ -70,7 +71,7 @@ function Board({pos,flipped}:{pos:Position; flipped:boolean}) {
       const code= /[prnbqk]/i.test(piece)? (piece===piece.toUpperCase()?'w':'b')+piece.toUpperCase():'';
       const active=square===pos.move?.from || square===pos.move?.to;
       return <span key={i} className={((i+Math.floor(i/8))%2?'dark':'')+(active?' last':'')}>
-        {code && <img alt="" draggable={false} src={'/chesspublica/pieces/'+code+'.png'}/>}
+        {code && <img alt="" draggable={false} src={asset('/chesspublica/pieces/'+code+'.png')}/>}
       </span>;
     });
   },[pos.fen,flipped,pos.move?.from,pos.move?.to]);
@@ -244,7 +245,7 @@ function Dock({a,games}:{a:Article;games:GameTarget[]}){
 export default function StudyDock({a}:{a:Article}){
   const games=useMemo(()=>gameTargets(a.chunks),[a]);
   if(games.length)return <Dock key={a.slug} a={a} games={games}/>;
-  const archive=mentionsFor(a).length>0;
+  const archive=!portable && mentionsFor(a).length>0;
   return <Link className="sd-empty" to={archive? referencesPath(a)+'?liste=arsiv':'/oyunlar/'}>
     <Grid2X2 size={17}/>{archive?'Yazıda anılan oyunlar':'Derginin oyunları'}<ChevronRight size={17}/>
   </Link>;

@@ -2,15 +2,19 @@
 
 [![Verification](https://github.com/talha252/satranc-okur/actions/workflows/verify.yml/badge.svg)](https://github.com/talha252/satranc-okur/actions/workflows/verify.yml)
 
-A personal Android reader for [Satranç vs.](https://satrancvs.com). Read a magazine page, open a game at the move being discussed and return to the same passage.
+A browser and Android reader for [Satranç vs.](https://satrancvs.com). Read a magazine page, open a game at the move being discussed and return to the same passage.
+
+**[Download the standalone web reader](https://github.com/talha252/satranc-okur/raw/refs/heads/main/web-export/Satranc-Okur-Web.html)** · [Browser guide](reader/web/PORTABLE.md) · [Palavan Reel source](media/palavan-reel/)
+
+Open the downloaded HTML in a browser. This edition is based on v0.7.0 and includes 57 games, the articles and book chapters, local bookmarks and a playable puzzle. Choose **Hamleyi bul** on the cover to try Max Euwe’s move, then **Söyleşiyi oku** to read the 1944 interview. The public file contains no movie. The live archive and update services remain Android features.
 
 **[Install v0.7.0](https://github.com/talha252/satranc-okur/releases/download/v0.7.0/Satranc-Okur-0.7.0.apk)** · [Release downloads](https://github.com/talha252/satranc-okur/releases/tag/v0.7.0) · [Reading guide](reader/README.md) · [Reader changes since v0.6.1](https://github.com/talha252/satranc-okur/compare/v0.6.1...reader/v0.7.0)
 
 ![The Timman cover, Turkish reading preferences and private update controls](docs/reader.png)
 
-## Install and read
+## Android installation
 
-1. Install the signed APK from the private release over your existing copy. Choose **Update** to keep bookmarks and reading progress. Keep the previous app installed.
+1. Install the signed APK from the release over your existing copy. Choose **Update** to keep bookmarks and reading progress. Keep the previous app installed.
 2. Open **Aa** on the cover. Choose **Dergi** to turn pages, **Akış** to scroll, or **Analiz** for the board. Switch **Açılış** to **Kaldığım yer** to resume your last passage.
 3. Connect Tailscale. Open **Aa → Güncellemeler ve depolama** to check the app and inspect offline games. The private Hetzner feed handles new signed versions. The app defaults to unmetered downloads and asks for Android approval before installing. Magazine articles sync independently.
 4. Search **Timman** and **Karpov** in 1993. The board can open the source, export PGN and send the current position to Lichess. An ambiguous reference gives you a shortlist.

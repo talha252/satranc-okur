@@ -1,3 +1,5 @@
+import { portable, asset } from './portable';
+import Palavan from './Palavan';
 import Magazine,{ModeControls,turnPreferences,forgetVisit,type Mode} from './Magazine';
 import QuickContents,{ContentsPull} from './QuickContents';
 import StudyDock from './StudyDock';
@@ -126,7 +128,7 @@ function Diagram({ match }: { match: Match }) {
     <span className="diagram" aria-hidden>
       {cells.map((code, i) => (
         <span key={i} className={(i + Math.floor(i / 8)) % 2 ? 'black' : ''}>
-          {code && <img src={'/chesspublica/pieces/' + code + '.png'} alt="" />}
+          {code && <img src={asset('/chesspublica/pieces/' + code + '.png')} alt="" />}
         </span>
       ))}
     </span>
@@ -136,7 +138,7 @@ function Thumbnail({ a }: { a: Article }) {
   return a.id === 'mugla' && matches.some(m => m.article === a) ? (
     <Diagram match={matches.find((g) => g.article === a)!} />
   ) : photo(a) ? (
-    <img className={'thumb t-' + a.id} loading="lazy" src={photo(a)} alt="" onError={e => e.currentTarget.hidden = true} />
+    <img className={'thumb t-' + a.id} loading="lazy" src={asset(photo(a))} alt="" onError={e => e.currentTarget.hidden = true} />
   ) : <div className="no-photo"><Knight size={30}/></div>;
 }
 type Shelf = { saved: string[]; toggle: (p: string) => void };
@@ -284,13 +286,13 @@ function Cover({ shelf, settings, number,mode,layoutId,resumeInline,openContents
       <section className="cover" aria-labelledby="headline">
         <Link to={path} className="cover-image" aria-label={cover.title}>
           <div className="cover-art"><Knight size={160}/></div>
-          {photo(cover) && <img src={photo(cover)} alt={historical ? PHOTO.alt : cover.thumbAlt || ''}
+          {photo(cover) && <img src={asset(photo(cover))} alt={historical ? PHOTO.alt : cover.thumbAlt || ''}
             onError={e => e.currentTarget.hidden = true}/>}
         </Link>
         <div className="mast">
           <h1>Satranç <em>vs.</em></h1>
           <div className="mast-tools">
-            <SyncIcon />
+            {!portable && <SyncIcon />}
             <button className="icon aa" onClick={settings} aria-label="Okuma ayarları">Aa</button>
           </div>
         </div>
@@ -298,6 +300,7 @@ function Cover({ shelf, settings, number,mode,layoutId,resumeInline,openContents
           {issueLabel(id)} {date && <><span /> {date}</>} <ChevronRight size={13}/>
         </Link>
         <Resume compact />
+        {portable && <Palavan />}
         <div className="feature">
           <div className="eyebrow"><span />Kapak yazısı</div>
           <h2 id="headline" className={cover.title.length > 70 ? 'long-title' : ''}>
@@ -537,7 +540,7 @@ function References({ a, shelf }: { a: Article; shelf: Shelf }) {
   const list = new URLSearchParams(useLocation().search).get('liste');
   const games = gamesFor(a);
   const links = sourcesFor(a);
-  const count = mentionsFor(a).length;
+  const count = portable ? 0 : mentionsFor(a).length;
   const external = !games.length || list === 'kaynaklar';
   return (
     <div className="pad references">
@@ -560,7 +563,7 @@ function References({ a, shelf }: { a: Article; shelf: Shelf }) {
             : [['kaynaklar', 'Kaynaklar', links.length],['arsiv','Arşiv', count]]
         }
       />
-      {list === 'arsiv' ? <ArchiveList a={a}/> : external ? (
+      {!portable && list === 'arsiv' ? <ArchiveList a={a}/> : external ? (
         links.map(([title, url], i) => (
           <a key={url} href={url} className="source-row">
             <span className="source-glyph">
@@ -611,7 +614,7 @@ function ArticleLinks({ a }: { a: Article }) {
         <Link2 size={17} />
         Kaynaklar
       </Link>
-      {!!mentionsFor(a).length && <Link to={path + '?liste=arsiv'}><Database size={16}/>Arşiv</Link>}
+      {!portable && !!mentionsFor(a).length && <Link to={path + '?liste=arsiv'}><Database size={16}/>Arşiv</Link>}
       {a.unlisted && (
         <Link to="/satranca-ilk-adim/" aria-label="İçindekiler">
           <Rows3 size={17} />
@@ -633,7 +636,7 @@ function PlayerLink({ name }: { name: string }) {
 }
 function GameHeader({ m }: { m: Match }) {
   const { article: a, game: g } = m;
-  const query = !m.reference && queryForGame(a.chunks,g);
+  const query = !portable && !m.reference && queryForGame(a.chunks,g);
   return (
     <header className="match-head">
       <div className="small-label">
@@ -786,9 +789,9 @@ function Browse({
               </button>
             )}
           </label>
-          <Link className="database-entry" to="/veritabani/">
+          {!portable && <Link className="database-entry" to="/veritabani/">
             <Database size={18}/>Oyun arşivi<ChevronRight size={17}/>
-          </Link>
+          </Link>}
           {!games && !q.trim() ? (
             <>
               <h2 className="subhead">Keşfet</h2>
@@ -896,7 +899,7 @@ function Reading({ a, m, inline = false, print=false }: { print?:boolean; a: Art
           )}
           {a.photo && photo(a) === PHOTO.src && (
             <figure>
-              <img src={PHOTO.src} alt={PHOTO.alt} />
+              <img src={asset(PHOTO.src)} alt={PHOTO.alt} />
               <figcaption>
                 <PhotoCredit />
               </figcaption>
@@ -954,12 +957,12 @@ function About() {
       <Knight size={40} />
       <h1>Satranç Okur</h1>
       <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.7.0</p>
-      <p>
+      {portable ? <p>Dergi ve oyunlar bu dosyada çevrimdışı açılır. Tarayıcın izin verirse kayıtların ve okuma konumun bu cihazda saklanır. Dış bağlantılar için internet gerekir.</p> : <><p>
         Yazılar ve oyunlar çevrimdışı çalışır. Kayıtların ve okuma konumun bu cihazda kalır. Dış bağlantılar
         başka bir uygulamada açılır.
       </p>
       <p>Yeni içerik için satrancvs.com ve GitHub denetlenir. Uygulama güncellemeleri isteğe bağlıdır.</p>
-      <p><Link to="/guncellemeler/">Güncellemeler →</Link></p>
+      <p><Link to="/guncellemeler/">Güncellemeler →</Link></p></>}
       <a href="https://satrancvs.com/">satrancvs.com ↗</a>
       <details>
         <summary>Eserler ve lisanslar</summary>
@@ -1014,16 +1017,16 @@ export default function App() {
   const author = authors.find((a) => a.path === page);
   const player = players.find((p) => p.path === page);
   const directory = page.startsWith('/dizin/') ? articles.get(page.slice('/dizin'.length)) : undefined;
-  const archive = page.startsWith('/arsiv/') ? articles.get(page.slice('/arsiv'.length)) : undefined;
+  const archive = !portable && page.startsWith('/arsiv/') ? articles.get(page.slice('/arsiv'.length)) : undefined;
   const databaseId=page.match(/^\/veritabani\/([1-9]\d{0,9})\/$/)?.[1];
-  const database=!!databaseId || page==='/veritabani/';
-  const updates = page === '/guncellemeler/';
+  const database=!portable && (!!databaseId || page==='/veritabani/');
+  const updates = !portable && page === '/guncellemeler/';
   const contents = page === '/sayilar/';
   const detail = !!a || !!author || !!player || !!directory || !!archive || database || updates || contents || page === '/hakkinda/';
   const paged=mode==='magazine' && (page==='/'|| (!!a && !m));
   const currentStory=page==='/'?edition(number).cover:!m?a:undefined;
   const redirecting = opening && !opening.inline;
-  useArticleGames(redirecting ? undefined : currentStory,autoGames,page==='/',paged);
+  useArticleGames(redirecting || portable ? undefined : currentStory,autoGames,page==='/',paged);
   const progress = usePosition(!!a && !m, page === '/' ? articlePath(edition(number).cover) : undefined,
     paged, mode, layoutId, resumeInline);
   function chooseMode(value:Mode){
@@ -1092,7 +1095,23 @@ export default function App() {
     const intercept = (event: MouseEvent) => {
       const link = (event.target as Element).closest?.('a[href]') as HTMLAnchorElement;
       if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey) return;
-      if (!link.href) return;
+      if (!link.href || link.hasAttribute('download')) return;
+      if (portable) {
+        // Markdown, print scores and the board use root-relative links.
+        // React Router owns #/ routes. Handle legacy section anchors separately.
+        const raw = link.getAttribute('href') || '';
+        if (/^\/(?!\/)/.test(raw)) {
+          event.preventDefault();
+          navigate(raw);
+        } else if (raw.startsWith('#') && !raw.startsWith('#/')) {
+          event.preventDefault();
+          navigate({hash:raw, search:route.search});
+        } else if (/^https?:/.test(raw)) {
+          link.target='_blank';
+          link.rel='noopener noreferrer';
+        }
+        return;
+      }
       const url = new URL(link.href, location.href);
       if (url.origin !== location.origin) {
         if (['http:', 'https:', 'mailto:'].includes(url.protocol) && link.target === '_blank') {
@@ -1107,7 +1126,7 @@ export default function App() {
     };
     document.addEventListener('click', intercept);
     return () => document.removeEventListener('click', intercept);
-  }, [navigate]);
+  }, [navigate,route.search]);
   const settings = () => showSettings(true);
   const share =
     a && (m ? m.game.white + ' – ' + m.game.black + '\n' : '') + a.title + '\n' + publishedUrl(a, m);
@@ -1151,13 +1170,13 @@ export default function App() {
                   >
                     <Rows3 size={21} />
                   </Link>
-                  <a
+                  {!portable && <a
                     className="icon"
                     aria-label="Yazıyı paylaş"
                     href={'satrancokur://share?text=' + encodeURIComponent(share)}
                   >
                     <Share2 size={20} />
-                  </a>
+                  </a>}
                   <Mark path={page} shelf={shelf} />
                   <button className="icon aa" onClick={settings} aria-label="Okuma ayarları">
                     Aa
@@ -1312,7 +1331,7 @@ export default function App() {
                 }}><Icon size={18} aria-hidden/>{label}</button>
               ))}
             </div>
-            <div className="turn-options db-setting">
+            {!portable && <><div className="turn-options db-setting">
               <button className="turn-motion" role="switch" aria-label="Oyunları otomatik getir" aria-checked={autoGames}
                 onClick={()=>{save('autoGames',!autoGames);setAutoGames(!autoGames);}}>
                 <Database size={18}/><span>Oyunları otomatik getir</span><i/>
@@ -1320,7 +1339,7 @@ export default function App() {
             </div>
             <Link className="sync-settings" to="/guncellemeler/" onClick={() => showSettings(false)}>
               <Settings2 size={19} aria-hidden/><span>Güncellemeler ve depolama</span><ChevronRight size={17} aria-hidden/>
-            </Link>
+            </Link></>}
           </div>
         </dialog>
       )}

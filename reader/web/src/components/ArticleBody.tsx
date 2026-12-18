@@ -1,3 +1,4 @@
+import { portable, asset, fragment as currentFragment } from '../portable';
 import PrintScore,{PrintBoard} from '../PrintScore';
 import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
@@ -31,7 +32,7 @@ import type { PickItem } from '@/components/MatchPicker';
 // Check the final, decoded URLs produced by Markdown, including reference links.
 function Markdown({ options, ...props }: ComponentProps<typeof BaseMarkdown>) {
   return <BaseMarkdown {...props} options={{ ...options, sanitizer: (value, tag, attr) =>
-    ((tag === 'img' && attr === 'src') ? safeImage(value) : safeHref(value)) ? value : null }} />;
+    (tag === 'img' && attr === 'src') ? (safeImage(value) ? asset(value) : null) : safeHref(value) ? value : null }} />;
 }
 
 const NAG: Record<string, string> = {
@@ -243,7 +244,7 @@ function PgnGame({ header, moves }: { header: string; moves: string }) {
   // Etiketler (başlık <span>'ı, <br>) kaçışlandıktan SONRA eklenir: <pgn> içeriğini innerHTML ile okur, etiketler böyle gerçek etiket olarak ChessPublica'ya ulaşır.
   const raw = commentMarkup(`${head}\n\n${text.trim()}`.replace(/&/g, '&amp;').replace(/</g, '&lt;'), tag === 'pgn-player');
   const box = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(() => typeof window === 'undefined' || typeof IntersectionObserver === 'undefined' || !!window.location.hash);
+  const [near, setNear] = useState(() => typeof window === 'undefined' || typeof IntersectionObserver === 'undefined' || !!currentFragment());
   useEffect(() => {
     if (near || !box.current) return;
     const io = new IntersectionObserver((entries) => {
@@ -288,7 +289,7 @@ function PgnGame({ header, moves }: { header: string; moves: string }) {
   }, [near]); // eslint-disable-line react-hooks/exhaustive-deps
   const openLichess = (e: { target: EventTarget; preventDefault(): void }) => {
     const a = (e.target as Element).closest?.('a[href^="https://lichess.org/analysis/"]');
-    if (a) { e.preventDefault(); window.location.assign(a.getAttribute("href")!); }
+    if (!portable && a) { e.preventDefault(); window.location.assign(a.getAttribute("href")!); }
   };
   const game = near
     ? <div ref={box} className="cp-game pb-4" onClick={openLichess} dangerouslySetInnerHTML={{ __html: `<div class="cp-loading">Oyun yükleniyor...</div><${tag}>\n${raw}\n</${tag}>` }} />
@@ -536,7 +537,7 @@ function Video({ chunk }: { chunk: string }) {
     <figure className="my-10 mx-auto w-full md:max-w-[600px]">
       <div className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: '16 / 9' }}>
         <a href={href} aria-label={title} className="absolute inset-0 grid place-items-center">
-          {safeImage(poster) && <img loading="lazy" src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+          {safeImage(poster) && <img loading="lazy" src={asset(poster)} alt="" className="absolute inset-0 h-full w-full object-cover" />}
           <span className="relative rounded-full bg-black/70 text-white px-5 py-3">▶ YouTube</span>
         </a>
       </div>
@@ -709,7 +710,8 @@ export default function ArticleBody({ chunks: source, slug, analysis, print=fals
   };
   const goTo = (id: string) => {
     scrollToGame(id, true, toc.find((t) => t.id === id)?.game);
-    window.history.replaceState(window.history.state, '', `#${id}`);
+    const route = portable ? (window.location.hash.split('#')[1] || '/') : '';
+    window.history.replaceState(window.history.state, '', (portable ? '#' + route : '') + '#' + id);
   };
   let gameNo = analysis ? games.findIndex(game => game.at === analysis.at) : 0;
   let hubNo = 0;
@@ -721,7 +723,7 @@ export default function ArticleBody({ chunks: source, slug, analysis, print=fals
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(()=>{
     const a=slug && articles.get('/'+slug+'/');
-    if(a && rootRef.current)return watchMentions(rootRef.current,a);
+    if(!portable && a && rootRef.current)return watchMentions(rootRef.current,a);
   },[slug,chunks]);
   useEffect(() => {
     const el = rootRef.current;
@@ -757,7 +759,7 @@ export default function ArticleBody({ chunks: source, slug, analysis, print=fals
     const jump = () => {
       stop();
       let fragment: string;
-      try { fragment = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
+      try { fragment = decodeURIComponent(currentFragment()); } catch { return; }
       const saved = analysis && previousPly(pageKey);
       if (typeof saved==='number') fragment = saved > 0 ? 'hamle-' + saved : '';
       if (!fragment) return;

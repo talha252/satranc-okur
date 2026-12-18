@@ -3,6 +3,7 @@ import {Link,useLocation} from 'react-router-dom';
 import {ChevronLeft,ChevronRight,BookOpen,ListTree,AudioLines,Vibrate,PanelTop,ScrollText,BookOpenCheck} from 'lucide-react';
 import {read,save} from './reading';
 import {articlePath,type Article} from './data/articles';
+import {portable} from './portable';
 import {gestures} from './lib/page-turn';
 import {fitPageArt} from './lib/page-fit';
 import './magazine.css';
@@ -26,7 +27,7 @@ export function ModeControls({mode,choose,feedback,change}:{mode:Mode;choose:(m:
         <BookOpenCheck size={19}/><span>Sayfa animasyonu</span>
         <small>{!feedback.animation?'Anında':matchMedia('(prefers-reduced-motion:reduce)').matches?'Sistem kapattı':'Kıvrılarak'}</small><i/>
       </button>
-      {([['haptic','Titreşim',Vibrate],['sound','Sayfa sesi',AudioLines]] as const).map(([k,l,I])=>
+      {!portable && ([['haptic','Titreşim',Vibrate],['sound','Sayfa sesi',AudioLines]] as const).map(([k,l,I])=>
         <button key={k} role="switch" aria-checked={feedback[k]} onClick={()=>change({...feedback,[k]:!feedback[k]})}>
           <I size={16}/>{l}<i/>
         </button>)}
@@ -34,6 +35,7 @@ export function ModeControls({mode,choose,feedback,change}:{mode:Mode;choose:(m:
   </>;
 }
 function feedback(){
+  if(portable)return;
   const {haptic,sound}=turnPreferences();
   if(!(haptic||sound))return;
   void fetch('/page-turn?haptic='+Number(haptic)+'&sound='+Number(sound),{

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { asset } from '../portable';
 import imageMeta from '@/data/image-meta.json';
 
 // kind (scripts/imgstd.py): h yatay 3:2 (600 x 400), v dikey 2:3 (400 x 600), s küçük 2:3 (240 x 360: kitap kapağı ve düşük çözünürlüklü dikey fotoğraf).
@@ -20,7 +21,7 @@ export default function ProgressiveImage({ path, alt, lazy = true, cover = false
   const meta = META[key];
   // Fotoğraflar varsayılan siyah-beyaz gösterilir; kapaklar ve scripts/image-color.json'daki (çağdaş renkli) fotoğraflar renkli kalır.
   const gray = !cover && !meta?.color;
-  const src = /^(https?:)?\/\//.test(path) ? path : `${import.meta.env.BASE_URL}${key}`;
+  const src = /^(https?:)?\/\//.test(path) ? path : asset(`${import.meta.env.BASE_URL}${key}`);
   const ref = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(import.meta.env.SSR);
   // Önbellekten gelen görsel onLoad tetiklenmeden tamamlanmış olabilir.

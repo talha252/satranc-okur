@@ -1,6 +1,7 @@
+import { portable } from '../portable';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 // In-memory history, scoped to a page visit. Puzzle progress is never bypassed.
 const lastMainline = new Map<string, number>();
@@ -37,11 +38,15 @@ export default function GameLinks({ path, standalone, label, moves }: Props) {
   const fragment = ply ? '#hamle-' + ply : '';
   return (
     <div ref={ref} data-move-links={moves ? '1' : undefined} className="game-permalink">
-      {!standalone && (
+      {!standalone && (portable ? (
+        <Link to={path + fragment} aria-label={'Analizi aç · ' + label}>
+          Analizi aç <ArrowUpRight size={18} aria-hidden />
+        </Link>
+      ) : (
         <a href={path + fragment} aria-label={'Analizi aç · ' + label}>
           Analizi aç <ArrowUpRight size={18} aria-hidden />
         </a>
-      )}
+      ))}
     </div>
   );
 }

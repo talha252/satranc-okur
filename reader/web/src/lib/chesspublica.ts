@@ -1,3 +1,4 @@
+import { portable } from '../portable';
 import { useEffect, useState } from 'react';
 
 // ChessPublica (https://chesspublica.github.io) — <pgn> öğelerini etkileşimli oyun görünümüne çevirir.
@@ -71,12 +72,20 @@ function loadStudy(): Promise<void> {
   return studyLoading;
 }
 
-const load = (player: boolean, study: boolean) => (study ? loadStudy() : player ? loadBase().then(loadPlayer) : loadBase());
+const load = (player: boolean, study: boolean) => {
+  if (portable) {
+    if (!window.ChessPublica || !customElements.get('pgn-player') || !customElements.get('pgn-study'))
+      return Promise.reject(new Error('Çevrimdışı satranç oynatıcısı eksik'));
+    return Promise.resolve();
+  }
+  return study ? loadStudy() : player ? loadBase().then(loadPlayer) : loadBase();
+};
 
 const PIECES = ['wP', 'wN', 'wB', 'wR', 'wQ', 'wK', 'bP', 'bN', 'bB', 'bR', 'bQ', 'bK'];
 
 /** Ana sayfa: tarayıcı boşta kalınca temel paketi ve 12 taş görselini önceden indirir; diyagram ekrana gelince hazır bulunur. */
 export function preloadChessPublica() {
+  if (portable) return; // All players and pieces are already in the page.
   const go = () => {
     loadBase().catch(() => {});
     PIECES.forEach((p) => { new Image().src = `${BASE}/pieces/${p}.png`; });

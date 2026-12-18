@@ -1,3 +1,4 @@
+import { portable } from '../portable';
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { curlyPass } from '@/lib/curly-dom';
@@ -22,11 +23,18 @@ type PuzzleDetail = {
 };
 
 type Format = (text: string) => string;
+declare global {
+  interface Window {
+    __okurChess: { formatComment: Format; lucideIconUrl: (name: string) => string };
+  }
+}
 const HELPERS = '/chesspublica/helpers.js';
 const ICONS = '/chesspublica/icons.js';
 let helpers: Promise<{ formatComment: Format }> | null = null;
 // ChessPublica'nın kendi yorum biçimleyicisi (markdown + figürin simgeleri); oynatıcıyla aynı modül örneği.
-const loadFormat = () => (helpers ??= import(/* @vite-ignore */ HELPERS));
+const loadFormat = () => (helpers ??= portable
+  ? Promise.resolve(window.__okurChess)
+  : import(/* @vite-ignore */ HELPERS));
 
 const norm = (san: string) => san.replace(/[+#!?]/g, '');
 
@@ -80,7 +88,8 @@ export default function FlipGame({ front, between, back }: { front: ReactNode; b
     };
     const toPlay = async () => {
       if (switched || !atEnd) return;
-      const { lucideIconUrl } = await import(/* @vite-ignore */ ICONS);
+      const { lucideIconUrl } = portable
+        ? window.__okurChess : await import(/* @vite-ignore */ ICONS);
       f.querySelectorAll('.comment-play-btn').forEach((btn) => {
         if (btn.hasAttribute('data-flip')) return;
         const next = btn.cloneNode(true) as HTMLElement;
