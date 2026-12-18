@@ -827,5 +827,19 @@ Lichess Masters · https://explorer.lichess.org/masters
 PGN Mentor · https://www.pgnmentor.com/files.html
 Historic Chess Games · https://historicchessgames.com/terms/
 
-Arşiv araması yalnızca ilgili oyun açıldığında yapılır. Gerekirse Lichess'e
-tahta konumu ve yıl, PGN Mentor'a oyuncunun arşiv adı iletilir.
+Özel oyun arşivi · Tailscale
+Ana Schaigorodsky · Chess Database (2016) · CC BY 4.0
+https://doi.org/10.6084/m9.figshare.4276523
+https://creativecommons.org/licenses/by/4.0/
+© Lichess · Broadcasts · CC BY-SA 4.0
+https://database.lichess.org/#broadcasts
+https://creativecommons.org/licenses/by-sa/4.0/
+Kayıtların başlık ve hamle gösterimleri düzenlendi. Yorumlar, saat bilgileri
+ve varyantlar çıkarıldı. PGN dosyalarında kaynak ve lisans korunur.
+
+Yazı açıldığında, cihazda bulunmayan oyunların oyuncu adları ve varsa yıl
+özel arşive gönderilir. Bu özelliği Aa menüsünden kapatabilirsiniz.
+Elle aramada yalnızca seçtiğiniz filtreler ve oyun kimliği kullanılır.
+Sonuçlar ve oyunlar cihazda önbelleğe alınır. Bir bağlantıya dokunduğunuzda
+oyun bulunamazsa Lichess'e konum ve yıl, PGN Mentor'a oyuncunun arşiv adı
+iletilebilir. Yazı metni gönderilmez.

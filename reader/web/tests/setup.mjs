@@ -33,6 +33,7 @@ export async function phone(width = 390, height = 844, mode = 'scroll') {
       return route.abort();
     }
     const p = decodeURIComponent(url.pathname);
+    if (p === '/archive-data/db/export.pgn') return route.fulfill({contentType:'text/plain',body:''});
     if (p === '/reader-catalog.json' && process.env.OKUR_CATALOG)
       return route.fulfill({path: process.env.OKUR_CATALOG, contentType: 'application/json'});
     const asset = path.join(root, route.request().isNavigationRequest() ? 'index.html' : p);

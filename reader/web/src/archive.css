@@ -32,6 +32,16 @@
 .archive-note {margin:14px 0;}
 .archive-credit {justify-content:center; padding:12px; font:470 13px/1.3 var(--ui);color:var(--mute);}
 .archive-study .archive-credit svg {color:var(--accent);}
+.reader .database-entry {display:flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;
+  border-bottom:1px solid var(--line);color:var(--accent);font:550 15px/1.3 var(--ui);}
+.database-entry svg:last-child,.reader .db-setting .turn-motion i {margin-left:auto;}
+.archive-study .match-head h1,.archive-credit,.archive-row strong {overflow-wrap:anywhere;}
+.archive-credit svg {flex-shrink:0;}
+.reader .db-setting {margin-bottom:0;}
+@media (max-width:435px){
+ .reader .archive-study .match-head .game-actions a.db-story {width:40px;padding:0;}
+ .reader .archive-study .db-story span {display:none;}
+}
 @media (max-width:390px){
  .reader .match-head .game-actions a {padding-inline:8px;gap:3px;}
  .reader .match-head .game-actions {gap:4px;}

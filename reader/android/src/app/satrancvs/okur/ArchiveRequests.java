@@ -14,7 +14,16 @@ import java.util.concurrent.*;
 /** Fixed, same-origin data endpoints for the reader. Never a general URL proxy. */
 final class ArchiveRequests {
     private static final ExecutorService worker = Executors.newFixedThreadPool(2);
-    private static final Map<String,FutureTask<Reply>> jobs = new HashMap<>();
+    private static final ExecutorService database = Executors.newFixedThreadPool(2);
+    private static final Map<String,Job> jobs = new HashMap<>();
+    private static final class Job extends FutureTask<Reply> {
+        volatile long finished;
+        Job(Context app, Uri uri) { super(() -> read(app, uri)); }
+        @Override protected void done() { finished = System.nanoTime(); }
+        boolean abandoned() {
+            return finished != 0 && System.nanoTime() - finished > TimeUnit.SECONDS.toNanos(5);
+        }
+    }
     private static final class Reply {
         final String type;
         final File file;
@@ -22,7 +31,8 @@ final class ArchiveRequests {
         Reply(String type, File file, String text) { this.type = type; this.file = file; this.text = text; }
     }
     private static WebResourceResponse response(int code, String type, InputStream data) {
-        String why = code == 200 ? "OK" : code == 202 ? "Accepted" : "Unavailable";
+        String why = code == 200 ? "OK" : code == 202 ? "Accepted" : code == 400 ? "Bad Request" :
+                code == 404 ? "Not Found" : code == 429 ? "Too Many Requests" : "Unavailable";
         Map<String,String> headers = new HashMap<>();
         headers.put("Cache-Control", "no-store");
         headers.put("X-Content-Type-Options", "nosniff");
@@ -33,6 +43,10 @@ final class ArchiveRequests {
     }
     private static Reply read(Context app, Uri uri) throws Exception {
         String path = uri.getPath();
+        if (path.startsWith(OkurDatabase.PREFIX)) {
+            return new Reply(path.endsWith("/export.pgn") ? "text/plain" : "application/json", null,
+                    OkurDatabase.fetch(uri.getEncodedPath(), uri.getEncodedQuery()));
+        }
         if (path.startsWith("/archive-data/players/")) {
             String key = path.substring("/archive-data/players/".length());
             if (!GameArchive.validKey(key)) throw new IOException();
@@ -61,24 +75,28 @@ final class ArchiveRequests {
 
     static WebResourceResponse handle(Context context, WebResourceRequest request) {
         // Only the packaged JS can send this custom header. Images, links and navigation cannot.
-        if (request.isForMainFrame()) return empty(403);
+        if (request.isForMainFrame() || !"GET".equals(request.getMethod())) return empty(403);
         boolean permitted = false;
         for (Map.Entry<String,String> entry : request.getRequestHeaders().entrySet())
             if ("X-Okur-Archive".equalsIgnoreCase(entry.getKey()) && "1".equals(entry.getValue()))
                 permitted = true;
         Uri uri = request.getUrl();
         String key = uri.toString();
-        if (!permitted || key.length() > 512) return empty(403);
+        if (!permitted) return empty(403);
+        boolean db = uri.getPath().startsWith(OkurDatabase.PREFIX);
+        if (key.length() > (db ? 2200 : 512)) return empty(db ? 400 : 403);
         Context app = context.getApplicationContext();
-        FutureTask<Reply> task;
+        Job task;
         synchronized (jobs) {
+            // A navigated-away WebView can stop polling without consuming a reply.
+            jobs.entrySet().removeIf(e -> e.getValue().abandoned());
             task = jobs.get(key);
             if (task == null) {
                 if (jobs.size() >= 10) jobs.entrySet().removeIf(e -> e.getValue().isDone());
                 if (jobs.size() >= 10) return empty(503);
-                task = new FutureTask<>(() -> read(app, uri));
+                task = new Job(app, uri);
                 jobs.put(key, task);
-                worker.execute(task);
+                (db ? database : worker).execute(task);
             }
             if (!task.isDone()) return empty(202);
             jobs.remove(key);
@@ -89,6 +107,10 @@ final class ArchiveRequests {
                     new ByteArrayInputStream(result.text.getBytes(StandardCharsets.UTF_8)) :
                     new FileInputStream(result.file);
             return response(200, result.type, stream);
+        } catch (ExecutionException e) {
+            Throwable problem = e.getCause();
+            return empty(problem instanceof OkurDatabase.Failure
+                    ? ((OkurDatabase.Failure)problem).status : 503);
         } catch (Exception e) { return empty(503); }
     }
 }

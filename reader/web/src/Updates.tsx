@@ -84,7 +84,7 @@ export function Updates() {
       <small>Açılışta ve yaklaşık dört saatte bir yeni sayı ve yazılar denetlenir. Okuduğun sayfa değişmez.</small>
     </section>
     <section>
-      <h2><Smartphone size={22}/> Satranç Okur <span>0.5.0</span>
+      <h2><Smartphone size={22}/> Satranç Okur <span>0.6.0</span>
         <a className="icon" aria-label="Güncelleme kaynağı" href="satrancokur://configure"><Settings2 size={21}/></a>
       </h2>
       <p>{!app.configured ? 'Otomatik güncelleme kapalı.' : app.state === 'ready' ?

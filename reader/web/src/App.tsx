@@ -34,7 +34,8 @@ import {
 } from 'lucide-react';
 import Markdown from 'markdown-to-jsx';
 import ArticleBody from './components/ArticleBody';
-import Archive, {ArchiveList} from './Archive';
+import Archive, {ArchiveList, DatabaseBoard, useArticleGames} from './Archive';
+import DatabaseSearch from './DatabaseSearch';
 import {mentionsFor, queryForGame, archivePath} from './lib/game-archive';
 import PhotoCredit, { PHOTO } from './components/PhotoCredit';
 import { articlePath, articleByOldSlug, catLabel, issueOf, type Article } from './data/articles';
@@ -782,6 +783,9 @@ function Browse({
               </button>
             )}
           </label>
+          <Link className="database-entry" to="/veritabani/">
+            <Database size={18}/>Oyun arşivi<ChevronRight size={17}/>
+          </Link>
           {!games && !q.trim() ? (
             <>
               <h2 className="subhead">Keşfet</h2>
@@ -941,7 +945,7 @@ function About() {
     <div className="pad about-page">
       <Knight size={40} />
       <h1>Satranç Okur</h1>
-      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.5.0</p>
+      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.6.0</p>
       <p>
         Yazılar ve oyunlar çevrimdışı çalışır. Kayıtların ve okuma konumun bu cihazda kalır. Dış bağlantılar
         başka bir uygulamada açılır.
@@ -961,6 +965,7 @@ export default function App() {
   const { pathname, search,key:currentKey } = useLocation();
   const [mode,setMode]=useState(()=>read<Mode>('mode','magazine'));
   const [feedback,setFeedback]=useState(turnPreferences);
+  const [autoGames,setAutoGames]=useState(()=>read('autoGames',true));
   const [quick,setQuick]=useState(false);
   const openContents=useCallback(()=>setQuick(true),[]);
   const number = Number(new URLSearchParams(search).get("sayi"));
@@ -980,11 +985,14 @@ export default function App() {
   const player = players.find((p) => p.path === page);
   const directory = page.startsWith('/dizin/') ? articles.get(page.slice('/dizin'.length)) : undefined;
   const archive = page.startsWith('/arsiv/') ? articles.get(page.slice('/arsiv'.length)) : undefined;
+  const databaseId=page.match(/^\/veritabani\/([1-9]\d{0,9})\/$/)?.[1];
+  const database=!!databaseId || page==='/veritabani/';
   const updates = page === '/guncellemeler/';
   const contents = page === '/sayilar/';
-  const detail = !!a || !!author || !!player || !!directory || !!archive || updates || contents || page === '/hakkinda/';
+  const detail = !!a || !!author || !!player || !!directory || !!archive || database || updates || contents || page === '/hakkinda/';
   const paged=mode==='magazine' && (page==='/'|| (!!a && !m));
   const currentStory=page==='/'?edition(number).cover:!m?a:undefined;
+  useArticleGames(currentStory,autoGames,page==='/',paged);
   const progress = usePosition(!!a && !m, page === '/' ? articlePath(edition(number).cover) : undefined,paged,mode);
   function chooseMode(value:Mode){
     if(value===mode)return;
@@ -1086,7 +1094,7 @@ export default function App() {
                 <ArrowLeft />
               </button>
               <span className="tool-label">
-                {archive ? 'Oyun arşivi' : m
+                {archive || database ? 'Oyun arşivi' : m
                   ? 'Analiz'
                   : author
                     ? 'Yazarlar'
@@ -1124,7 +1132,8 @@ export default function App() {
               )}
               <div ref={progress} className="progress" />
             </div>
-            {archive ? <Archive key={page} a={archive}/> : a ? (
+            {database ? (databaseId?<DatabaseBoard key={page} id={Number(databaseId)}/>:<DatabaseSearch/>)
+              : archive ? <Archive key={page} a={archive}/> : a ? (
               paged?<Magazine key={page} a={a} settings={settings} size={size} title={detailTitle(a)}
                 contents={openContents} animation={feedback.animation}>
                 <Reading a={a} print/>
@@ -1250,6 +1259,12 @@ export default function App() {
                   {label}
                 </button>
               ))}
+            </div>
+            <div className="turn-options db-setting">
+              <button className="turn-motion" role="switch" aria-label="Oyunları otomatik getir" aria-checked={autoGames}
+                onClick={()=>{save('autoGames',!autoGames);setAutoGames(!autoGames);}}>
+                <Database size={18}/><span>Oyunları otomatik getir</span><i/>
+              </button>
             </div>
             <Link className="sync-settings" to="/guncellemeler/" onClick={() => showSettings(false)}>
               Güncellemeler <ChevronRight size={17}/>

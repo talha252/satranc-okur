@@ -12,6 +12,7 @@ export type Query = {
 export type Score = {
   id:string; white:string; black:string; date:string; round:string; event:string; site:string;
   source:string; result:string; chunks:string[]; ply:number; dateConflict:boolean; weight:number;
+  database?:{credit:string; license:string; licenseUrl:string; pgn:string; cached:boolean; partial?:boolean};
 };
 const referenceCache = new WeakMap<Article, Query[]>();
 const annotations = new WeakMap<Query,{header:string; moves:string; offset:number}>();
@@ -173,13 +174,16 @@ function samePosition(fen:string,target:string,diagram=false) {
 }
 const cleanField=(v:string) => (v||'').replace(/[\x00-\x1f<>"\[\]\\&{}]/g,'').trim().slice(0,160);
 
-export function parseScore(q:Query,pgn:string,source:string):Score|null {
+export function parseScore(q:Query|null,pgn:string,source:string):Score|null {
   const sep=pgn.search(/\r?\n\s*\r?\n/);
   if(sep<0 || sep>6000) return null;
   const raw=pgn.slice(0,sep);
   const tag=(name:string)=>raw.match(new RegExp('^\\['+name+' "([^"\\r\\n]*)"\\]','m'))?.[1]||'';
   const w=tag('White'),b=tag('Black');
-  if(!samePlayers(q,w,b)) return null;
+  // For direct game IDs the caller checks the exact PGN names against the
+  // database row. Only citation lookups depend on surname matching.
+  if(q && !samePlayers(q,w,b)) return null;
+  q??={id:'db',label:'',white:w,black:b};
   const date=tag('Date'),year=date.slice(0,4),result=tag('Result');
   if(!/^(?:1[5-9]|20)\d\d$/.test(year) || q.year && Number(year)!==q.year ||
      !resultSet.includes(result) || q.result && q.result!==result ||
@@ -189,7 +193,7 @@ export function parseScore(q:Query,pgn:string,source:string):Score|null {
   const site=cleanField(tag('Site')),event=cleanField(tag('Event'));
   if(!white||!black) return null;
   const moves=stripNotes(pgn.slice(sep)).split(' ');
-  if(moves.pop()!==result || !moves.length || moves.length>512) return null;
+  if(moves.pop()!==result || !moves.length || moves.length>700) return null;
   let ply=0;
   const chess=new Chess();
   const output:string[]=[];
@@ -216,7 +220,7 @@ export function parseScore(q:Query,pgn:string,source:string):Score|null {
   const header=['[Event "'+(event||site||'Satranç')+'"]','[Site "'+site+'"]','[Date "'+day+'"]',
     '[White "'+white+'"]','[Black "'+black+'"]','[Result "'+result+'"]','[View "study"]'].join('\n');
   return {white,black,source,event,site,date:fullDate||year,round,result,weight,ply,dateConflict,
-    id:hash(output.join(' ')+' '+result+year),chunks:[header,output.join(' ')+' '+result]};
+    id:hash([normal(white),normal(black),year,round,output.join(' '),result].join('|')),chunks:[header,output.join(' ')+' '+result]};
 }
 export function shortlist(scores:Score[]):Score[] {
   const sorted=scores.slice().sort((a,b)=>b.weight-a.weight||a.date.localeCompare(b.date));

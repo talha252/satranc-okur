@@ -132,6 +132,7 @@ async function simulatedMasters(){
   const paths=[];
   await p.route('**/archive-data/**',async r=>{
     const req=r.request(), url=new URL(req.url());
+    if(url.pathname.startsWith('/archive-data/db/'))return r.fallback();
     paths.push([url,req.headers()['x-okur-archive']]);
     if(url.pathname==='/archive-data/masters')return r.fulfill({json:[
       {year:1981,white:'Karpov',black:'Others',id:'SkipThis'},
@@ -158,6 +159,7 @@ async function simulatedArchive(){
   const requests=[];
   await p.route('**/archive-data/**',async r=>{
     const req=r.request();
+    if(new URL(req.url()).pathname.startsWith('/archive-data/db/'))return r.fallback();
     requests.push([new URL(req.url()).pathname,req.headers()['x-okur-archive']]);
     if(requests.length===1)return r.fulfill({status:202,body:''});
     return r.fulfill({contentType:'text/plain',body:hits});
