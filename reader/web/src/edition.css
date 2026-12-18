@@ -1,0 +1,119 @@
+/* A single scroll surface from the viewport-height cover to the last paragraph. */
+.reader main.issue-page { width: 100%; }
+.reader .issue-page > :is(.reading,.contents-list) { max-width:760px; margin-inline:auto; }
+.reader .issue-page .cover {
+  box-sizing:border-box;
+  min-height:100vh;
+  min-height:100dvh;
+  max-height:none;
+  padding: max(38px,env(safe-area-inset-top)) max(var(--edge),calc((100vw - 700px) / 2))
+    calc(110px + env(safe-area-inset-bottom));
+}
+.cover-art {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  color:#c5a380;
+  background:
+    radial-gradient(ellipse at 50% 35%, #ac73495e, transparent 65%),
+    conic-gradient(#272728 25%, #1c1d1f 0 50%, #272728 0 75%, #1c1d1f 0) center / 22vw 22vw;
+}
+.cover-art svg {width:min(57vw,35vh);height:auto; margin-bottom:28vh; stroke-width:.9;}
+.reader .cover-image img {object-position:50% 28%;}
+.reader .cover-image::after {
+  background:linear-gradient(180deg, #08090ada, #08090a22 24%, transparent 38%, #0b0c0d77 56%, #0c0e10ea 79%, #101213fe),
+    linear-gradient(110deg,#070b0e4a,transparent 73%);
+}
+.mast-tools { display:flex; gap:9px; pointer-events:auto; }
+.mast-tools .icon, .actions .contents-icon {
+  background:#11131478; color:#fffaf0; border:1px solid #ffffff45; backdrop-filter:blur(14px);
+}
+.sync-button {position:relative;}
+.sync-button.available::after {
+  content:''; position:absolute; right:1px; top:1px; height:11px; width:11px;
+  border-radius:20px; background:#ffab64; border:2px solid #121314;
+}
+.mast-tools .sync-button {height:46px; width:46px;}
+.cover a.issue-line {
+  display:inline-flex; align-items:center; gap:5px; margin:-3px 0 0;
+  min-height:40px; pointer-events:auto; align-self:flex-start; font-size:10px; color:#fffffff2;
+}
+.issue-line svg {color:#ffb16f}
+.cover .issue-line span {margin:0 3px;}
+.cover .feature {padding-top:36px;}
+.reader .feature h2 {font-size:clamp(30px,10.8vw,72px); line-height:1.02; text-wrap:balance;}
+.reader .feature h2.long-title {font-size:clamp(25px,7.5vw,52px);}
+.feature p {font-size:clamp(18px,5.5vw,28px); margin:12px 0 0; text-wrap:pretty;}
+.feature .byline {margin-top:15px;}
+.feature .actions {margin-top:25px;gap:10px;}
+.actions .cover-games { margin-left: auto; min-width:58px; padding-inline:11px;}
+.actions .contents-icon {margin-left:auto;}
+.cover-games + .contents-icon {margin-left:0;}
+.tabs {transition:transform .2s, background-color .2s;}
+.tabs.at-cover {
+  background:linear-gradient(transparent, #10121388); box-shadow:none; border-color:#ffffff24;
+  height:80px; padding-bottom:10px;
+}
+.tabs.at-cover a {color:#c5c7c8;}
+.tabs.at-cover a[aria-current] {color:#ffaf6d;}
+.tabs.quiet:not(:focus-within) {transform:translateY(105%);}
+.reader .cover-reading {padding-top:28px;padding-bottom:10px;}
+.cover-reading [data-cp] > .game-index,
+.cover-reading [data-cp] > nav[aria-label="İçindekiler"] {display:none;}
+.cover-reading [data-cp] > .art-prose:first-of-type::first-letter {
+  font:460 3.18em/.9 var(--serif);color:var(--accent);float:left;padding:7px 8px 0 0;
+}
+.cover-credit {font:400 12px/1.5 var(--ui);margin-top:18px;}
+.no-photo {display:grid;place-items:center;background:var(--box);width:100%;height:100%;color:var(--accent);}
+.issue-chooser {padding-top:19px;}
+.editions {display:flex;gap:10px;overflow:auto;margin-bottom:14px;padding-bottom:5px;}
+.editions a {flex:none;border:1px solid var(--line);border-radius:40px;padding:10px 18px;font-size:14px;}
+.editions a[aria-current] {color:var(--accent);border-color:currentColor;}
+.back-cover,.sync-settings {display:flex;align-items:center;gap:10px;font:550 14px var(--ui);color:var(--accent);min-height:44px;}
+.sync-settings {justify-content:space-between;padding:0 4px;margin-bottom:12px;}
+.update-page {padding-top:24px;padding-bottom:60px;}
+.update-page h1 {font:480 36px/1.1 var(--serif);letter-spacing:-.04em;}
+.update-page section {border-bottom:1px solid var(--line);padding-block:24px;}
+.update-page h2 {display:flex;align-items:center;gap:10px;font:600 19px var(--ui);margin-bottom:8px;min-height:42px;}
+.update-page h2 > svg { color:var(--accent); }
+.update-page h2 span {color:var(--mute);font:500 14px var(--ui);}
+.update-page h2 a {margin-left:auto;margin-right:-9px;}
+.update-page small,.update-page time {display:block;color:var(--mute);margin-top:8px;font-size:13px;line-height:1.55;}
+.update-page time {font-size:12px;margin-top:3px;}
+.update-page .cta {gap:11px;width:fit-content;margin-top:22px;}
+.update-page .cta[aria-disabled=true] {opacity:.65;}
+.rotating {animation:turn 1.3s linear infinite;}
+@keyframes turn {to {transform:rotate(360deg);}}
+@media(max-width:360px) {
+ .reader .mast h1 {font-size:31px;}
+ .actions .cta {min-width:92px;gap:11px;padding-inline:14px;}
+ .feature .actions {gap:7px;}
+ .cover a.issue-line {font-size:9px;}
+}
+@media(max-height:570px) {
+ .reader .issue-page .cover {padding-top:14px;padding-bottom:81px;}
+ .cover .feature {padding-top:8px;}
+ .reader .feature h2 {font-size:clamp(27px,6vh,35px);}
+ .feature p {font-size:17px;margin:5px 0 0;}
+ .feature .byline,.feature .actions {margin-top:9px;}
+ .tabs.at-cover {height:61px; padding-bottom:4px;}
+ .feature .eyebrow {display:none;}
+}
+@media(orientation:landscape) and (max-height:570px) {
+ .reader .cover-image img {object-position:50% 31%;}
+ .reader .cover-image::after {background:linear-gradient(90deg,#101213e8, #1012136c 65%,#10121322),linear-gradient(transparent 55%, #101213e0);}
+ .feature .actions {max-width:340px;}
+ .reader .issue-page .cover {padding-inline:max(36px,env(safe-area-inset-left));}
+}
+@media(prefers-reduced-motion:reduce) {.tabs {transition:none}.rotating {animation:none}}
+
+.reader .resume.compact {
+  align-self:flex-start; min-height:40px; margin-top:0; gap:7px; padding:5px 12px;
+  border-radius:999px; background:#111314b3; font:550 12px var(--ui); color:#faf6ed;
+  backdrop-filter:blur(12px);border:1px solid #ffffff45;
+}
+.resume.compact > svg {color:#ffb475;}
+@media (max-height:570px) {
+  .reader .resume.compact {position:absolute;right:var(--edge);top:72px;}
+}

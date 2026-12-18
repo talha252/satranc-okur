@@ -1,10 +1,11 @@
 import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import FlipGame from '@/components/FlipGame';
 import { Link, useLocation } from 'react-router-dom';
 import GameLinks, { followMove, previousPly } from './GameLinks';
-import Markdown from 'markdown-to-jsx';
+import BaseMarkdown from 'markdown-to-jsx';
+import { safeHref, safeImage } from '@/remote';
 import { Chess } from 'chess.js';
 import { useChessPublica } from '@/lib/chesspublica';
 import { curlyComments, curlyProse, watchComments } from '@/lib/curly-dom';
@@ -25,6 +26,12 @@ import type { PickItem } from '@/components/MatchPicker';
 
 // Makale gövdesi: markdown metni + PGN oyun blokları + çapraz tablo + video bağlantısı.
 
+// Check the final, decoded URLs produced by Markdown, including reference links.
+function Markdown({ options, ...props }: ComponentProps<typeof BaseMarkdown>) {
+  return <BaseMarkdown {...props} options={{ ...options, sanitizer: (value, tag, attr) =>
+    ((tag === 'img' && attr === 'src') ? safeImage(value) : safeHref(value)) ? value : null }} />;
+}
+
 const NAG: Record<string, string> = {
   '1': '!', '2': '?', '3': '!!', '4': '??', '5': '!?', '6': '?!',
   '10': '=', '13': '∞', '14': '⩲', '15': '⩱', '16': '±', '17': '∓',
@@ -32,7 +39,7 @@ const NAG: Record<string, string> = {
 };
 
 function parseTags(chunk: string) {
-  const tags: Record<string, string> = {};
+  const tags: Record<string, string> = Object.create(null);
   for (const m of chunk.matchAll(/^\[(\w+)\s+"([^"]*)"\]\s*$/gm)) tags[m[1]] = m[2];
   return tags;
 }
@@ -51,7 +58,7 @@ function cleanMoves(raw: string) {
 function StaticComment({ text }: { text: string }) {
   return text.split(/(\[[^\]\n]+\]\(\/oyun\/[a-z0-9./-]+(?:#hamle-\d+)?\))/g).map((part, i) => {
     const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-    return m ? <a key={i} className="underline" href={m[2]}>{m[1]}</a> : part;
+    return m && safeHref(m[2]) ? <a key={i} className="underline" href={m[2]}>{m[1]}</a> : part;
   });
 }
 
@@ -446,6 +453,7 @@ const CHAPTER_NAV = /^(?:Önceki|Sonraki) bölüm:/;
 // `analysis`: oyunda oynanmamış bir analiz konumu (yorumdaki FEN satırı): varyant diyagramları gibi küçük ve soluk; `badge`: karenin sağ üst köşesinde hamle rozeti.
 function FenBlock({ fen, ready, crop, marks, analysis = false, badge }: { fen: string; ready: boolean; crop?: string; marks?: string; analysis?: boolean; badge?: { glyph: string; square: string } }) {
   useEffect(() => { if (ready) window.ChessPublica?.initAll(); }, [ready]);
+  if (/[<>&]/.test(fen + (marks ?? ''))) return null;
   const at = badge && { right: `${(7 - (badge.square.charCodeAt(0) - 97)) * 12.5 - 0.6}%`, top: `${(8 - Number(badge.square[1])) * 12.5 - 0.6}%` };
   return (
     <div role="img" aria-label={analysis ? 'Analiz diyagramı' : 'Diyagram'} className={`art-fen${crop === 'top-half' ? ' art-fen-top' : crop ? ` art-fen-crop art-fen-${crop}` : ''}${analysis ? ' art-fen-analysis' : ''}`}>
@@ -487,6 +495,7 @@ function Figure({ chunk, row }: { chunk: string; row?: boolean }) {
   const m = chunk.match(IMG_CHUNK);
   if (!m) return null;
   const [, alt, path, caption] = m;
+  if (!safeImage(path)) return null;
   // Kitap kapağı küçük gösterilir; dar görselin altındaki künye okunabilsin diye künye kapaktan geniş tutulur.
   const cover = /^images\/[^/]*(adventurous-way|chess-for-zebras)/.test(path);
   const small = cover || isSmallImage(path);
@@ -507,7 +516,7 @@ function Video({ chunk }: { chunk: string }) {
   const poster = chunk.match(/<figure[^>]*\bdata-poster="([^"]+)"/)?.[1];
   const id = chunk.match(/embed\/([\w-]+)(?:\?start=(\d+)(?:&(?:amp;)?end=(\d+))?)?/);
   if (!id) return null;
-  const title = chunk.match(/<iframe[^>]*\btitle="([^"]*)"/)?.[1] ?? 'YouTube videosu';
+  const title = chunk.match(/(?:<iframe[^>]*\btitle=|\[Video )"([^"]*)"/)?.[1] ?? 'YouTube videosu';
   const capLines = (chunk.match(/<figcaption>([\s\S]*?)<\/figcaption>/)?.[1] ?? '')
     .split(/<br\s*\/?>/)
     
@@ -518,7 +527,7 @@ function Video({ chunk }: { chunk: string }) {
     <figure className="my-10 mx-auto w-full md:max-w-[600px]">
       <div className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: '16 / 9' }}>
         <a href={href} aria-label={title} className="absolute inset-0 grid place-items-center">
-          {poster && <img loading="lazy" src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+          {safeImage(poster) && <img loading="lazy" src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" />}
           <span className="relative rounded-full bg-black/70 text-white px-5 py-3">▶ YouTube</span>
         </a>
       </div>
@@ -579,7 +588,7 @@ function DiagramCaption({ text }: { text: string }) {
 function ChapterNav({ text }: { text: string }) {
   const items = text.split(/\n|<br\s*\/?>/i).map((l) => l.trim()).filter(Boolean).map((l) => {
     const m = l.match(/^(Önceki|Sonraki) bölüm:\s*\[([^\]]+)\]\(([^)]+)\)/);
-    return m && { next: m[1] === 'Sonraki', title: m[2], href: m[3] };
+    return m && safeHref(m[3]) && { next: m[1] === 'Sonraki', title: m[2], href: m[3] };
   }).filter((x): x is { next: boolean; title: string; href: string } => !!x);
   return (
     <nav className="chapter-nav" aria-label="Bölümler">
@@ -594,13 +603,14 @@ function ChapterNav({ text }: { text: string }) {
 }
 
 // Yazı içindeki `/…` adresleri (bölümler arası bağlantılar) aynı sekmede açılır; `/#…` ve dış adresler olduğu gibi (yeni sekme).
-function MdLink({ href, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+function MdLink({ href, children }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  if (!safeHref(href)) return <>{children}</>;
   const cls = 'text-[color:var(--accent)] underline underline-offset-4';
   if (href === linkedScore.reference?.citation) return <Link id={linkedScore.reference.anchor} to={linkedScore.path} className={cls + ' outside-score'}>{children} <span aria-label="Oyunu aç">♞</span></Link>;
   if (href?.startsWith('/#')) return <a href={'https://satrancvs.com'+href} className={cls}>{children}</a>;
   if (href?.startsWith('#oyun-')) return <a href={href} className={cls}>{children}</a>;
   if (href && /^\/[^#/]/.test(href)) return <Link to={href} className={cls}>{children}</Link>;
-  return <a href={href} className={cls} target="_blank" rel="noreferrer" {...rest}>{children}</a>;
+  return <a href={href} className={cls} target="_blank" rel="noreferrer">{children}</a>;
 }
 
 // Tek bir taş simgesi (♔–♟) taşıyan tablo hücresi büyütülür (Satranca ilk adım: taş tabloları).

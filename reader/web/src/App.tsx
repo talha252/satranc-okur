@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
+  ArrowDown,
   ArrowRight,
   ArrowUp,
   Bookmark,
@@ -30,7 +31,7 @@ import {
 import Markdown from 'markdown-to-jsx';
 import ArticleBody from './components/ArticleBody';
 import PhotoCredit, { PHOTO } from './components/PhotoCredit';
-import { articlePath, articleByOldSlug, catLabel, type Article } from './data/articles';
+import { articlePath, articleByOldSlug, catLabel, issueOf, type Article } from './data/articles';
 import {
   articles,
   byPath,
@@ -38,8 +39,9 @@ import {
   inArticle,
   linkedScore,
   chapters,
-  cover,
-  issue,
+  edition,
+  editions,
+  issueLabel,
   matches,
   minutes,
   photo,
@@ -67,6 +69,7 @@ import {
   type Author,
   type Player,
 } from './people';
+import { SyncIcon, Updates } from './Updates';
 import notices from './notices.txt?raw';
 
 declare global {
@@ -106,7 +109,7 @@ const themes = [
   ['light', Sun, 'Gündüz'],
 ] as const;
 const sizes = [17, 19, 21, 23, 26];
-const detailTitle = (a: Article) => (a.id === 'kapak' ? 'Mar del Plata, 1982' : a.title);
+const detailTitle = (a: Article) => (a.id === 'kapak' && a.title.startsWith('Mar del Plata, 1982:') ? 'Mar del Plata, 1982' : a.title);
 function Diagram({ match }: { match: Match }) {
   const cells = useMemo(() => thumbnail(match), [match]);
   return (
@@ -120,11 +123,11 @@ function Diagram({ match }: { match: Match }) {
   );
 }
 function Thumbnail({ a }: { a: Article }) {
-  return a.id === 'mugla' ? (
+  return a.id === 'mugla' && matches.some(m => m.article === a) ? (
     <Diagram match={matches.find((g) => g.article === a)!} />
-  ) : (
-    <img className={'thumb t-' + a.id} loading="lazy" src={photo(a)} alt="" />
-  );
+  ) : photo(a) ? (
+    <img className={'thumb t-' + a.id} loading="lazy" src={photo(a)} alt="" onError={e => e.currentTarget.hidden = true} />
+  ) : <div className="no-photo"><Knight size={30}/></div>;
 }
 type Shelf = { saved: string[]; toggle: (p: string) => void };
 function Mark({ path, shelf }: { path: string; shelf: Shelf }) {
@@ -214,11 +217,14 @@ function GameRow({ m, shelf }: { m: Match; shelf: Shelf }) {
     </div>
   );
 }
-function Resume() {
+function Resume({compact=false}: {compact?:boolean}) {
   const path = read('last', '');
   const a = articles.get(path);
   const percent = Math.round(read('position.' + path, { ratio: 0 }).ratio * 100);
   if (!a || percent >= 100) return null;
+  if (compact) return <Link to={path} className="resume compact" aria-label={'Kaldığın yer · ' + detailTitle(a)}>
+    <BookMarked size={16}/>Devam{percent ? ' · %' + percent : ''}<ChevronRight size={14}/>
+  </Link>;
   return (
     <Link to={path} className="resume">
       <span
@@ -237,80 +243,102 @@ function Resume() {
     </Link>
   );
 }
-function Cover({ shelf, settings }: { shelf: Shelf; settings: () => void }) {
-  const [grid, setGrid] = useState(() => read('grid', false));
+function Cover({ shelf, settings, number }: { shelf: Shelf; settings: () => void; number: number }) {
+  const { id, cover, issue } = edition(number);
   const path = articlePath(cover);
+  const count = gamesFor(cover).length;
+  const historical = detailTitle(cover) !== cover.title;
+  const date = cover.date?.replace('Ekim–Kasım–Aralık', 'Ekim – Aralık');
+  const contents = '/sayilar/?sayi=' + id;
+  useEffect(() => {
+    const nav = document.querySelector('.tabs');
+    let last = scrollY;
+    function update() {
+      nav?.classList.toggle('at-cover', scrollY < 12);
+      if (scrollY < 12 || Math.abs(scrollY - last) > 5) {
+        nav?.classList.toggle('quiet', scrollY > last && scrollY > 80);
+        last = scrollY;
+      }
+    }
+    update();
+    window.addEventListener('scroll', update, {passive:true});
+    return () => {
+      nav?.classList.remove('at-cover','quiet');
+      window.removeEventListener('scroll', update);
+    };
+  }, [id]);
   return (
     <>
       <section className="cover" aria-labelledby="headline">
         <Link to={path} className="cover-image" aria-label={cover.title}>
-          <img src={PHOTO.src} alt={PHOTO.alt} />
+          <div className="cover-art"><Knight size={160}/></div>
+          {photo(cover) && <img src={photo(cover)} alt={historical ? PHOTO.alt : cover.thumbAlt || ''}
+            onError={e => e.currentTarget.hidden = true}/>}
         </Link>
         <div className="mast">
-          <h1>
-            Satranç <em>vs.</em>
-          </h1>
-          <button className="icon aa" onClick={settings} aria-label="Okuma ayarları">
-            Aa
-          </button>
+          <h1>Satranç <em>vs.</em></h1>
+          <div className="mast-tools">
+            <SyncIcon />
+            <button className="icon aa" onClick={settings} aria-label="Okuma ayarları">Aa</button>
+          </div>
         </div>
-        <div className="issue-line">
-          Sayı 01 <span /> Ekim – Aralık 2026
-        </div>
+        <Link className="issue-line" to={contents}>
+          {issueLabel(id)} {date && <><span /> {date}</>} <ChevronRight size={13}/>
+        </Link>
+        <Resume compact />
         <div className="feature">
-          <div className="eyebrow">
-            <span />
-            Kapak yazısı
-          </div>
-          <h2 id="headline">
-            <Link to={path}>
-              Mar del Plata, <em>1982</em>
-            </Link>
+          <div className="eyebrow"><span />Kapak yazısı</div>
+          <h2 id="headline" className={cover.title.length > 70 ? 'long-title' : ''}>
+            <Link to={path}>{historical ? <>Mar del Plata, <em>1982</em></> : cover.title}</Link>
           </h2>
-          <p>Jan Timman ve bir zaferin anatomisi</p>
-          <div className="byline">
-            <Byline name={cover.author} />
-            <b>·</b>
-            {minutes(cover)}
-          </div>
+          {historical && <p>{cover.title.split(': ').slice(1).join(': ')}</p>}
+          <div className="byline"><Byline name={cover.author} /><b>·</b>{minutes(cover)}</div>
           <div className="actions">
-            <Link to={path} className="cta">
-              Oku <ArrowRight size={19} />
-            </Link>
+            <button className="cta" onClick={() => document.getElementById('yazi')?.scrollIntoView({
+              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+            })}>Oku <ArrowDown size={19} /></button>
             <Mark path={path} shelf={shelf} />
-            <Link to={referencesPath(cover)} className="cover-games" aria-label="Kapak yazısındaki oyunlar">
-              <Knight size={19} />
-              {gamesFor(cover).length}
-            </Link>
+            {!!count && <Link to={referencesPath(cover)} className="cover-games" aria-label="Kapak yazısındaki oyunlar">
+              <Knight size={19} />{count}
+            </Link>}
+            <Link className="icon contents-icon" to={contents} aria-label="Sayılar ve içindekiler"><Rows3 size={21}/></Link>
           </div>
         </div>
       </section>
-      <div className="pad">
-        <Resume />
-        <div className="section-head">
-          <h2>Bu sayıda</h2>
-          <button
-            aria-label={grid ? 'Liste görünümü' : 'Izgara görünümü'}
-            className="icon layout"
-            onClick={() => {
-              save('grid', !grid);
-              setGrid(!grid);
-            }}
-          >
-            {grid ? <List size={21} /> : <Grid2X2 size={19} />}
-          </button>
-        </div>
-        <div className={grid ? 'mosaic' : 'stories'}>
-          {issue.map((a) => (
-            <Story key={a.id} a={a} shelf={shelf} />
-          ))}
-        </div>
-        <Link to="/hakkinda/" className="about">
-          <Info size={15} /> Satranç Okur · Künye
-        </Link>
-      </div>
+      <Reading key={path} a={cover} inline />
+      <IssueList entries={issue} shelf={shelf} id={id} />
     </>
   );
+}
+function IssueList({entries, shelf, id}: {entries: Article[]; shelf: Shelf; id: number}) {
+  const [grid, setGrid] = useState(() => read('grid', false));
+  return <div className="pad contents-list">
+    {entries.includes(edition(id).cover) && <Resume />}
+    <div className="section-head">
+      <h2>{issueLabel(id)}</h2>
+      <button aria-label={grid ? 'Liste görünümü' : 'Izgara görünümü'} className="icon layout" onClick={() => {
+        save('grid', !grid);
+        setGrid(!grid);
+      }}>{grid ? <List size={21} /> : <Grid2X2 size={19} />}</button>
+    </div>
+    <div className={grid ? 'mosaic' : 'stories'}>
+      {entries.map(a => <Story key={a.id} a={a} shelf={shelf} />)}
+    </div>
+    <Link to="/hakkinda/" className="about"><Info size={15} /> Satranç Okur · Künye</Link>
+  </div>;
+}
+function Contents({shelf, number}: {shelf: Shelf; number: number}) {
+  const {id, cover, issue} = edition(number);
+  return <>
+    <div className="pad issue-chooser">
+      {editions.length > 1 && <div className="editions">
+        {editions.map(n => <Link key={n} replace to={'/sayilar/?sayi=' + n}
+          aria-current={id===n ? 'page' : undefined}>{issueLabel(n)}</Link>)}
+      </div>}
+      <Link to={'/?sayi=' + id} className="back-cover"><BookOpen size={20}/> Kapağı aç <ArrowRight size={17}/></Link>
+    </div>
+    <IssueList entries={[cover, ...issue]} shelf={shelf} id={id}/>
+  </>;
 }
 function Empty({ shelf = false }: { shelf?: boolean }) {
   return (
@@ -811,14 +839,15 @@ function Browse({
   );
 }
 
-function Reading({ a, m }: { a: Article; m?: Match }) {
+function Reading({ a, m, inline = false }: { a: Article; m?: Match; inline?: boolean }) {
+  const {cover, issue} = edition(issueOf(a));
   const g = m?.game;
   const next = a.unlisted ? null : [cover, ...issue][[cover, ...issue].indexOf(a) + 1];
   return (
-    <article className={'reading ' + (m ? 'analysis-page' : '')}>
+    <article id={inline ? 'yazi' : undefined} className={'reading ' + (m ? 'analysis-page' : inline ? 'cover-reading' : '')}>
       {m ? (
         <GameHeader m={m} />
-      ) : (
+      ) : inline ? null : (
         <header className="opening">
           <span className="small-label">{catLabel(a) || 'Yayın ekibinden'}</span>
           <h1>{a.title}</h1>
@@ -836,7 +865,7 @@ function Reading({ a, m }: { a: Article; m?: Match }) {
               <Markdown options={{ forceInline: true }}>{a.dek || a.excerpt}</Markdown>
             </p>
           )}
-          {a.photo && (
+          {a.photo && photo(a) === PHOTO.src && (
             <figure>
               <img src={PHOTO.src} alt={PHOTO.alt} />
               <figcaption>
@@ -853,6 +882,7 @@ function Reading({ a, m }: { a: Article; m?: Match }) {
         analysis={g}
       />
       {m && <RelatedGames m={m} />}
+      {inline && <><ArticleLinks a={a} />{photo(a) === PHOTO.src && <PhotoCredit className="cover-credit" />}</>}
       <div className="endnote">
         {m?.reference ? (
           <a href={m.reference.score}>Oyun kaydı · Academia Rafael Leitão ↗</a>
@@ -890,11 +920,13 @@ function About() {
     <div className="pad about-page">
       <Knight size={40} />
       <h1>Satranç Okur</h1>
-      <p>Satranç vs. dergisinin ilk sayısı için bağımsız, kişisel okuma uygulaması. Sürüm 0.2.0</p>
+      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.3.0</p>
       <p>
         Yazılar ve oyunlar çevrimdışı çalışır. Kayıtların ve okuma konumun bu cihazda kalır. Dış bağlantılar
         başka bir uygulamada açılır.
       </p>
+      <p>Yeni içerik için satrancvs.com ve GitHub denetlenir. Uygulama güncellemeleri isteğe bağlıdır.</p>
+      <p><Link to="/guncellemeler/">Güncellemeler →</Link></p>
       <a href="https://satrancvs.com/">satrancvs.com ↗</a>
       <details>
         <summary>Eserler ve lisanslar</summary>
@@ -905,7 +937,8 @@ function About() {
 }
 
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const number = Number(new URLSearchParams(search).get("sayi"));
   const page = pathname.endsWith('/') ? pathname : pathname + '/';
   const navigate = useNavigate();
   const [saved, setSaved] = useState(() => read<string[]>('saved', []));
@@ -921,8 +954,10 @@ export default function App() {
   const author = authors.find((a) => a.path === page);
   const player = players.find((p) => p.path === page);
   const directory = page.startsWith('/dizin/') ? articles.get(page.slice('/dizin'.length)) : undefined;
-  const detail = !!a || !!author || !!player || !!directory || page === '/hakkinda/';
-  const progress = usePosition(!!a && !m);
+  const updates = page === '/guncellemeler/';
+  const contents = page === '/sayilar/';
+  const detail = !!a || !!author || !!player || !!directory || updates || contents || page === '/hakkinda/';
+  const progress = usePosition(!!a && !m, page === '/' ? articlePath(edition(number).cover) : undefined);
   const shelf = {
     saved,
     toggle: (path: string) => {
@@ -945,7 +980,11 @@ export default function App() {
       else navigate('/', { replace: true });
       return true;
     }
-    if (page !== '/') {
+    if (page === '/' && scrollY > 80) {
+      window.scrollTo(0, 0);
+      return true;
+    }
+    if (page !== '/' || search) {
       navigate('/', { replace: true });
       return true;
     }
@@ -995,7 +1034,7 @@ export default function App() {
       className={'sk reader ' + (theme === 'night' ? '' : 'sk-light ') + theme}
       style={{ '--text': sizes[size] + 'px' } as CSSProperties}
     >
-      <main className={detail ? 'detail' : 'tab-page'}>
+      <main className={detail ? 'detail' : page === '/' ? 'tab-page issue-page' : 'tab-page'}>
         {detail ? (
           <>
             <div className="toolbar">
@@ -1014,8 +1053,8 @@ export default function App() {
                         : a?.unlisted
                           ? 'Kitap'
                           : a
-                            ? 'Sayı 01'
-                            : 'Künye'}
+                            ? issueLabel(issueOf(a))
+                            : contents ? 'İçindekiler' : updates ? 'Ayarlar' : 'Künye'}
               </span>
               {a && (
                 <>
@@ -1048,11 +1087,11 @@ export default function App() {
             ) : directory ? (
               <References key={page} a={directory} shelf={shelf} />
             ) : (
-              <About />
+              updates ? <Updates/> : contents ? <Contents shelf={shelf} number={number}/> : <About />
             )}
           </>
         ) : page === '/' ? (
-          <Cover shelf={shelf} settings={settings} />
+          <Cover shelf={shelf} settings={settings} number={number} />
         ) : page === '/yazarlar/' ? (
           <Directory settings={settings} />
         ) : tabs.some(([p]) => p === page) ? (
@@ -1115,6 +1154,9 @@ export default function App() {
                 <X size={22} />
               </button>
             </div>
+            <Link className="sync-settings" to="/guncellemeler/" onClick={() => showSettings(false)}>
+              Güncellemeler <ChevronRight size={17}/>
+            </Link>
             <div className="size-control">
               <button
                 className="icon"

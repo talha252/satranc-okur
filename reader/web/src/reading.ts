@@ -17,12 +17,13 @@ export function save(k: string, value: unknown) {
 }
 type Spot = { y: number; ratio: number; index: number; part: number };
 const pages = new Map<string, number>();
-export function usePosition(remember: boolean) {
+export function usePosition(remember: boolean, inlinePath?: string) {
   const location = useLocation();
   const progress = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const { pathname, hash, key } = location;
-    const storageKey = 'position.' + pathname;
+    const storyPath = inlinePath || pathname;
+    const storageKey = 'position.' + storyPath;
     const spot = remember ? read<Spot>(storageKey, null) : null;
     const oldY = pages.get(key) ?? 0;
     const blocks = () => document.querySelector('[data-cp]')?.children;
@@ -39,7 +40,7 @@ export function usePosition(remember: boolean) {
       if (restoring || lastY === y) return;
       lastY = y;
       pages.set(key, y);
-      if (!remember) return;
+      if (!remember && (!inlinePath || y < innerHeight * 0.8)) return;
       let index = -1,
         part = 0;
       const list = blocks();
@@ -56,7 +57,7 @@ export function usePosition(remember: boolean) {
         }
       }
       save(storageKey, { y, ratio, index, part });
-      if (y > 80) save('last', pathname);
+      if (y > 80) save('last', storyPath);
     };
     const schedule = () => {
       if (progress.current)
@@ -110,6 +111,6 @@ export function usePosition(remember: boolean) {
       document.removeEventListener('visibilitychange', capture);
       window.removeEventListener('pagehide', capture);
     };
-  }, [location.key, location.pathname, location.hash, remember]);
+  }, [location.key, location.pathname, location.hash, remember, inlinePath]);
   return progress;
 }

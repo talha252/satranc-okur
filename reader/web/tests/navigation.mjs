@@ -40,6 +40,7 @@ async function check(width) {
   await tap('.choices a[href*="yazilar"]');
   await expect(p.locator('.story-hit')).toHaveCount(1);
   await p.goto(origin + '/yazarlar/');
+  await expect(p.locator('.person-row')).toHaveCount(7);
   const people = await p
     .locator('.person-row')
     .evaluateAll((rows) => rows.map((a) => [a.pathname, a.querySelector('h3').textContent]));
@@ -122,7 +123,7 @@ async function upgrade(dir) {
   };
   await p.route('**/*', previous);
   await p.reload();
-  await expect(p.locator('.tabs a')).toHaveCount(4);
+  await expect(p.locator('.tabs a')).toHaveCount(Number(process.env.OLD_TABS || 5));
   await p.locator('.cover .mark').tap();
   await p.locator('.cta').tap();
   await p.locator('.toolbar .aa').tap();
@@ -140,7 +141,7 @@ async function upgrade(dir) {
   await p.waitForTimeout(1400);
   assert.ok(await p.evaluate(() => scrollY > 1000));
   await p.close();
-  console.log('0.1.0 web storage preserved through asset swap');
+  console.log('Previous web storage preserved through asset swap');
 }
 try {
   if (process.env.OLD_DIST) await upgrade(process.env.OLD_DIST);

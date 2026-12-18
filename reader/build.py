@@ -4,16 +4,22 @@ import argparse
 import hashlib
 import os
 import secrets
+import re
 import subprocess
 import tempfile
 import zipfile
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 APP = ROOT / 'android'
 WEB = ROOT / 'web'
+manifest = ET.parse(APP / 'AndroidManifest.xml').getroot()
+namespace = '{http://schemas.android.com/apk/res/android}'
+version = manifest.attrib[namespace + 'versionName']
+code = int(manifest.attrib[namespace + 'versionCode'])
 parser = argparse.ArgumentParser()
 parser.add_argument('--web-built', action='store_true', help='Package an existing web/dist')
-parser.add_argument('--out', type=Path, default=ROOT / 'Satranc-Okur-0.2.0.apk')
+parser.add_argument('--out', type=Path, default=ROOT / f'Satranc-Okur-{version}.apk')
 args = parser.parse_args()
 output = args.out.resolve()
 sdk = Path(os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT') or
@@ -82,7 +88,10 @@ with tempfile.TemporaryDirectory(prefix='okur-') as work:
     run('zipalign','-c','4','signed.apk')
     info = run('aapt','dump','badging','signed.apk',capture=True)
     assert "package: name='app.satrancvs.okur'" in info and 'launchable-activity:' in info
-    assert 'uses-permission:' not in info
+    allowed = {'android.permission.' + name for name in
+               ('INTERNET','ACCESS_NETWORK_STATE','RECEIVE_BOOT_COMPLETED','REQUEST_INSTALL_PACKAGES')}
+    assert set(re.findall(r"uses-permission: name='([^']+)'", info)) == allowed
+    assert f"versionCode='{code}'" in info and f"versionName='{version}'" in info
     print('\n'.join(info.splitlines()[:7]))
     with zipfile.ZipFile(tmp/'signed.apk') as z:
         assert not z.testzip() and 'classes.dex' in z.namelist()

@@ -29,6 +29,8 @@ export async function phone(width = 390, height = 844) {
       return route.abort();
     }
     const p = decodeURIComponent(url.pathname);
+    if (p === '/reader-catalog.json' && process.env.OKUR_CATALOG)
+      return route.fulfill({path: process.env.OKUR_CATALOG, contentType: 'application/json'});
     const asset = path.join(root, route.request().isNavigationRequest() ? 'index.html' : p);
     if (!asset.startsWith(root) || !fs.existsSync(asset)) {
       errors.add('missing ' + p);

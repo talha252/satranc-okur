@@ -10,6 +10,8 @@ import ilkAdimMd from '@/content/satranca-ilk-adim/index.md?raw';
 import girisMd from '@/content/ilk-sayi-ilk-hamle.md?raw';
 import { toTypography } from '@/lib/curly';
 import data from './articles.json';
+import { cached, rejected, rejectCache } from '../cache';
+import { normalizeArticle } from '../remote';
 
 export type Article = {
   id: string; slug: string; oldSlugs?: string[]; cat?: string; cats?: string[]; listLabel?: string; listNo?: string; title: string; dek?: string; author: string; authorLang?: string; authorLabel?: string; translator?: string; credit?: { text: string; href: string };
@@ -48,7 +50,24 @@ const bookChunks = (a: Article) => {
   return md ? splitChunks(md) : undefined;
 };
 
-export const ARTICLES: Article[] = (data as Article[]).map((a) => { const chunks = CHUNKS[a.id] ?? bookChunks(a); return typo(chunks ? { ...a, chunks } : a); });
+const bundled: Article[] = (data as Article[]).map((a) => { const chunks = CHUNKS[a.id] ?? bookChunks(a); return typo(chunks ? { ...a, chunks } : a); });
+
+function currentCatalog() {
+  if (!cached.revision || rejected) return bundled;
+  try {
+    const entries = cached.articles.map(row => typo(normalizeArticle(row)));
+    if (!entries.length || entries.length > 512) throw Error('bad count');
+    const book = bundled.filter(a => a.unlisted && !a.draft && a.slug.startsWith('satranca-ilk-adim/'));
+    const items = entries.concat(book.filter(b => !entries.some(e => e.slug === b.slug)));
+    if (new Set(items.map(a => a.slug)).size !== items.length ||
+        new Set(items.map(a => a.id)).size !== items.length) throw Error('duplicate');
+    return items;
+  } catch {
+    rejectCache();
+    return bundled;
+  }
+}
+export const ARTICLES = currentCatalog();
 
 // `draft`: henüz yayımlanmamış yazı. Yalnızca ana sayfadaki "Öne çıkanlar" kartında görünür (tıklanmaz); sayfası, sitemap kaydı, listesi ve
 // bildirimi yoktur. Yazı hazır olunca `draft` kaldırılır.

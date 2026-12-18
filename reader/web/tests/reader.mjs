@@ -15,7 +15,7 @@ async function scenario(width, height) {
   await fits(p);
   await expect(p.locator('.story')).toHaveCount(8);
   await tap('.cover .mark');
-  await tap('.cta');
+  await tap('#headline a');
   await expect(p.locator('.opening h1')).toContainText('Timman');
   await expect(p.locator('.toolbar .mark')).toHaveAttribute('aria-pressed', 'true');
   assert.ok(
@@ -83,6 +83,7 @@ async function scenario(width, height) {
 async function catalog(width = 390) {
   const p = await phone(width, 844);
   await p.goto(origin + '/oyunlar/');
+  await expect(p.locator('.game-row>a')).toHaveCount(57);
   const paths = await p.locator('.game-row>a').evaluateAll((els) => els.map((a) => a.pathname));
   assert.equal(new Set(paths).size, 57);
   const actualLinks = new Set();

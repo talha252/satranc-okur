@@ -1,12 +1,28 @@
-# Satranç Okur 0.2.0
+# Satranç Okur 0.3.0
 
-A personal, unofficial Android reader for the first issue of [Satranç vs.](https://satrancvs.com/). It opens on the cover and runs from bundled resources. The app includes all nine entries and 13 linked book chapters in the bundled issue. It now has 57 offline boards, comprising 32 original game pages, 24 playable book examples and one related historical score.
+An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/). The app includes nine published entries, 13 linked book chapters and 57 offline boards. Install the signed APK over 0.2.0 using Android’s Update option. Uninstalling first clears your local bookmarks and reading position.
 
-## Updating from the first build
+## Start reading
 
-Install the supplied 0.2.0 APK over 0.1.0 using Android’s Update option. Both use the same package ID, certificate and local storage keys. Uninstalling first would erase your local data. A separately signed source build requires its own installation.
+- **Dergi** opens the latest issue as a full-screen cover. Swipe up to read or tap **Oku**. The bottom navigation hides as you read. Scroll up to bring it back. Tap the headline for the full article toolbar.
+- The list icon and issue number open **İçindekiler** with a selector once another issue is published. Tap **Devam** to resume reading or the knight to see the cover games.
+- Tap the circular arrows on the cover or choose **Aa → Güncellemeler** to check the magazine status. **Şimdi denetle** starts a manual refresh. Magazine sync works with the APK update source switched off.
 
-## Navigation in this release
+## Automatic content sync
+
+The app checks on launch and resume when 15 minutes have elapsed since the last successful refresh. A persisted Android job requests a check about every four hours while connected, including on mobile data. Android can defer checks. Publication detection uses polling.
+
+The native client checks the public [Deploy workflow](https://github.com/satrancvs/satrancvs.github.io/actions/workflows/deploy.yml) on main and the [live sitemap](https://satrancvs.com/sitemap.xml). Article text comes from the exact successful deployment commit. The catalog and sitemap must agree. The loader reads the Markdown mapping as data and never executes remote TypeScript. It skips draft and unlisted content. The 13 previously linked book chapters remain bundled. The latest issue uses its cover story or the first published entry. A chess motif fills in when no image is available.
+
+A failed or incomplete fetch preserves the last complete text snapshot. Missing images are retried separately. New content enters the search, author and board indexes on the next safe page load. The top of the latest cover can refresh automatically. An article in progress stays in place. A missing, corrupt or unsupported catalog can fall back to the bundled issue. Changes in site format or deployment may require an adapter update. Limits include 256 public entries and 8 MiB of article text.
+
+## APK updates and staging
+
+Publishing is off and no feed is configured. The sample in release/latest.json describes this signed binary. To reproduce local staging with both builds in the project folder, run `python3 local_release.py Satranc-Okur-0.3.0.apk --previous Satranc-Okur-0.2.0.apk --out stage-03`. The output must be a new directory. The tool verifies both signatures, package ID, certificate continuity and increasing version code. It stores a descriptor and matching APK together without uploading them. A rebuild can have a different checksum and requires its own descriptor.
+
+If you enable a trusted feed later, open the sliders in **Güncellemeler** and enter a full HTTPS URL for latest.json. It must be readable without login. The configured client checks daily on an unmetered network. Manual checks can use mobile data. Downloads are checked for length, SHA-256 digest, package ID, newer version and the installed signing certificate. Tap the install action to request Android confirmation. **Devre dışı bırak** clears the feed and staged APK.
+
+## Existing navigation
 
 - Tap a byline or open **Yazarlar** for six named authors and the editorial team. Their work is grouped under **Yazılar**, **Çeviriler**, **Bölümler** and **Oyunlar** when available.
 - Tap a linked player in prose or a game heading on the analysis screen to find their games and relevant articles. For players who write for the issue, the profile also links to their writing.
@@ -17,13 +33,13 @@ Install the supplied 0.2.0 APK over 0.1.0 using Android’s Update option. Both 
 
 ## Using the reader
 
-- **Dergi** opens the cover. Tap **Oku** or a story. The grid icon switches layouts. After you scroll into a story, **Kaldığın yer** returns to the last reading position.
+- In the issue list, the grid icon switches layouts and **Kaldığın yer** opens the saved passage.
 - **Aa** changes text size and selects **Gece**, **Kâğıt** or **Gündüz**. The bookmark icon saves a story or game under **Kayıtlı**.
 - **Ara** searches locally. Try **dogan**, **Timman Karpov** or **Aronian Keymer**. The book’s 13 sections are also available from the blank search screen.
 - **Oyunlar** opens the annotated games. Choose a board or use **Analizi aç** in an article. A linked move in the Aronian article opens the position after 4.Bd3. On supported boards the download icon invokes Android’s document picker.
 - The share icon sends a reference to the original public article, including a game anchor when applicable. The app does not publish its own URLs.
 
-This snapshot has no update feed, accounts, network access, advertising, telemetry or cloud synchronization. Web links and videos open in an external app and may need connectivity. Clearing app data or uninstalling removes saved items and reading position. New issues require a rebuilt package.
+Preferences, bookmarks and history stay on the device. Content checks contact the magazine, GitHub API and raw content host. Optional APK checks contact the chosen release host. There is no advertising or telemetry. The permissions cover internet access, network constraints, persisted jobs across reboots and requesting installation confirmation.
 
 ## Contents
 
@@ -38,6 +54,9 @@ This snapshot has no update feed, accounts, network access, advertising, telemet
 | web/src/notices.txt | Publication attribution, image credits and open-source notices, also accessible under Künye |
 | web/tests | Chromium phone-layout checks and preview capture |
 | build.py | SDK build, verification and local signing |
+| local_release.py and release/latest.json | Local staging and sample descriptor |
+| tests | Feed, recovery and offline update simulations |
+| web/src/cache.ts, remote.ts and Updates.tsx | Snapshot, validation and status |
 
 ## Rebuild on Linux
 
@@ -51,9 +70,13 @@ The default build makes a personal test certificate in the builder’s private h
 
 ## Verification and limits
 
-The packaged build passed Android signature scheme v2 and v3 verification and zip alignment. The manifest requests no permissions. Browser tests covered 320, 390 and 430 CSS pixel widths, including persistence, article links, filters, move selection and the correct bishop on d3 after 4.Bd3. The catalog check exercised all 22 reading pages and all 57 board pages. The update check loaded the previous app assets and reused the same web storage with the new version. To repeat that check, set OLD_DIST to the extracted assets folder from 0.1.0 before running the navigation tests.
+Android v2/v3 signatures, alignment, manifest and packaged asset checks passed. The signing certificate SHA-256 is 1a50242eb31751d983f4032cfa5ae27671e52afff4065c8076b5e0123086b36f, identical to 0.2.0.
 
-No physical Android device or emulator was used. Verify installation, Android back, keyboard resizing, the share sheet, export through the document picker and reopening a saved PGN on a real phone before wider use.
+Live Java refreshes returned nine published articles with 27 image references. A second issue was simulated. Chromium checked portrait and landscape opening screens, 22 reading pages, 57 boards and 79 player profiles. The upgrade test uses the previous web assets with the same browser storage. Set OLD_DIST to the extracted assets directory of 0.2.0 before running the navigation tests. Set OKUR_CATALOG to a synchronized catalog.json for the reader and navigation tests to exercise downloaded content.
+
+Run `python3 -B tests/test_release.py` from the root for staging checks. The signed integration case uses the 0.2.0 and 0.3.0 APKs in this folder or its parent. Run `python3 -B tests/check_native.py android-json.jar Satranc-Okur-0.3.0.apk` with an Android-compatible org.json JVM jar such as com.vaadin.external.google:android-json:0.0.20131108.vaadin1. This runs the magazine checks and 84 offline updater checks. Add `--live NEW_DIRECTORY` for an optional live test. The mock classes in tests/sim stay outside the APK.
+
+No physical device or emulator was used. Check Android system bars, manual refresh, scheduled jobs, document export and installer confirmation on a device. The installer requires a configured feed and approved higher version for a complete test. Nothing was published.
 
 ## Attribution
 

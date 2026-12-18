@@ -5,7 +5,7 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.app.json && vite build",
     "preview": "vite preview",
-    "test": "node tests/reader.mjs && node tests/navigation.mjs"
+    "test": "node tests/reader.mjs && node tests/navigation.mjs && node tests/sync.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

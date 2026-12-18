@@ -13,7 +13,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.view.WindowInsets;
 import android.webkit.MimeTypeMap;
 import android.webkit.WebResourceRequest;
@@ -27,6 +30,8 @@ import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -42,6 +47,8 @@ public final class MainActivity extends Activity {
     private byte[] pendingPgn;
     private WebView reader;
     private boolean awaitingBack;
+    private boolean immersive;
+    private int cutoutMode;
     private Runnable removeBackCallback;
 
     @Override
@@ -56,6 +63,8 @@ public final class MainActivity extends Activity {
         reader.setBackgroundColor(getColor(R.color.night));
         root.addView(reader, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         setContentView(root);
+        if (Build.VERSION.SDK_INT >= 28)
+            cutoutMode = getWindow().getAttributes().layoutInDisplayCutoutMode;
 
         WebSettings settings = reader.getSettings();
         settings.setAllowFileAccess(false);
@@ -71,7 +80,51 @@ public final class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) registerBack();
         String saved = state == null ? null : state.getString("page");
         if (state != null) pendingPgn = state.getByteArray("pendingPgn");
-        reader.loadUrl(saved != null && isLocal(Uri.parse(saved)) ? saved : HOME);
+        String initial = saved != null && isLocal(Uri.parse(saved)) ? saved : HOME;
+        adjustScreen(initial);
+        reader.loadUrl(initial);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        Updates.resumed(this);
+        ReaderJob.activate(this, false);
+        wakeReader();
+    }
+
+    private void wakeReader() {
+        if (reader != null) reader.evaluateJavascript(
+                "window.dispatchEvent(new Event('reader-status'))", null);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void adjustScreen(String address) {
+        if (address == null) return;
+        Uri url = Uri.parse(address);
+        boolean full = isLocal(url) && "/".equals(url.getPath());
+        if (immersive == full) return;
+        immersive = full;
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams params = getWindow().getAttributes();
+            params.layoutInDisplayCutoutMode = full
+                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES : cutoutMode;
+            getWindow().setAttributes(params);
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsBehavior(full
+                    ? WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    : WindowInsetsController.BEHAVIOR_DEFAULT);
+                if (full) controller.hide(WindowInsets.Type.systemBars());
+                else controller.show(WindowInsets.Type.systemBars());
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(full
+                    ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION : View.SYSTEM_UI_FLAG_VISIBLE);
+        }
+        getWindow().getDecorView().requestApplyInsets();
     }
 
     @TargetApi(30)
@@ -80,7 +133,8 @@ public final class MainActivity extends Activity {
         root.setOnApplyWindowInsetsListener((v, wi) -> {
             Insets safe = wi.getInsets(WindowInsets.Type.systemBars()
                     | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-            v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            if (immersive) v.setPadding(0, 0, 0, wi.getInsets(WindowInsets.Type.ime()).bottom);
+            else v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
             return WindowInsets.CONSUMED;
         });
     }
@@ -183,6 +237,12 @@ public final class MainActivity extends Activity {
     }
 
     private final class ReaderClient extends WebViewClient {
+        @Override public void doUpdateVisitedHistory(WebView view, String url, boolean reload) {
+            adjustScreen(url);
+        }
+        @Override public void onPageFinished(WebView view, String url) {
+            adjustScreen(url);
+        }
         @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             Uri url = request.getUrl();
             if (isLocal(url)) return false;
@@ -190,6 +250,24 @@ public final class MainActivity extends Activity {
             String page = view.getUrl();
             if (page == null || !isLocal(Uri.parse(page))) return true;
             String scheme = url.getScheme();
+            if ("/guncellemeler/".equals(Uri.parse(page).getPath()) && "satrancokur".equals(scheme)) {
+                switch (url.toString()) {
+                    case "satrancokur://sync":
+                        ReaderJob.activate(MainActivity.this, true);
+                        wakeReader();
+                        return true;
+                    case "satrancokur://configure":
+                        Updates.configure(MainActivity.this, () -> {
+                            ReaderJob.activate(MainActivity.this, false);
+                            wakeReader();
+                        });
+                        return true;
+                    case "satrancokur://install":
+                        Updates.install(MainActivity.this);
+                        return true;
+                    default: return true;
+                }
+            }
             Intent action;
             if ("satrancokur".equals(scheme) && "pgn".equals(url.getEncodedAuthority())) {
                 choosePgnDestination(url);
@@ -234,7 +312,19 @@ public final class MainActivity extends Activity {
             String charset = type.startsWith("text/") || type.equals("application/json")
                     || type.equals("image/svg+xml") ? "UTF-8" : null;
             try {
-                InputStream data = getAssets().open(file, AssetManager.ACCESS_STREAMING);
+                File root = ReaderJob.folder(MainActivity.this);
+                InputStream data;
+                if ("reader-status.json".equals(file)) {
+                    data = new ByteArrayInputStream(ReaderJob.status(MainActivity.this).toString()
+                            .getBytes(StandardCharsets.UTF_8));
+                } else if ("reader-catalog.json".equals(file) && new File(root, "catalog.json").isFile()) {
+                    data = new FileInputStream(new File(root, "catalog.json"));
+                } else if (file.startsWith("images/") && MagazineFeed.isImage(file)
+                        && new File(root, file).isFile()) {
+                    data = new FileInputStream(new File(root, file));
+                } else {
+                    data = getAssets().open(file, AssetManager.ACCESS_STREAMING);
+                }
                 return new WebResourceResponse(type, charset, 200, "OK",
                         Collections.singletonMap("X-Content-Type-Options", "nosniff"), data);
             } catch (IOException e) {
