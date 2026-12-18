@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Settings2, RefreshCw, Download, BookOpen, ArrowRight, Smartphone } from 'lucide-react';
+import OfflineStorage from './OfflineStorage';
 import { cached, rejected } from './cache';
 
 type Check = { state: string; checkedAt: number };
 type Status = {
   magazine: Check & {revision: string};
-  app: Check & {configured: boolean; version: string};
+  app: Check & {configured: boolean; version: string; unmetered?:boolean; privateFeed?:boolean};
 };
 const blank: Status = {
   magazine: { state: 'bundled', checkedAt: 0, revision: '' },
@@ -34,6 +35,7 @@ function useStatus(onCover: boolean) {
             !document.querySelector('dialog[open],.folio[data-open="true"],.folio.turning') && !document.hidden &&
             sessionStorage.getItem('applied') !== state.magazine.revision) {
           sessionStorage.setItem('applied', state.magazine.revision);
+          sessionStorage.setItem('svs1.keep-cover','1');
           location.reload();
         }
       } catch { /* Offline and browser previews can keep reading. */ }
@@ -58,7 +60,9 @@ export function SyncIcon() {
   const state = useStatus(true);
   const dot = pending(state) || state.app.state === 'ready';
   return <Link to="/guncellemeler/" className={'icon sync-button' + (dot ? ' available' : '')}
-    aria-label={dot ? 'Yeni güncelleme var' : 'Güncellemeler'}><RefreshCw size={18}/></Link>;
+    aria-label={dot ? 'Yeni güncelleme var' : 'Güncellemeler'}><RefreshCw size={18}/>
+    {state.app.state === 'ready' && <span className="ready-tag">v{state.app.version} hazır</span>}
+  </Link>;
 }
 function checked(time: number) {
   if (!time) return null;
@@ -66,13 +70,39 @@ function checked(time: number) {
     day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'
   }).format(time)}</time>;
 }
+function Toggle({option,label,value}:{option:'auto'|'unmetered';label:string;value:boolean}) {
+  return <a className="update-switch" role="switch" aria-checked={value}
+    href={'satrancokur://'+option+'-'+(value?'off':'on')}
+    onClick={()=>window.setTimeout(()=>window.dispatchEvent(new Event('reader-status')),240)}
+    onKeyDown={e=>{if(e.key===' '){e.preventDefault(); e.currentTarget.click();}}}>
+    {label}<span aria-hidden/>
+  </a>;
+}
 export function Updates() {
   const state = useStatus(false);
   const {magazine, app} = state;
   const [asking, ask] = useState(false);
   const busy = asking || magazine.state === 'checking' || app.state === 'checking';
+  const privateFeed=app.privateFeed!==false;
   return <div className="pad update-page">
     <h1>Güncellemeler</h1>
+    <section>
+      <h2><Smartphone size={22}/> Satranç Okur <span>0.7.0</span>
+        <a className="icon" aria-label="Güncelleme kaynağı" href="satrancokur://configure"><Settings2 size={21}/></a>
+      </h2>
+      <p role="status">{!app.configured ? 'Otomatik güncelleme kapalı.' : app.state === 'ready' ?
+        'Sürüm ' + app.version + ' hazır.' : app.state === 'checking' ? 'Sürüm denetleniyor…' :
+        app.state === 'error' ? (privateFeed?'Güncelleme doğrulanamadı. Tailscale bağlantını kontrol et.':'Kaynağa ulaşılamadı veya paket doğrulanamadı.') :
+        app.checkedAt ? 'Uygulama güncel.' : 'İlk kontrol bekleniyor.'}</p>
+      {app.configured && <div className="update-meta"><span>{privateFeed ? 'Özel sunucu · Tailscale' : 'Özel kaynak'}</span>{checked(app.checkedAt)}</div>}
+      {app.configured && app.state === 'ready' && <a className="cta" href="satrancokur://install"><Download size={18}/> Güncellemeyi yükle</a>}
+      <div className="update-options">
+        <Toggle option="auto" label="Otomatik güncelleme" value={app.configured}/>
+        {app.configured && <Toggle option="unmetered" label="Yalnızca kotasız ağda" value={app.unmetered!==false}/>}
+      </div>
+      <small>{app.configured ? 'Yaklaşık dört saatte bir kontrol edilir. Yeni sürüm otomatik iner, kurulumu sen onaylarsın.' :
+        'Dergi eşitlemesi devam eder.'}</small>
+    </section>
     <section>
       <h2><BookOpen size={22}/> Dergi</h2>
       <p>{pending(state) ? 'Yeni içerik hazır.' : rejected || magazine.state === 'error' ?
@@ -80,27 +110,17 @@ export function Updates() {
         magazine.state === 'checking' ? 'Yeni yazılar aranıyor…' : magazine.checkedAt ?
         'Dergi güncel.' : 'Cihazdaki sayı açık.'}</p>
       {checked(magazine.checkedAt)}
-      {pending(state) && <button className="cta" onClick={() => location.assign('/')}>Kapağı aç <ArrowRight size={18}/></button>}
-      <small>Açılışta ve yaklaşık dört saatte bir yeni sayı ve yazılar denetlenir. Okuduğun sayfa değişmez.</small>
+      {pending(state) && <button className="cta" onClick={() => {sessionStorage.setItem('svs1.keep-cover','1'); location.assign('/');}}>Kapağı aç <ArrowRight size={18}/></button>}
+      <small>Yeni yazı ve sayılar otomatik gelir. Okuduğun sayfa değişmez.</small>
     </section>
-    <section>
-      <h2><Smartphone size={22}/> Satranç Okur <span>0.6.1</span>
-        <a className="icon" aria-label="Güncelleme kaynağı" href="satrancokur://configure"><Settings2 size={21}/></a>
-      </h2>
-      <p>{!app.configured ? 'Otomatik güncelleme kapalı.' : app.state === 'ready' ?
-        'Sürüm ' + app.version + ' hazır.' : app.state === 'checking' ? 'Sürüm denetleniyor…' :
-        app.state === 'error' ? 'Kaynağa ulaşılamadı veya paket doğrulanamadı.' :
-        app.checkedAt ? 'Uygulama güncel.' : 'İlk kontrol bekleniyor.'}</p>
-      {checked(app.checkedAt)}
-      {app.state === 'ready' && <a className="cta" href="satrancokur://install"><Download size={18}/> Güncellemeyi yükle</a>}
-      <small>{app.configured ? 'Yeni sürümler günde bir kez kotasız ağda aranır ve indirilir. Kurulumu sen onaylarsın.' :
-        'Uygulama için kaynak ayarlanmadı. Dergi eşitlemesi açık.'}</small>
-    </section>
-    <a className="cta" href="satrancokur://sync" aria-disabled={busy} onClick={e => {
-      if (busy) return e.preventDefault();
-      ask(true);
-      window.setTimeout(() => { ask(false); window.dispatchEvent(new Event('reader-status')); }, 1200);
-    }}><RefreshCw size={18} className={busy ? 'rotating' : ''}/>{busy ? 'Denetleniyor…' : 'Şimdi denetle'}</a>
-    {app.configured && <small>Elle denetleme mobil veri kullanabilir.</small>}
+    <div className="check-now">
+      <a className="cta" href="satrancokur://sync" aria-disabled={busy} onClick={e => {
+        if (busy) return e.preventDefault();
+        ask(true);
+        window.setTimeout(() => { ask(false); window.dispatchEvent(new Event('reader-status')); }, 1200);
+      }}><RefreshCw size={18} className={busy ? 'rotating' : ''}/>{busy ? 'Denetleniyor…' : app.configured ? 'Şimdi denetle' : 'Dergiyi yenile'}</a>
+      <small>Mobil veri kullanabilir.</small>
+    </div>
+    <OfflineStorage/>
   </div>;
 }

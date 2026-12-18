@@ -36,8 +36,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Local, opt-in APK channel. No feed or credentials are built into the app.
- * Only Android UI can change the feed or request an installation.
+ * Private APK channel. The installed package's signer remains the trust anchor.
+ * The settings screen requires a touch for source changes and installation.
  */
 public final class Updates {
     private Updates() {}
@@ -52,6 +52,37 @@ public final class Updates {
 
     private static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("apk_updates", Context.MODE_PRIVATE);
+    }
+
+    // An explicitly disabled or custom source from a previous version wins.
+    private static String source(SharedPreferences p) {
+        return p.getString("feed", UpdateRelease.PRIVATE_FEED);
+    }
+
+    private static boolean automatic(SharedPreferences p) {
+        return !source(p).isEmpty() && !p.getBoolean("paused", false);
+    }
+
+    static void automatic(Context c, boolean enabled) {
+        synchronized (STATE) {
+            SharedPreferences p = prefs(c);
+            if (automatic(p) == enabled) return;
+            ++generation;
+            SharedPreferences.Editor edit = p.edit().putBoolean("paused", !enabled)
+                    .remove("checked").remove("failed");
+            if (enabled && source(p).isEmpty()) edit.putString("feed", UpdateRelease.PRIVATE_FEED);
+            edit.apply();
+            permissionRequest.clear();
+        }
+    }
+
+    static void unmetered(Context c, boolean required) {
+        synchronized (STATE) {
+            SharedPreferences p = prefs(c);
+            if (p.getBoolean("unmetered", true) == required) return;
+            ++generation;
+            p.edit().putBoolean("unmetered", required).remove("checked").apply();
+        }
     }
 
     private static File directory(Context c) {
@@ -111,7 +142,7 @@ public final class Updates {
         String raw = p.getString("staged", "");
         if (raw.isEmpty()) return null;
         try {
-            UpdateRelease release = parse(c, UpdateRelease.secure(URI.create(p.getString("feed", ""))), raw);
+            UpdateRelease release = parse(c, UpdateRelease.secure(URI.create(source(p))), raw);
             if (release.code > installed(c) && file(c, release).length() == release.size) return release;
         } catch (Exception ignored) {
             // Invalid, removed or no longer newer. A fresh check can replace it.
@@ -123,7 +154,7 @@ public final class Updates {
     public static JSONObject status(Context c) {
         synchronized (STATE) {
             SharedPreferences p = prefs(c);
-            boolean enabled = !p.getString("feed", "").isEmpty();
+            boolean enabled = automatic(p);
             long time = p.getLong("checked", 0);
             boolean failed = p.getBoolean("failed", false);
             UpdateRelease ready = enabled ? available(c) : null;
@@ -132,6 +163,8 @@ public final class Updates {
             JSONObject result = new JSONObject();
             try {
                 result.put("configured", enabled);
+                result.put("unmetered", p.getBoolean("unmetered", true));
+                result.put("privateFeed", source(p).isEmpty() || UpdateRelease.PRIVATE_FEED.equals(source(p)));
                 result.put("state", state);
                 result.put("version", ready == null ? "" : ready.version);
                 result.put("checkedAt", time);
@@ -159,8 +192,8 @@ public final class Updates {
             String url;
             long token;
             synchronized (STATE) {
-                url = p.getString("feed", "");
-                if (url.isEmpty()) return true;
+                if (!automatic(p)) return true;
+                url = source(p);
                 token = generation;
                 checking = token;
             }
@@ -227,9 +260,9 @@ public final class Updates {
     private static void configureFeed(Activity a, String url, Runnable onSaved) {
         synchronized (STATE) {
             SharedPreferences p = prefs(a);
-            if (!p.getString("feed", "").equals(url)) {
+            if (!source(p).equals(url) || p.getBoolean("paused", false)) {
                 ++generation;
-                p.edit().remove("staged").remove("checked").remove("failed").putString("feed", url).apply();
+                p.edit().remove("staged").remove("checked").remove("failed").remove("paused").putString("feed", url).apply();
                 permissionRequest.clear();
                 long token = generation;
                 Context c = a.getApplicationContext();
@@ -252,18 +285,18 @@ public final class Updates {
                 | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setHint("https://…/latest.json");
         input.setContentDescription("HTTPS güncelleme adresi");
-        input.setText(prefs(a).getString("feed", ""));
+        input.setText(source(prefs(a)));
         FrameLayout holder = new FrameLayout(a);
         int pad = Math.round(a.getResources().getDisplayMetrics().density * 22);
         holder.setPadding(pad, 0, pad, 0);
         holder.addView(input, -1, -2);
         AlertDialog dialog = new AlertDialog.Builder(a)
                 .setTitle("Uygulama güncellemeleri")
-                .setMessage("Güvendiğin güncelleme kaynağının HTTPS adresini gir. Yeni sürümler otomatik indirilir. Android kurulum için onayını ister.")
+                .setMessage("Özel arşiv Tailscale üzerinden çalışır. Başka bir kaynak kullanmak için güvendiğin HTTPS adresini gir. Kaydetmek otomatik güncellemeyi açar.")
                 .setView(holder)
                 .setPositiveButton("Kaydet", null)
                 .setNegativeButton("İptal", null)
-                .setNeutralButton("Devre dışı bırak", (d, which) -> configureFeed(a, "", onSaved))
+                .setNeutralButton("Özel arşiv", (d, which) -> configureFeed(a, UpdateRelease.PRIVATE_FEED, onSaved))
                 .create();
         dialog.setOnShowListener(d -> dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
             String url = input.getText().toString().trim();
@@ -290,7 +323,7 @@ public final class Updates {
         UpdateRelease ready;
         long token;
         synchronized (STATE) {
-            ready = available(a);
+            ready = automatic(prefs(a)) ? available(a) : null;
             token = generation;
         }
         if (ready == null) {

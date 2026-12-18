@@ -65,6 +65,7 @@ with TemporaryDirectory() as tmp:
     check_paper_sample()
     compile_java(updater, [platform], [app / 'PageFeedback.java', tests / 'PageFeedbackTest.java',
                                       app / 'Updates.java', app / 'UpdateRelease.java',
+                                      app / 'PrivateFeed.java', tests / 'LiveUpdateCheck.java',
                                       tests / 'UpdateReleaseTest.java'])
     check('PageFeedbackTest', [updater, platform])
     check('UpdateReleaseTest', [updater], args.apk, sha256(args.apk.read_bytes()).hexdigest())

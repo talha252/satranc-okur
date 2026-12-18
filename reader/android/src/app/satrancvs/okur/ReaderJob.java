@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit;
 /** The two schedules and their network constraints are intentionally independent. */
 public final class ReaderJob extends JobService {
     private static final int MAGAZINE = 3001, APK = 3002;
-    private static final long DAY = TimeUnit.DAYS.toMillis(1);
+    private static final long UPDATES = TimeUnit.HOURS.toMillis(4);
     private static final ExecutorService content = Executors.newSingleThreadExecutor();
     private static final ExecutorService packages = Executors.newSingleThreadExecutor();
     private static volatile boolean checking;
@@ -70,12 +70,15 @@ public final class ReaderJob extends JobService {
                 app.getSystemService(JobScheduler.class).cancel(APK);
                 return;
             }
+            boolean unmetered = state.optBoolean("unmetered", true);
             try {
-                schedule(app, APK, JobInfo.NETWORK_TYPE_UNMETERED, DAY);
+                schedule(app, APK, unmetered ? JobInfo.NETWORK_TYPE_UNMETERED
+                        : JobInfo.NETWORK_TYPE_ANY, UPDATES);
             } catch (RuntimeException ignored) { /* Check on subsequent resumes. */ }
             ConnectivityManager cm = app.getSystemService(ConnectivityManager.class);
-            if (manual || (due(state.optLong("checkedAt"), DAY)
-                    && cm.getActiveNetwork() != null && !cm.isActiveNetworkMetered())) Updates.check(app);
+            long delay = state.optBoolean("lastCheckFailed") ? TimeUnit.MINUTES.toMillis(15) : UPDATES;
+            if (manual || (due(state.optLong("checkedAt"), delay)
+                    && cm.getActiveNetwork() != null && (!unmetered || !cm.isActiveNetworkMetered()))) Updates.check(app);
         });
     }
 

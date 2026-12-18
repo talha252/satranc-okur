@@ -10,13 +10,17 @@ type Row = {
 };
 type Detail = Row & {pgn:string; source_url:string; license:string; license_url:string};
 const prefix='svs1.db6.';
+const limitKey='svs1.archiveLimit';
+// Decimal bytes, estimated as two bytes per UTF-16 code unit (including keys).
+export const databaseCacheLimits=[1_500_000,3_000_000,6_000_000];
 const hour=3600000;
 const week=168*hour;
 const active=new Map<string,Promise<string>>();
+let generation=0;
 const failure=(status:number)=>Object.assign(new Error('Archive request failed'),{status});
 const pause=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
-function check(signal:AbortSignal) {
-  if(signal.aborted)throw new DOMException('Cancelled','AbortError');
+function check(signal:AbortSignal,started=generation) {
+  if(signal.aborted || started!==generation)throw new DOMException('Cancelled','AbortError');
 }
 type Entry={time:number;body:string};
 function readEntry(path:string):Entry|undefined {
@@ -25,35 +29,88 @@ function readEntry(path:string):Entry|undefined {
     if(typeof entry?.body==='string' && Number.isFinite(entry.time))return entry;
   }catch{/* Expired or unavailable WebView storage. */}
 }
-function storeEntry(path:string,body:string) {
-  const value=JSON.stringify({time:Date.now(),body});
-  if(value.length>750000)return;
+function cacheLimit(){
+  const limit=Number(localStorage.getItem(limitKey));
+  return databaseCacheLimits.includes(limit)?limit:databaseCacheLimits[0];
+}
+function cacheKeys(){
+  return Object.keys(localStorage).filter(key=>key.startsWith(prefix) &&
+    /^(stats$|games\/\d+$|search\?|export\.pgn\?)/.test(key.slice(prefix.length)));
+}
+function cacheEntries(except?:string){
+  return cacheKeys().filter(key=>key!==except).map(key=>{
+    const raw=localStorage.getItem(key)||'';
+    const time=Number(raw.match(/^\{"time":(\d+)/)?.[1])||0;
+    return {key,time,size:2*(key.length+raw.length)};
+  }).sort((a,b)=>a.time-b.time);
+}
+function trimCache(remaining:number,except?:string){
+  const entries=cacheEntries(except);
+  let total=entries.reduce((n,e)=>n+e.size,0);
+  for(const e of entries){
+    if(total<=remaining)break;
+    localStorage.removeItem(e.key);
+    total-=e.size;
+  }
+}
+function notify(event='okur-db-changed'){
+  if(typeof window!=='undefined')window.dispatchEvent(new Event(event));
+}
+export function databaseStorage(){
   try {
-    const key=prefix+path;
-    const entries=Object.keys(localStorage).filter(k=>k.startsWith(prefix)&&k!==key)
-      .map(k=>{
-        const stored=localStorage.getItem(k)||'';
-        const time=Number(stored.match(/^\{"time":(\d+)/)?.[1])||0;
-        return {key:k,time,size:k.length+stored.length};
-      }).sort((a,b)=>a.time-b.time);
-    let total=entries.reduce((n,e)=>n+e.size,key.length+value.length);
-    for(const e of entries){
-      if(total<=750000)break;
-      localStorage.removeItem(e.key);
-      total-=e.size;
+    const entries=cacheEntries();
+    const games:Pick<Row,'id'|'white'|'black'|'year'|'event'|'date'|'round'>[]=[];
+    let searches=0;
+    for(const {key} of entries.reverse()){
+      const path=key.slice(prefix.length);
+      if(path.startsWith('games/')){
+        try {
+          const game=JSON.parse(readEntry(path)?.body||'null');
+          if(row(game) && path==='games/'+game.id && typeof game.pgn==='string' && game.pgn.trim()){
+            const {id,white,black,year,event,date,round}=game;
+            games.push({id,white,black,year,event,date,round});
+          }
+        } catch {/* A damaged entry still counts toward usage and can be cleared. */}
+      } else if(path!=='stats')searches++;
     }
+    return {limit:cacheLimit(),used:entries.reduce((n,e)=>n+e.size,0),games,searches};
+  } catch {return null;}
+}
+export function setDatabaseCacheLimit(limit:number){
+  if(!databaseCacheLimits.includes(limit))throw new RangeError('Unknown cache size');
+  localStorage.setItem(limitKey,String(limit));
+  trimCache(limit);
+  notify();
+}
+export function clearDatabaseCache(){
+  // Discard old responses, including ones still validating PGNs. A new request
+  // for the same path must not join a download started before the clear.
+  generation++;
+  active.clear();
+  try {
+    for(const key of cacheKeys())localStorage.removeItem(key);
+  } finally {notify('okur-db-cleared');}
+}
+function storeEntry(path:string,body:string) {
+  try {
+    const value=JSON.stringify({time:Date.now(),body});
+    const key=prefix+path;
+    const remaining=cacheLimit()-2*(key.length+value.length);
+    if(remaining<0)return;
+    trimCache(remaining,key);
     localStorage.setItem(key,value);
+    notify();
   }catch{/* Never evict reading progress, preferences or saved articles. */}
 }
 
 // WebView starts a single native GET and returns 202 until its result is ready.
 // A tap can join a warm-up already in flight. Leaving a page stops the queue,
 // but never cancels a request shared with the next screen.
-async function poll(path:string) {
+async function poll(path:string,started:number) {
   const ctl=new AbortController();
   const deadline=setTimeout(()=>ctl.abort(),18000);
   try {
-    while(!ctl.signal.aborted) {
+    while(!ctl.signal.aborted && started===generation) {
       const r=await fetch('/archive-data/db/'+path,{signal:ctl.signal,cache:'no-store',
         headers:{'X-Okur-Archive':'1'}});
       if(r.status===202){await pause(250);continue;}
@@ -70,21 +127,32 @@ async function poll(path:string) {
 async function request<T>(path:string,signal:AbortSignal,ttl:number,refresh:boolean,
     parse:(body:string,cached:boolean)=>T|Promise<T>):Promise<T> {
   check(signal);
+  const started=generation;
   const entry=readEntry(path);
   if(!refresh && entry && Date.now()-entry.time<(entry.body?ttl:hour/4)){
-    try{return await parse(entry.body,true);}catch{check(signal);}
+    try{
+      const value=await parse(entry.body,true);
+      check(signal,started);
+      return value;
+    }catch{check(signal,started);}
   }
-  if(!active.has(path))active.set(path,poll(path).finally(()=>active.delete(path)));
+  if(!active.has(path))active.set(path,poll(path,started).finally(()=>{
+    if(started===generation)active.delete(path);
+  }));
   let body:string;
   try {body=await active.get(path)!;}
   catch(e){
-    check(signal);
-    if(entry?.body && (e.status>=500 || e.status===429))return parse(entry.body,true);
+    check(signal,started);
+    if(entry?.body && (e.status>=500 || e.status===429)){
+      const value=await parse(entry.body,true);
+      check(signal,started);
+      return value;
+    }
     throw e;
   }
-  check(signal);
+  check(signal,started);
   const value=await parse(body,false);
-  check(signal);
+  check(signal,started);
   storeEntry(path,body);
   return value;
 }
@@ -99,7 +167,7 @@ export function databaseStats(signal:AbortSignal){
     if(!cached && previous && data.updated){
       try {
         if(json(previous.body).updated!==data.updated){
-          for(const k of Object.keys(localStorage))if(k.startsWith(prefix))localStorage.removeItem(k);
+          for(const k of cacheKeys())localStorage.removeItem(k);
         }
       }catch{/* The next successful refresh replaces this entry. */}
     }
@@ -148,8 +216,8 @@ function parseRecord(pgn:string,cached:boolean,q?:Query,detail?:Detail):Score|nu
   score.database={credit,license,licenseUrl,cached,pgn:exported+'\n\n'+score.chunks[1]+'\n'};
   return score;
 }
-export function databaseGame(id:number,signal:AbortSignal,refresh=false){
-  return request('games/'+id,signal,week,refresh,(body,cached)=>{
+export function databaseGame(id:number,signal:AbortSignal,refresh=false,offline=false){
+  return request('games/'+id,signal,offline?Infinity:week,refresh,(body,cached)=>{
     const data=json(body) as Detail;
     if(!row(data) || data.id!==id || typeof data.pgn!=='string')throw failure(422);
     const score=parseRecord(data.pgn,cached,undefined,data);

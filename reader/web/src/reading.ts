@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, type Location } from 'react-router-dom';
 
 export function read<T>(k: string, fallback: T): T {
   try {
@@ -15,20 +15,44 @@ export function save(k: string, value: unknown) {
     /* Private or full browser storage can leave a session memory-only. */
   }
 }
-type Spot = { y: number; ratio: number; index: number; part: number };
+type Spot = { y: number; ratio: number; index: number; part: number; leaf?: number; inline?: boolean };
+
+// Resolve once during startup. Explicit destinations, history and catalogue refreshes win.
+export function launchPosition(route: Location, launch: string, articles: ReadonlyMap<string, unknown>, cover: string) {
+  if (launch !== 'resume' || route.pathname !== '/' || route.search || route.hash || history.state?.idx > 0)
+    return null;
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (nav?.type === 'back_forward') return null;
+  try {
+    if (sessionStorage.getItem('svs1.keep-cover')) return null;
+  } catch { /* Storage can be disabled. */ }
+  const path = read<string>('last', '');
+  const spot = read<Spot | null>('position.' + path, null);
+  if (!articles.has(path) || !spot || !Number.isFinite(spot.ratio) || spot.ratio < 0 || spot.ratio > 1)
+    return null;
+  if (spot.leaf === undefined ? !Number.isFinite(spot.y) || spot.y < 0 : !Number.isInteger(spot.leaf) || spot.leaf < 0)
+    return null;
+  return { path, inline: path === cover && spot.inline === true };
+}
+
 const pages = new Map<string, number>();
-export function usePosition(remember: boolean, inlinePath?: string, paged=false, mode="") {
+export function usePosition(remember: boolean, inlinePath?: string, paged=false, mode="", layoutId="", resumeInline=false) {
   const location = useLocation();
   const progress = useRef<HTMLDivElement>(null);
+  const priorLayout = useRef(layoutId);
   useLayoutEffect(() => {
+    const reflow = priorLayout.current !== layoutId;
+    priorLayout.current = layoutId;
     if(paged){window.scrollTo(0,0);return;}
     const { pathname, hash, key } = location;
     const storyPath = inlinePath || pathname;
     const storageKey = 'position.' + storyPath;
-    const saved=read<Spot & {leaf?:number}>(storageKey, null);
-    const spot = remember || (inlinePath && saved?.leaf!==undefined && read('follow-inline',false))?saved:null;
-    if(inlinePath)save('follow-inline',false);
+    const saved=read<Spot | null>(storageKey, null);
     const oldY = pages.get(key) ?? 0;
+    const follow = inlinePath && ((resumeInline && !pages.has(key)) ||
+      (reflow && oldY >= innerHeight * 0.8) || (saved?.leaf !== undefined && read('follow-inline', false)));
+    const spot = remember || follow ? saved : null;
+    if(inlinePath)save('follow-inline',false);
     const blocks = () => document.querySelector('[data-cp]')?.children;
     let restoring = true;
     let lastY = -1;
@@ -59,8 +83,8 @@ export function usePosition(remember: boolean, inlinePath?: string, paged=false,
           }
         }
       }
-      save(storageKey, { y, ratio, index, part });
-      if (y > 80) save('last', storyPath);
+      save(storageKey, { y, ratio, index, part, inline: !!inlinePath });
+      if (y > 80 || remember) save('last', storyPath);
     };
     const schedule = () => {
       if (progress.current)
@@ -97,6 +121,7 @@ export function usePosition(remember: boolean, inlinePath?: string, paged=false,
     } else {
       restoring = false;
       if (progress.current) progress.current.style.transform = 'scaleX(0)';
+      if (remember && !hash && !saved) capture();
     }
     const events = ['touchstart', 'pointerdown', 'wheel', 'keydown'];
     events.forEach((e) => window.addEventListener(e, finish, { passive: true }));
@@ -117,6 +142,7 @@ export function usePosition(remember: boolean, inlinePath?: string, paged=false,
       document.removeEventListener('visibilitychange', capture);
       window.removeEventListener('pagehide', capture);
     };
-  }, [location.key, location.pathname, location.hash, remember, inlinePath,paged,mode]);
+    // resumeInline is a one-time startup instruction, never a reason to reset a scroll.
+  }, [location.key, location.pathname, location.hash, remember, inlinePath,paged,mode,layoutId]);
   return progress;
 }

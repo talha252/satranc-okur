@@ -295,6 +295,18 @@ public final class MainActivity extends Activity {
             String scheme = url.getScheme();
             if ("/guncellemeler/".equals(Uri.parse(page).getPath()) && "satrancokur".equals(scheme)) {
                 switch (url.toString()) {
+                    case "satrancokur://auto-on":
+                    case "satrancokur://auto-off":
+                        Updates.automatic(MainActivity.this, "auto-on".equals(url.getHost()));
+                        ReaderJob.activate(MainActivity.this, false);
+                        wakeReader();
+                        return true;
+                    case "satrancokur://unmetered-on":
+                    case "satrancokur://unmetered-off":
+                        Updates.unmetered(MainActivity.this, "unmetered-on".equals(url.getHost()));
+                        ReaderJob.activate(MainActivity.this, false);
+                        wakeReader();
+                        return true;
                     case "satrancokur://sync":
                         ReaderJob.activate(MainActivity.this, true);
                         wakeReader();

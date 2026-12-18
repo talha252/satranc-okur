@@ -93,10 +93,10 @@ async function refresh() {
   await expect(p.locator('.update-page')).toContainText('Otomatik güncelleme kapalı');
   await expect(p.locator('[href="satrancokur://install"]')).toHaveCount(0);
   await expect(p.locator('[href="satrancokur://configure"]')).toHaveCount(1);
-  state.app = {state:'ready', configured:true, checkedAt:1700000000000, version:'0.6.2'};
+  state.app = {state:'ready', configured:true, checkedAt:1700000000000, version:'0.7.1'};
   await notify(p);
   await expect(p.locator('[href="satrancokur://install"]')).toBeVisible();
-  await expect(p.locator('.update-page')).toContainText('Sürüm 0.6.2 hazır.');
+  await expect(p.locator('.update-page')).toContainText('Sürüm 0.7.1 hazır.');
   for (const patch of [{unlisted:true}, {markdown:'<script>alert(1)</script>'},
       {markdown:'[Link](satrancokur://install)'}, {markdown:'![x](https://example.com/x.png)'}, {slug:'../bad'}]) {
     snapshot = {revision:'broken-'+JSON.stringify(patch), articles:[{...feature, ...patch}]};

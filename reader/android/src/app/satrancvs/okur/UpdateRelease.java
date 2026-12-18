@@ -16,8 +16,9 @@ import javax.net.ssl.HttpsURLConnection;
 
 /** Data only. A matching feed or digest never replaces APK signature verification. */
 final class UpdateRelease {
+    static final String PRIVATE_FEED = "https://her-germany.tail64eae1.ts.net:9445/latest.json";
     static final int MAX_APK = 64 * 1024 * 1024;
-    private static final int MAX_JSON = 32 * 1024;
+    static final int MAX_JSON = 32 * 1024;
     final String version;
     final long code, size;
     final String digest;
@@ -36,6 +37,11 @@ final class UpdateRelease {
         String location = string(url);
         require(!location.isEmpty());
         apk = secure(feed.resolve(location));
+        if (PrivateFeed.handles(feed)) {
+            String name = PrivateFeed.apkName(code);
+            require(PrivateFeed.manifest.equals(feed) && (location.equals(name)
+                    || location.equals("/" + name) || location.equals(feed.resolve(name).toString())));
+        }
     }
 
     private static String string(Object value) {
@@ -75,6 +81,10 @@ final class UpdateRelease {
     private static void get(URI address, OutputStream out, UpdateRelease release) throws IOException {
         long start = System.nanoTime();
         for (int hop = 0; hop <= 4; hop++) {
+            if (PrivateFeed.handles(address)) {
+                PrivateFeed.get(secure(address), out, release, start);
+                return;
+            }
             HttpsURLConnection c = (HttpsURLConnection) secure(address).toURL().openConnection();
             try {
                 c.setInstanceFollowRedirects(false);

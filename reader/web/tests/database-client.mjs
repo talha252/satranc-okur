@@ -9,7 +9,8 @@ Object.setPrototypeOf(data,storage);
 Object.defineProperty(globalThis,'localStorage',{value:data,configurable:true});
 const realFetch=globalThis.fetch;
 try {
-  const {databaseStats,databaseGame,databaseScores,searchDatabase}=await server.ssrLoadModule('/src/lib/okur-db.ts');
+  const {databaseStats,databaseGame,databaseScores,searchDatabase,
+    databaseStorage,setDatabaseCacheLimit,clearDatabaseCache}=await server.ssrLoadModule('/src/lib/okur-db.ts');
   const ctl=new AbortController(), signal=ctl.signal;
   const row={id:1,white:'Test, A',black:'Example, B',round:'4',date:'2024.05.18',year:2024,
     result:'1-0',event:'Sample',site:'',eco:'C00',source:'© Lichess · Broadcasts',
@@ -57,8 +58,14 @@ try {
   assert.ok(!Object.keys(data).some(k=>k.includes('games/1')));
   reply=json({...row,pgn});
   assert.equal((await databaseGame(1,signal)).database.cached,false);
+  assert.deepEqual(databaseStorage().games,[{id:1,white:row.white,black:row.black,
+    event:row.event,year:row.year,date:row.date,round:row.round}]);
+  assert.equal(databaseStorage().searches,2,'both mention queries are cached');
   const expire=key=>{data[key]=JSON.stringify({...JSON.parse(data[key]),time:0})};
   expire('svs1.db6.games/1');
+  const before=calls;
+  assert.equal((await databaseGame(1,signal,false,true)).database.cached,true);
+  assert.equal(calls,before,'even an expired game opens directly from offline storage');
   reply=empty(503);
   assert.equal((await databaseGame(1,signal)).database.cached,true);
   expire('svs1.db6.stats');
@@ -68,9 +75,45 @@ try {
   reply=json({items:[row],more:false,padding:'x'.repeat(100000)});
   for(let i=0;i<11;i++)await searchDatabase({player:'Test'+i},signal);
   assert.ok(Object.entries(data).reduce((n,[k,v])=>n+k.length+v.length,0)<750000);
-  assert.equal(data['svs1.saved'],'["/story/"]');
-  console.log('Shared requests, cancellation, attribution, error handling, offline fallback and bounded cache passed');
+  assert.equal(databaseStorage().limit,1_500_000);
+  const keep={'svs1.saved':'["/story/"]','svs1.position./story/':'{"leaf":7}','svs1.magazine':'abc','svs1.db6.other':'kept'};
+  Object.assign(data,keep);
+  assert.throws(()=>setDatabaseCacheLimit(0),RangeError);
+  setDatabaseCacheLimit(3_000_000);
+  for(let i=11;i<21;i++)await searchDatabase({player:'Test'+i},signal);
+  assert.ok(databaseStorage().used>1_500_000 && databaseStorage().used<=3_000_000);
+  const latest='svs1.db6.search?player=Test20';
+  data[latest]=JSON.stringify({...JSON.parse(data[latest]),time:Date.now()+1});
+  setDatabaseCacheLimit(1_500_000);
+  assert.ok(databaseStorage().used<=1_500_000);
+  assert.ok(data[latest],'shrinking the limit keeps the most recent entries');
+  setDatabaseCacheLimit(6_000_000);
+  data['svs1.db6.games/3']='broken';
+  assert.deepEqual(databaseStorage().games,[]);
+  let finishOld,finishNew,clears=0;
+  globalThis.window=new EventTarget();
+  window.addEventListener('okur-db-cleared',()=>clears++);
+  reply=()=>new Promise(resolve=>{finishOld=resolve;});
+  const pending=databaseGame(1,signal);
+  clearDatabaseCache();
+  assert.equal(clears,1);
+  assert.deepEqual(databaseStorage(),{used:0,limit:6_000_000,games:[],searches:0});
+  reply=()=>new Promise(resolve=>{finishNew=resolve;});
+  const fresh=databaseGame(1,signal);
+  finishOld(json({...row,pgn})());
+  await assert.rejects(pending,{name:'AbortError'});
+  assert.equal(databaseStorage().used,0,'a pending download must not undo a clear');
+  const after=calls;
+  const joined=databaseGame(1,signal);
+  assert.equal(calls,after,'the old download must not remove the replacement request');
+  finishNew(json({...row,pgn})());
+  await Promise.all([fresh,joined]);
+  assert.equal(databaseStorage().games.length,1);
+  clearDatabaseCache();
+  for(const [key,value] of Object.entries(keep))assert.equal(data[key],value);
+  console.log('Shared requests, cancellation, attribution, offline access, storage limits and safe clearing passed');
 } finally {
+  delete globalThis.window;
   globalThis.fetch=realFetch;
   delete globalThis.localStorage;
   await server.close();

@@ -1,6 +1,22 @@
-# Satranç Okur 0.6.1
+# Satranç Okur 0.7.0
 
-An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/). The app includes nine published entries, 13 linked book chapters and 57 offline boards. Install the signed APK over 0.6.0 using Android’s Update option. Uninstalling first clears your local bookmarks, reading position and cached games.
+An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/). The app includes nine published entries, 13 linked book chapters and 57 offline boards. This release leaves the public magazine website unchanged.
+
+**First upgrade from 0.6.1** (version code 8) — Install the signed `Satranc-Okur-0.7.0.apk` (version code 9) over the existing app using Android’s **Update** option. This one-time step gives phones without a configured feed the new private update address. Uninstalling first clears your local bookmarks, reading position and cached games.
+
+## What changed
+
+- **0.6.0** added direct game search and automatic lookups for references in articles. **0.6.1** improved page layout around diagrams, headings and move pairs.
+- **0.7.0** checks for signed app updates on the private Hetzner server, lets you adjust line spacing and choose the opening screen, and adds controls for the local game cache.
+
+## Reading and storage settings
+
+Tap the running title in an article to reveal the toolbar, then open **Aa**.
+
+- **Satır aralığı** offers **Sıkı**, **Normal** (default) and **Ferah**. Changing spacing reflows magazine pages.
+- **Açılış** defaults to **Kapak** for the latest issue cover. Choose **Kaldığım yer** to reopen your last saved passage on the next launch.
+- **Güncellemeler ve depolama → Çevrimdışı arşiv** shows cached searches and PGN records. Choose **1.5 MB** (default), **3 MB** or **6 MB**. If the cache exceeds a lower limit, the reader asks before removing older entries. Tap a game under **Son indirilen oyunlar** to reopen it offline.
+- **Önbelleği temizle → Temizle** clears the private archive cache. Bookmarks, reading progress, bundled games and exported PGN files stay intact.
 
 ## Search the private game database
 
@@ -11,9 +27,9 @@ An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/)
 
 The December 18, 2026 server snapshot contains 4,670,255 records. Some games appear more than once. **Coverage for 2008–2019 is particularly sparse.** Names, dates, tournament labels and moves may be incomplete. Try fewer filters or another spelling if a game is missing. An empty result means that the query found no candidate in this snapshot.
 
-The phone keeps a small local database cache of roughly 750,000 characters. Search results are fresh for 15 minutes and game records for seven days. The reader can reuse an older cached response when the network is unavailable. **Önbellekten** indicates a cached result. A cached results list does not guarantee that every game on it is stored. For a fresh lookup, reconnect Tailscale and tap the refresh icon or **Yeniden dene**. If the service reports too many queries, wait briefly before retrying.
+Search results are fresh for 15 minutes and game records for seven days. The reader can reuse an older cached response when the network is unavailable. **Önbellekten** indicates a cached result. A cached results list does not guarantee that every game on it is stored. For a fresh lookup, reconnect Tailscale and tap the refresh icon or **Yeniden dene**. If the service reports too many queries, wait briefly before retrying.
 
-## Magazine pages in 0.6.1
+## Magazine pages
 
 **Aa → Dergi** keeps the page turn. **Aa → Akış** switches to continuous scrolling. The layout improvements apply automatically in Dergi, including when the animation is off.
 
@@ -31,7 +47,7 @@ Page numbers can change after an upgrade, rotation or text-size change. When the
 - **Aa → Dergi → Sayfa animasyonu** is on by default. Switch it off for instant page changes with the same gestures and controls. The setting persists across restarts. Turning off the animation leaves sound and vibration unchanged.
 - **Aa → Titreşim** and **Aa → Sayfa sesi** switch the light haptic and paper sound independently. Both default to on. Upgrading preserves your existing choices. A canceled drag stays silent. Device haptic preferences and system sound settings take priority. Reduced motion skips the animated fold when the WebView reports that preference.
 - The cover grid and issue number open the full issue browser. Tap **Devam** to resume reading or the knight to see the cover games.
-- Tap the circular arrows on the cover or choose **Aa → Güncellemeler** to check the magazine status. **Şimdi denetle** starts a manual refresh. Magazine sync works with the APK update source switched off.
+- Tap the circular arrows on the cover or choose **Aa → Güncellemeler ve depolama** to check the magazine status. **Şimdi denetle** starts a manual refresh. With app updates switched off, use **Dergiyi yenile** to refresh just the magazine.
 
 ## Automatic content sync
 
@@ -41,11 +57,17 @@ The native client checks the public [Deploy workflow](https://github.com/satranc
 
 A failed or incomplete fetch preserves the last complete text snapshot. Missing images are retried separately. New content enters the search, author and board indexes on the next safe page load. The top of the latest cover can refresh automatically. An article in progress stays in place. A missing, corrupt or unsupported catalog can fall back to the bundled issue. Changes in site format or deployment may require an adapter update. Limits include 256 public entries and 8 MiB of article text.
 
-## APK updates and staging
+## Private Android updates
 
-Publishing is off and no feed is configured by default. The sample in release/latest.json describes the signed binary. To reproduce local staging with both builds in the project folder, run `python3 local_release.py Satranc-Okur-0.6.1.apk --previous Satranc-Okur-0.6.0.apk --out stage-061`. The output must be a new directory. The tool verifies both signatures, package ID, certificate continuity and increasing version code. It stores a descriptor and matching APK together without uploading them. A rebuild can have a different checksum and requires its own descriptor.
+1. Connect the phone to Tailscale. The default [private update feed](https://her-germany.tail64eae1.ts.net:9445/latest.json) runs on the Hetzner server on port 9445. The game database uses port 9443. An explicitly disabled or custom source from an earlier install takes precedence over the default.
+2. Open **Aa → Güncellemeler ve depolama**. Automatic checks and downloads default to about every four hours on an unmetered network. Android can defer background jobs. The reader also checks on launch or resume when due. Switch off **Otomatik güncelleme** to pause app updates or **Yalnızca kotasız ağda** to allow automatic checks on metered networks. **Şimdi denetle** can use mobile data to refresh the magazine and download an app update.
+3. When a new version is ready, tap **Güncellemeyi yükle**. Android may ask you to allow installs from Satranç Okur. Confirm the installation in Android. The reader checks the expected size, SHA-256 digest, package ID, version name, increasing version code and signing certificate before offering an update.
 
-If you enable a trusted feed later, open the sliders in **Güncellemeler** and enter a full HTTPS URL for latest.json. It must be readable without login. The configured client checks daily on an unmetered network. Manual checks can use mobile data. Downloads are checked for length, SHA-256 digest, package ID, newer version and the installed signing certificate. Tap the install action to request Android confirmation. **Devre dışı bırak** clears the feed and staged APK.
+### Staging a private release
+
+With both signed builds in the project folder, run `python3 local_release.py Satranc-Okur-0.7.0.apk --previous Satranc-Okur-0.6.1.apk --out stage-070`. Use a new output directory. This local step verifies both signatures, package ID, certificate continuity and an increasing version code. It writes the APK and matching descriptor. Every rebuild needs its own descriptor.
+
+Upload the signed `Satranc-Okur-9.apk` **first** to the private update directory. Verify its size and SHA-256 against the staged descriptor, then replace `latest.json` atomically so phones can download the package as soon as they see the new version. Keep the previous APK available for readers with an older descriptor. Never upload the signing key.
 
 ## Find a game mentioned in the text
 
@@ -109,7 +131,7 @@ For the public fallback, Lichess may receive the board position, year or game ID
 | web/src/notices.txt | Publication attribution, image credits and open-source notices, also accessible under Künye |
 | web/tests | Chromium phone-layout checks and preview capture |
 | build.py | SDK build, verification and local signing |
-| local_release.py and release/latest.json | Local staging and sample descriptor |
+| local_release.py and release/latest.json | Local staging and release descriptor |
 | tests | Feed, recovery and offline update simulations |
 | web/src/cache.ts, remote.ts and Updates.tsx | Snapshot, validation and status |
 
@@ -127,11 +149,11 @@ The default build makes a personal test certificate in the builder’s private h
 
 From the web directory, run `node tests/pagination.mjs` with Chromium. It checks 22 articles and chapters at 393 × 852 and 320 × 650, and a selection at 427 × 935 with the largest font. The test measures rendered text and illustration bounds, checks for blank leaves, detached captions and broken moves, and excludes the final page of each article from the page-fill statistics. On the 393 × 852 test screen, 4 of 528 interior pages used less than 70% of the available height, down from 29 of 552 in 0.6.0. Results vary with fonts, insets and WebView versions.
 
-For an in-place update, check Android v2/v3 signatures, alignment, manifest and packaged assets. The 0.6.0 signing certificate SHA-256 is `1a50242eb31751d983f4032cfa5ae27671e52afff4065c8076b5e0123086b36f`.
+For an in-place update, check Android v2/v3 signatures, alignment, manifest and packaged assets. The 0.6.1 signing certificate SHA-256 is `1a50242eb31751d983f4032cfa5ae27671e52afff4065c8076b5e0123086b36f`.
 
-The upgrade test uses the previous web assets with the same browser storage. Set `OLD_DIST` to the extracted assets directory of 0.6.0 before running the navigation tests. Set `OKUR_CATALOG` to a synchronized catalog.json for the reader and navigation tests to exercise downloaded content.
+The upgrade test uses the previous web assets with the same browser storage. Set `OLD_DIST` to the extracted assets directory of 0.6.1 before running the navigation tests. Set `OKUR_CATALOG` to a synchronized catalog.json for the reader and navigation tests to exercise downloaded content.
 
-Run `python3 -B tests/test_release.py` from the root for staging checks. The signed integration case uses the 0.6.0 and 0.6.1 APKs in this folder or its parent. Run `python3 -B tests/check_native.py android-json.jar Satranc-Okur-0.6.1.apk` with an Android-compatible org.json JVM jar such as com.vaadin.external.google:android-json:0.0.20131108.vaadin1. This runs the archive, magazine and offline updater checks. Add `--live NEW_DIRECTORY` for optional live checks. The mock classes in tests/sim stay outside the APK.
+Run `python3 -B tests/test_release.py` from the root for staging checks. The signed integration case uses the 0.6.1 and 0.7.0 APKs in this folder or its parent. Run `python3 -B tests/check_native.py android-json.jar Satranc-Okur-0.7.0.apk` with an Android-compatible org.json JVM jar such as com.vaadin.external.google:android-json:0.0.20131108.vaadin1. This runs the archive, magazine and offline updater checks. Add `--live NEW_DIRECTORY` for optional live checks. The mock classes in tests/sim stay outside the APK.
 
 The web archive tests replay bundled scores and simulate native responses. In the web directory, `node tests/database.mjs` exercises direct search, filters, paging, board replay, PGN export and returning to results. Run `node tests/auto-games.mjs` for automatic article lookups. The database client tests cover concurrent taps, cancellation, attribution, invalid records, offline fallback, cache invalidation and storage limits. Browser fixtures do not verify connectivity from a handset.
 
@@ -139,7 +161,19 @@ For an optional live check from a computer on the same Tailscale network, compil
 
 The web/tests/quick-contents.mjs checks cover the article list, search, saved pages, instant turns, migrated settings, canceled gestures and scroll behavior. The touch tests in web/tests/magazine.mjs exercise short and completed swipes, reversals, interruptions, feedback preferences and requests, page selection, rotation, reduced motion, switching modes and returning from a game. The study tests cover puzzles and board synchronization. The fold is a visual simulation with a reflected sheet, variable tilt, bowed edge, print showing through and moving light and shadow.
 
-On a phone, connect Tailscale, run the championship example, save a PGN and return to the same results page. Disconnect Tailscale and compare a recently opened game with a fresh query. Check automatic lookup with the switch both on and off. Also check page motion, sound, haptics, system bars, magazine refresh and scheduled jobs. A full installer test requires a configured feed and a higher signed version. Publishing remains off.
+On a phone, connect Tailscale, run the championship example, save a PGN and return to the same results page. Disconnect Tailscale and compare a recently opened game with a fresh query. Check automatic lookup with the switch both on and off. Also check page motion, sound, haptics, system bars, magazine refresh and scheduled jobs.
+
+### 0.7.0 release record
+
+On December 18, 2026, Tailscale Serve reported the new 9445 route as tailnet-only. Only the signed APK and its descriptor are in the served folder, `/var/lib/satranc-okur-updates/live`. Keep staging files outside that directory. The app’s download code fetched the entire APK over TLS on the server. The 4,856,693 bytes matched the SHA-256 in `release/latest.json`. The existing private database remained reachable on port 9443.
+
+The tests in `web/tests/reading-preferences.mjs` and `web/tests/settings.mjs` cover startup, reflow, update controls, stale offline games and clearing. The browser tests simulate native status responses. Package and installer checks use Android test doubles. The live transport check uses the real private endpoint. Installation and background scheduling on the Honor still need device verification.
+
+## Next priorities
+
+1. Check the in-place upgrade, opening screen, page layout and cache controls on the phone. Verify the full download and Android confirmation flow with the next higher signed build.
+2. Improve archive coverage for 2008–2019 and schedule regular imports with source and license checks.
+3. Review the separate website changes for search visibility, Turkish search and linked analysis pages with the magazine owner before publication.
 
 ## Attribution
 

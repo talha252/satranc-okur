@@ -5,7 +5,7 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.app.json && vite build",
     "preview": "vite preview",
-    "test": "node tests/reader.mjs && node tests/navigation.mjs && node tests/sync.mjs && node tests/mentions.mjs && node tests/archive.mjs && node tests/study.mjs && node tests/magazine.mjs && node tests/quick-contents.mjs && node tests/pagination.mjs && node tests/database-client.mjs && node tests/database.mjs && node tests/auto-games.mjs"
+    "test": "node tests/reader.mjs && node tests/navigation.mjs && node tests/sync.mjs && node tests/mentions.mjs && node tests/archive.mjs && node tests/study.mjs && node tests/magazine.mjs && node tests/quick-contents.mjs && node tests/pagination.mjs && node tests/database-client.mjs && node tests/database.mjs && node tests/auto-games.mjs && node tests/settings.mjs && node tests/reading-preferences.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -30,6 +30,6 @@
     "typescript": "^5.5.3",
     "vite": "^5.4.1"
   },
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true
 }

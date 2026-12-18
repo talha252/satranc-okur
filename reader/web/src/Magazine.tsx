@@ -44,8 +44,8 @@ type Spot={index:number;part:number;ratio:number;leaf?:number;size?:string;y?:nu
 const visits=new Map<string,Spot>();
 export function forgetVisit(key:string){ visits.delete(key); }
 declare global {interface Window { svsCover?:()=>boolean }}
-type Props={a:Article;cover?:ReactNode;settings:()=>void;contents:()=>void;animation:boolean;children:ReactNode;mark?:ReactNode;title:string;size:number};
-export default function Magazine({a,cover,settings,contents,animation,children,mark,title,size}:Props){
+type Props={a:Article;cover?:ReactNode;settings:()=>void;contents:()=>void;animation:boolean;children:ReactNode;mark?:ReactNode;title:string;layoutId:string;resumeInline?:boolean};
+export default function Magazine({a,cover,settings,contents,animation,children,mark,title,layoutId,resumeInline}:Props){
   const ref=useRef<HTMLDivElement>(null);
   const animate=useRef(animation);
   useLayoutEffect(()=>{animate.current=animation},[animation]);
@@ -65,7 +65,8 @@ export default function Magazine({a,cover,settings,contents,animation,children,m
     const historyKey=location.key;
     const posKey='position.'+path;
     const stored=read<Spot|null>(posKey,null);
-    let initial=visits.get(historyKey)??(home&&!read('return-leaf',false)?null:stored);
+    let initial=visits.get(historyKey)??(home&&!resumeInline&&!read('return-leaf',false)?null:stored);
+    if(resumeInline && initial)visits.set(historyKey,initial);
     if(home)save('return-leaf',false);
     let page=min, count=1, stride=0, sizeKey='',ready=false,closed=false,resizeId=0;
     let animating=false, changed=false, layout='';
@@ -103,7 +104,7 @@ export default function Magazine({a,cover,settings,contents,animation,children,m
       if(visits.size>100)visits.delete(visits.keys().next().value);
       visits.set(historyKey,state);
       if(page<0)return;
-      save(posKey,state);
+      save(posKey,{...state,inline:home});
       save('last',path);
     }
     function show(n:number){
@@ -147,7 +148,7 @@ export default function Magazine({a,cover,settings,contents,animation,children,m
       if(w<1)return;
       const gap=parseFloat(getComputedStyle(flow).columnGap);
       stride=w+gap;
-      const geometry=[stride,flow.clientHeight,size].join('/');
+      const geometry=[stride,flow.clientHeight,layoutId].join('/');
       if(geometry!==layout){
         layout=geometry;
         prepared=undefined;
@@ -155,11 +156,13 @@ export default function Magazine({a,cover,settings,contents,animation,children,m
       }
       // Chrome rounds scrollWidth to an integer, but column widths can be fractional.
       count=Math.max(1,Math.round((flow.scrollWidth+gap)/stride));
-      sizeKey=['v2',w.toFixed(1),flow.clientHeight,size,count,home].join('/');
+      sizeKey=['v2',w.toFixed(1),flow.clientHeight,layoutId,count,home].join('/');
       let desired=page;
       const id=location.hash.slice(1).replace(/-hamle-\d+$/,'');
       const target=id && document.getElementById(id);
-      if(!changed && target && flow.contains(target))desired=col(target);
+      // Keep the original paragraph anchor while trying different layouts.
+      // Re-saving the top of each reflowed page would drift backwards on every change.
+      if(!changed && !visits.has(historyKey) && target && flow.contains(target))desired=col(target);
       else if(old){
         const block=blocks()?.[old.index];
         if(old.leaf===-1)desired=min;
@@ -168,8 +171,8 @@ export default function Magazine({a,cover,settings,contents,animation,children,m
         else desired=Math.round(old.ratio*(count-1));
       }
       show(desired);
+      if(changed || (!ready && !home && !stored && !location.hash))remember();
       ready=true;
-      if(changed)remember();
     }
     function reflow(){
       cancelAnimationFrame(resizeId);
@@ -293,7 +296,8 @@ export default function Magazine({a,cover,settings,contents,animation,children,m
       observer.disconnect();contentObserver.disconnect();
       if(nav && home){nav.inert=false;nav.classList.remove('quiet','at-cover','turn-away')}
     };
-  },[location.key,location.hash,path,size,home,contents]);
+    // resumeInline is consumed on mount and must not reset a restored page.
+  },[location.key,location.hash,path,layoutId,home,contents]);
   return <div ref={ref} className={'folio '+(home?'folio-issue':'folio-article')} data-open={home?'false':'true'}>
     <div className="folio-jacket">{cover}</div>
     <div className="folio-sheet">

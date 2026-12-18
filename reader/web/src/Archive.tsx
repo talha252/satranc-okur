@@ -22,6 +22,7 @@ export function ArchiveList({a}:{a:Article}){
 }
 
 const memory=new Map<string,Score[]>();
+if(typeof window!=='undefined')window.addEventListener('okur-db-cleared',()=>memory.clear());
 const pause=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 const memoryKey=(a:Article,q:Query)=>archivePath(a,q)+'|'+(q.fen||'');
 function remember(key:string,list:Score[]){
@@ -169,17 +170,18 @@ function Board({a,record,query,choices}:{a?:Article;record:Score;query?:Query;ch
 }
 
 export function DatabaseBoard({id}:{id:number}){
+  const offline=useLocation().state?.offline===true;
   const [record,setRecord]=useState<Score>();
   const [error,setError]=useState(0);
   const [retry,again]=useState(0);
   useEffect(()=>{
     const ctl=new AbortController();
     setError(0);
-    databaseGame(id,ctl.signal,!!retry).then(score=>{
+    databaseGame(id,ctl.signal,!!retry,offline && !retry).then(score=>{
       if(!ctl.signal.aborted)setRecord(score);
     }).catch(e=>{if(!ctl.signal.aborted)setError(e.status||503);});
     return ()=>ctl.abort();
-  },[id,retry]);
+  },[id,retry,offline]);
   if(record)return <Board record={record}/>;
   return <div className="pad archive-page">{error ? <div className="db-error">
     <p className="archive-status" role="alert">{error===422?'PGN doğrulanamadı. Bu oyun açılamıyor.':

@@ -31,6 +31,9 @@ import {
   Languages,
   LibraryBig,
   Rows3,
+  Settings2,
+  ListStart,
+  ChevronsUpDown,
 } from 'lucide-react';
 import Markdown from 'markdown-to-jsx';
 import ArticleBody, {pagedChapter} from './components/ArticleBody';
@@ -58,7 +61,7 @@ import {
   venue,
   type Match,
 } from './catalog';
-import { read, save, usePosition } from './reading';
+import { read, save, usePosition, launchPosition } from './reading';
 import PositionLink from './components/PositionLink';
 import {
   authors,
@@ -250,8 +253,8 @@ function Resume({compact=false}: {compact?:boolean}) {
     </Link>
   );
 }
-function Cover({ shelf, settings, number,mode,size,openContents,animation }: {
-  mode:Mode;size:number;shelf:Shelf;settings:()=>void;number:number;openContents:()=>void;animation:boolean
+function Cover({ shelf, settings, number,mode,layoutId,resumeInline,openContents,animation }: {
+  mode:Mode;layoutId:string;resumeInline:boolean;shelf:Shelf;settings:()=>void;number:number;openContents:()=>void;animation:boolean
 }) {
   const { id, cover, issue } = edition(number);
   const path = articlePath(cover);
@@ -314,7 +317,7 @@ function Cover({ shelf, settings, number,mode,size,openContents,animation }: {
           </div>
         </div>
       </section>);
-  if(mode==='magazine')return <Magazine key={path} a={cover} size={size} settings={settings}
+  if(mode==='magazine')return <Magazine key={path} a={cover} layoutId={layoutId} resumeInline={resumeInline} settings={settings}
     contents={openContents} animation={animation}
     title={detailTitle(cover)} cover={front} mark={<Mark path={path} shelf={shelf}/>}>
     <Reading a={cover} print inline/>
@@ -950,7 +953,7 @@ function About() {
     <div className="pad about-page">
       <Knight size={40} />
       <h1>Satranç Okur</h1>
-      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.6.1</p>
+      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.7.0</p>
       <p>
         Yazılar ve oyunlar çevrimdışı çalışır. Kayıtların ve okuma konumun bu cihazda kalır. Dış bağlantılar
         başka bir uygulamada açılır.
@@ -966,8 +969,12 @@ function About() {
   );
 }
 
+const spacings = [['compact', 'Sıkı'], ['normal', 'Normal'], ['relaxed', 'Ferah']] as const;
+const launches = [['cover', 'Kapak', BookOpen], ['resume', 'Kaldığım yer', BookMarked]] as const;
+
 export default function App() {
-  const { pathname, search,key:currentKey } = useLocation();
+  const route = useLocation();
+  const { pathname, search,key:currentKey } = route;
   const [mode,setMode]=useState(()=>read<Mode>('mode','magazine'));
   const [feedback,setFeedback]=useState(turnPreferences);
   const [autoGames,setAutoGames]=useState(()=>read('autoGames',true));
@@ -979,6 +986,24 @@ export default function App() {
   const [saved, setSaved] = useState(() => read<string[]>('saved', []));
   const [theme, setTheme] = useState(() => read<string>('theme', 'night'));
   const [size, setSize] = useState(() => read<number>('size', 2));
+  const [spacing, setSpacing] = useState(() => {
+    const pref = read<string>('spacing', 'normal');
+    return spacings.find(([id]) => id === pref)?.[0] ?? 'normal';
+  });
+  const [launch, setLaunch] = useState(() => read<string>('launch', 'cover') === 'resume' ? 'resume' : 'cover');
+  // Preserve the original pagination key for readers upgrading with normal spacing.
+  const layoutId = spacing === 'normal' ? String(size) : size + '-' + spacing;
+  const [opening, setOpening] = useState(() => launchPosition(route, launch, articles, articlePath(edition(number).cover)));
+  const resumeInline = !!opening?.inline;
+  useEffect(() => {
+    try { sessionStorage.removeItem('svs1.keep-cover'); } catch { /* Storage can be disabled. */ }
+  }, []);
+  // BrowserRouter attaches its history listener in a layout effect.
+  useEffect(() => {
+    if (!opening) return;
+    setOpening(null);
+    if (!opening.inline) navigate(opening.path, { replace: true });
+  }, [navigate, opening]);
   const [queries, setQueries] = useState<Record<string, string>>({});
   const [show, showSettings] = useState(false);
   const [message, say] = useState('');
@@ -997,8 +1022,10 @@ export default function App() {
   const detail = !!a || !!author || !!player || !!directory || !!archive || database || updates || contents || page === '/hakkinda/';
   const paged=mode==='magazine' && (page==='/'|| (!!a && !m));
   const currentStory=page==='/'?edition(number).cover:!m?a:undefined;
-  useArticleGames(currentStory,autoGames,page==='/',paged);
-  const progress = usePosition(!!a && !m, page === '/' ? articlePath(edition(number).cover) : undefined,paged,mode);
+  const redirecting = opening && !opening.inline;
+  useArticleGames(redirecting ? undefined : currentStory,autoGames,page==='/',paged);
+  const progress = usePosition(!!a && !m, page === '/' ? articlePath(edition(number).cover) : undefined,
+    paged, mode, layoutId, resumeInline);
   function chooseMode(value:Mode){
     if(value===mode)return;
     if(page==='/'&&paged && document.querySelector('.folio[data-open="true"]'))save('follow-inline',true);
@@ -1084,9 +1111,11 @@ export default function App() {
   const settings = () => showSettings(true);
   const share =
     a && (m ? m.game.white + ' – ' + m.game.black + '\n' : '') + a.title + '\n' + publishedUrl(a, m);
+  if (redirecting) return null;
   return (
     <div
       data-mode={mode}
+      data-spacing={spacing}
       data-curl={feedback.animation}
       className={'sk reader ' + (theme === 'night' ? '' : 'sk-light ') + theme}
       style={{ '--text': sizes[size] + 'px' } as CSSProperties}
@@ -1139,7 +1168,7 @@ export default function App() {
             </div>
             {database ? (databaseId?<DatabaseBoard key={page} id={Number(databaseId)}/>:<DatabaseSearch/>)
               : archive ? <Archive key={page} a={archive}/> : a ? (
-              paged?<Magazine key={page} a={a} settings={settings} size={size} title={detailTitle(a)}
+              paged?<Magazine key={page} a={a} settings={settings} layoutId={layoutId} title={detailTitle(a)}
                 contents={openContents} animation={feedback.animation}>
                 <Reading a={a} print/>
               </Magazine>:<>
@@ -1155,7 +1184,7 @@ export default function App() {
             )}
           </>
         ) : page === '/' ? (
-          <Cover shelf={shelf} settings={settings} number={number} mode={mode} size={size}
+          <Cover shelf={shelf} settings={settings} number={number} mode={mode} layoutId={layoutId} resumeInline={resumeInline}
             openContents={openContents} animation={feedback.animation}/>
         ) : page === '/yazarlar/' ? (
           <Directory settings={settings} />
@@ -1249,7 +1278,16 @@ export default function App() {
                 <Plus />
               </button>
             </div>
-            <div className="themes">
+            <div className="setting-caption"><ChevronsUpDown size={17} aria-hidden/> Satır aralığı</div>
+            <div className="read-modes spacing-options" role="group" aria-label="Satır aralığı">
+              {spacings.map(([id, label]) => (
+                <button key={id} aria-pressed={spacing === id} onClick={() => {
+                  save('spacing', id);
+                  setSpacing(id);
+                }}>{label}</button>
+              ))}
+            </div>
+            <div className="themes" role="group" aria-label="Tema">
               {themes.map(([t, I, label]) => (
                 <button
                   key={t}
@@ -1265,6 +1303,15 @@ export default function App() {
                 </button>
               ))}
             </div>
+            <div className="setting-caption"><ListStart size={17} aria-hidden/> Açılış</div>
+            <div className="read-modes launch-options" role="group" aria-label="Açılış">
+              {launches.map(([id, label, Icon]) => (
+                <button key={id} aria-pressed={launch === id} onClick={() => {
+                  save('launch', id);
+                  setLaunch(id);
+                }}><Icon size={18} aria-hidden/>{label}</button>
+              ))}
+            </div>
             <div className="turn-options db-setting">
               <button className="turn-motion" role="switch" aria-label="Oyunları otomatik getir" aria-checked={autoGames}
                 onClick={()=>{save('autoGames',!autoGames);setAutoGames(!autoGames);}}>
@@ -1272,7 +1319,7 @@ export default function App() {
               </button>
             </div>
             <Link className="sync-settings" to="/guncellemeler/" onClick={() => showSettings(false)}>
-              Güncellemeler <ChevronRight size={17}/>
+              <Settings2 size={19} aria-hidden/><span>Güncellemeler ve depolama</span><ChevronRight size={17} aria-hidden/>
             </Link>
           </div>
         </dialog>

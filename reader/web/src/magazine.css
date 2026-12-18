@@ -106,7 +106,9 @@
 .reader .folio .reading .opening .article-actions{padding-block:6px 10px}
 .reader .folio .reading .opening .dek{margin-top:12px}
 .reader .folio .reading .art-prose,.reader .folio .reading [data-cp],
-.reader .folio .reading .quote>p,.reader .folio .reading{line-height:1.5;}
+.reader .folio .reading .quote>p,.reader .folio .reading{line-height:var(--leading,1.5);}
+.reader[data-spacing=compact] .reading .print-moves,
+.reader[data-spacing=relaxed] .reading .print-moves{line-height:var(--leading);}
 .reader .folio .reading .art-prose>p{margin-bottom:.65em}
 .reader .folio .reading :is(h1,h2,h3,h4,.small-label,.print-names,.diagram-label,.cp-heading){break-after:avoid;break-inside:avoid}
 .reader .folio .reading :is(h3,h4,.cp-heading){text-wrap:balance;margin-block:.74em .42em}

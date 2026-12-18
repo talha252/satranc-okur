@@ -1,0 +1,28 @@
+.offline-usage,.offline-storage button,.offline-games a {
+  display:flex;align-items:center;gap:6px;font:540 14px/1.4 var(--ui);
+}
+.offline-usage,.offline-games a {justify-content:space-between}
+.offline-usage {flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.offline-usage span:last-child {font-size:13px;color:var(--mute)}
+.offline-storage progress {
+  appearance:none;display:block;width:100%;height:5px;margin:9px 0 15px;
+  border:none;overflow:hidden;border-radius:5px;background:var(--line);accent-color:var(--accent);
+}
+.offline-storage progress::-webkit-progress-bar {background:var(--line)}
+.offline-storage progress::-webkit-progress-value {background:var(--accent);border-radius:5px}
+.offline-limits,.offline-actions {display:flex;gap:6px}
+.offline-storage button {min-height:44px;color:var(--accent)}
+.offline-storage button:active,.offline-games a:active {opacity:.75}
+.offline-limits button,.offline-actions button {
+  flex:1;justify-content:center;background:var(--box);color:var(--fg);
+  border-radius:12px;font-size:13px;
+}
+.offline-limits button[aria-pressed=true],.offline-actions .offline-confirm {
+  color:var(--bg);background:var(--accent);font-weight:650;
+}
+.offline-limits button:disabled {opacity:.6}
+.offline-storage [role=alert] {color:var(--fg);margin:12px 0}
+.offline-games h3 {font:590 14px var(--ui);margin:14px 0 4px}
+.offline-games a {min-height:52px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.offline-games a svg {color:var(--accent)}
+.offline-games a small {margin-top:2px;font-size:12px;font-weight:450}
