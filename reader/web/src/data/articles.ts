@@ -1,4 +1,4 @@
-import { splitArticle } from '@/components/ArticleBody';
+import {splitChunks} from '@/lib/split-chunks';
 import timmanMd from '@/content/mar-del-plata-1982.md?raw';
 import muglaMd from '@/content/amman-mugla.md?raw';
 import zebraMd from '@/content/zebralar-icin-satranc.md?raw';
@@ -18,15 +18,15 @@ export type Article = {
 
 // Gövdesi markdown dosyasından gelen yazılar (id -> dosya)
 const CHUNKS: Record<string, string[]> = {
-  kapak: splitArticle(timmanMd).chunks,
-  mugla: splitArticle(muglaMd).chunks,
-  zebra: splitArticle(zebraMd).chunks,
-  karlsruhe: splitArticle(karlsruheMd).chunks,
-  atfil: splitArticle(atFilMd).chunks,
-  aronian: splitArticle(aronianMd).chunks,
-  palavan: splitArticle(palavanMd).chunks,
-  giris: splitArticle(girisMd).chunks,
-  'ilk-adim': splitArticle(ilkAdimMd).chunks,
+  kapak: splitChunks(timmanMd),
+  mugla: splitChunks(muglaMd),
+  zebra: splitChunks(zebraMd),
+  karlsruhe: splitChunks(karlsruheMd),
+  atfil: splitChunks(atFilMd),
+  aronian: splitChunks(aronianMd),
+  palavan: splitChunks(palavanMd),
+  giris: splitChunks(girisMd),
+  'ilk-adim': splitChunks(ilkAdimMd),
 };
 
 // Makale metinleri/üst bilgileri articles.json'da (build sırasında prerender de bunu okur);
@@ -45,7 +45,7 @@ const BOOK_MD = import.meta.glob('@/content/satranca-ilk-adim/*.md', { query: '?
 const bookChunks = (a: Article) => {
   const name = a.slug.match(/^satranca-ilk-adim\/(.+)$/)?.[1];
   const md = name && BOOK_MD[`/src/content/satranca-ilk-adim/${name}.md`];
-  return md ? splitArticle(md).chunks : undefined;
+  return md ? splitChunks(md) : undefined;
 };
 
 export const ARTICLES: Article[] = (data as Article[]).map((a) => { const chunks = CHUNKS[a.id] ?? bookChunks(a); return typo(chunks ? { ...a, chunks } : a); });

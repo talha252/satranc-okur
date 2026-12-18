@@ -804,3 +804,9 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Ek oyun kaydı · Robert James Fischer – Carlos Garcia Palermo
+La Plata, 20 Ağustos 1970 · Simultane · 0–1
+Dergideki bağlantı   https://www.chessgames.com/perl/chessgame?gid=1279196
+Hamleler ve tarih   https://rafaelleitao.com/fischer-x-palermo/
+Bu kayıtta yalnızca oynanan hamleler yer alır. Yorumlar ve ek varyantlar dahil edilmemiştir.

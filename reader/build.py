@@ -13,7 +13,7 @@ APP = ROOT / 'android'
 WEB = ROOT / 'web'
 parser = argparse.ArgumentParser()
 parser.add_argument('--web-built', action='store_true', help='Package an existing web/dist')
-parser.add_argument('--out', type=Path, default=ROOT / 'Satranc-Okur-0.1.0.apk')
+parser.add_argument('--out', type=Path, default=ROOT / 'Satranc-Okur-0.2.0.apk')
 args = parser.parse_args()
 output = args.out.resolve()
 sdk = Path(os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT') or

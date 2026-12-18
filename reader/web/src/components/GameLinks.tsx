@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+
+// In-memory history, scoped to a page visit. Puzzle progress is never bypassed.
+const lastMainline = new Map<string, number>();
+export const previousPly = (key: string) => lastMainline.get(key);
 
 type Props = { path: string; standalone: boolean; label: string; moves: boolean };
 
@@ -8,20 +13,27 @@ type Props = { path: string; standalone: boolean; label: string; moves: boolean 
 export default function GameLinks({ path, standalone, label, moves }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [ply, setPly] = useState(0);
+  const { key } = useLocation();
   useEffect(() => {
     const section = ref.current?.closest('section');
     if (!section || !moves) return;
+    let selected: number | undefined;
     const update = (event: Event) => {
       const index = (event as CustomEvent).detail?.moveIndex;
-      setPly(event.type === 'cp-move' && Number.isInteger(index) && index >= 0 ? index + 1 : 0);
+      if (event.type === 'cp-move' && Number.isInteger(index)) selected = Math.max(0, index + 1);
+      setPly(event.type === 'cp-move' ? (selected ?? 0) : 0);
     };
     section.addEventListener('cp-move', update);
     section.addEventListener('cp-variation-move', update);
     return () => {
+      if (standalone && selected !== undefined) {
+        lastMainline.set(key, selected);
+        if (lastMainline.size > 100) lastMainline.delete(lastMainline.keys().next().value);
+      }
       section.removeEventListener('cp-move', update);
       section.removeEventListener('cp-variation-move', update);
     };
-  }, [path, moves]);
+  }, [path, moves, key, standalone]);
   const fragment = ply ? '#hamle-' + ply : '';
   return (
     <div ref={ref} data-move-links={moves ? '1' : undefined} className="game-permalink">

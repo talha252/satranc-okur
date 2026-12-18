@@ -1,3 +1,4 @@
+import { simul } from './data/related';
 import { ARTICLES, LISTED, articlePath, type Article } from './data/articles';
 import { analysisGames, gamePath, type GameTarget } from './lib/game-targets';
 import { fold, indexArchive, searchArchive } from './lib/archive-search.js';
@@ -9,22 +10,41 @@ export const chapters = ARTICLES.filter(
   (a) => a.unlisted && !a.draft && a.slug.startsWith('satranca-ilk-adim/'),
 );
 export const library = [...LISTED, ...chapters];
-export type Match = { article: Article; game: GameTarget; path: string };
-export const matches: Match[] = LISTED.flatMap((article) =>
+export type Match = { article: Article; game: GameTarget; path: string; reference?: typeof simul };
+export const matches: Match[] = library.flatMap((article) =>
   analysisGames(article.chunks).map((game) => ({ game, article, path: gamePath(article.slug, game.id) })),
 );
+export const linkedScore: Match = {
+  article: cover,
+  game: analysisGames(simul.chunks)[0],
+  path: gamePath(cover.slug, simul.anchor),
+  reference: simul,
+};
+if (cover.chunks.some((c) => c.includes(simul.citation))) matches.push(linkedScore);
+export const gamesFor = (a: Article) => matches.filter((m) => !m.reference && m.article === a);
+export const inArticle = (m: Match) => articlePath(m.article) + '#' + (m.reference?.anchor ?? m.game.id);
 export const byPath = new Map(matches.map((g) => [g.path, g]));
 export const articles = new Map(library.map((a) => [articlePath(a), a]));
 const archive = indexArchive(LISTED, analysisGames);
 // Only the chapters linked from the book's public table of contents enter this local index.
 const book = indexArchive(
   chapters.map((a) => ({ ...a, unlisted: false })),
-  () => [],
+  analysisGames,
 );
 export const searchArticles = (q: string): Article[] =>
   searchArchive([...archive, ...book], { query: q }).map((r) => articles.get(articlePath(r.article)));
-const texts = matches.map(({ game: g, article: a }) =>
-  fold([g.white, g.black, g.event, g.place, g.year, a.title].join(' ')),
+const texts = matches.map(({ game: g, article: a, reference }) =>
+  fold(
+    [
+      g.white,
+      g.black,
+      g.event,
+      g.place,
+      g.year,
+      reference ? 'Bobby Fischer' : a.title,
+      reference ? '' : a.author,
+    ].join(' '),
+  ),
 );
 export const searchGames = (q: string) => {
   const terms = fold(q).split(' ').filter(Boolean);
@@ -65,12 +85,13 @@ export const venue = (g: GameTarget) =>
 const snapshots = new Map<string, string[]>();
 export function thumbnail({ path, article, game }: Match) {
   if (snapshots.has(path)) return snapshots.get(path)!;
-  const header = article.chunks[game.at];
+  const chunks = byPath.get(path)?.reference?.chunks ?? article.chunks;
+  const header = chunks[game.at];
   const fen = header.match(/^\[FEN "([^"]+)"/m)?.[1];
   const chess = new Chess();
   if (fen) chess.load(fen);
   else {
-    let score = (article.chunks[game.at + 1] ?? '').replace(/\{[^}]*\}/g, ' ');
+    let score = (chunks[game.at + 1] ?? '').replace(/\{[^}]*\}/g, ' ');
     while (/\([^()]*\)/.test(score)) score = score.replace(/\([^()]*\)/g, ' ');
     const tokens = score
       .replace(/\d+\.+|\$\d+|[!?]/g, ' ')

@@ -1,6 +1,19 @@
-# Satranç Okur 0.1.0
+# Satranç Okur 0.2.0
 
-A personal, unofficial Android reader for the first issue of [Satranç vs.](https://satrancvs.com/). It opens on the cover and runs from bundled resources. The issue contains nine magazine entries, the 13 sections linked by the book’s contents, and 32 distinct analysis pages.
+A personal, unofficial Android reader for the first issue of [Satranç vs.](https://satrancvs.com/). It opens on the cover and runs from bundled resources. The app includes all nine entries and 13 linked book chapters in the bundled issue. It now has 57 offline boards, comprising 32 original game pages, 24 playable book examples and one related historical score.
+
+## Updating from the first build
+
+Install the supplied 0.2.0 APK over 0.1.0 using Android’s Update option. Both use the same package ID, certificate and local storage keys. Uninstalling first would erase your local data. A separately signed source build requires its own installation.
+
+## Navigation in this release
+
+- Tap a byline or open **Yazarlar** for six named authors and the editorial team. Their work is grouped under **Yazılar**, **Çeviriler**, **Bölümler** and **Oyunlar** when available.
+- Tap a linked player in prose or a game heading on the analysis screen to find their games and relevant articles. For players who write for the issue, the profile also links to their writing.
+- In a story, tap a game title, **Analizi aç** or the knight icon. The local board opens before any external app. Choose **Yazı** or **Bölüm** to return to the passage. The list in the toolbar leads to the games and selected references.
+- On a board, **Kaynak** opens the cited source. **Lichess** sends only the displayed chess position as FEN to the external analysis board in your browser or another installed app. It does not send bookmarks or reading history. Both actions depend on the external service.
+- The cover includes a reference to [Fischer and García Palermo](https://www.chessgames.com/perl/chessgame?gid=1279196). Its separate offline replay uses the [historical main line](https://rafaelleitao.com/fischer-x-palermo/). It is listed separately from the article’s annotated tournament games. No external commentary was imported.
+- The previous and next arrows beneath a game move within the same story. Android back restores the selected mainline move when returning from a player or source list. A variation or unfinished puzzle may restart.
 
 ## Using the reader
 
@@ -18,7 +31,7 @@ This snapshot has no update feed, accounts, network access, advertising, telemet
 |---|---|
 | android | Platform Java host, Android manifest, adaptive icon and theme |
 | web/src/App.tsx | Mobile screens, navigation, bookmarks and settings |
-| web/src/catalog.ts and web/src/reading.ts | Offline catalog, board thumbnails and scroll restoration |
+| web/src/catalog.ts, web/src/people.ts and web/src/reading.ts | Offline catalog, bylines, player identities, source references and scroll restoration |
 | web/src/content and web/src/data | The bundled magazine and chapters |
 | web/src/components and web/src/lib | Article reader, game links, Turkish search and annotations |
 | web/public | Photographs, offline fonts and ChessPublica runtime |
@@ -38,7 +51,7 @@ The default build makes a personal test certificate in the builder’s private h
 
 ## Verification and limits
 
-The packaged build passed Android signature scheme v2 and v3 verification and zip alignment. The manifest requests no permissions. Browser tests covered 320, 390 and 430 CSS pixel widths, including persistence, article links, filters, move selection and the correct bishop on d3 after 4.Bd3. The catalog check exercised all 22 reading pages and all 32 board pages. A fresh install of the pinned web dependencies reproduced the same compiled assets.
+The packaged build passed Android signature scheme v2 and v3 verification and zip alignment. The manifest requests no permissions. Browser tests covered 320, 390 and 430 CSS pixel widths, including persistence, article links, filters, move selection and the correct bishop on d3 after 4.Bd3. The catalog check exercised all 22 reading pages and all 57 board pages. The update check loaded the previous app assets and reused the same web storage with the new version. To repeat that check, set OLD_DIST to the extracted assets folder from 0.1.0 before running the navigation tests.
 
 No physical Android device or emulator was used. Verify installation, Android back, keyboard resizing, the share sheet, export through the document picker and reopening a saved PGN on a real phone before wider use.
 

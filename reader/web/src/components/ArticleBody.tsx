@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import FlipGame from '@/components/FlipGame';
 import { Link, useLocation } from 'react-router-dom';
-import GameLinks, { followMove } from './GameLinks';
+import GameLinks, { followMove, previousPly } from './GameLinks';
 import Markdown from 'markdown-to-jsx';
 import { Chess } from 'chess.js';
 import { useChessPublica } from '@/lib/chesspublica';
@@ -16,7 +16,8 @@ import { watchStudy } from '@/lib/study-fix';
 import { watchVariationFix } from '@/lib/variation-fix';
 import { GLYPH_COLOR } from '@/components/FenDiagram';
 import { analysisGames, gamePath, gameTargets, linkAnnotations, type GameTarget } from '@/lib/game-targets.js';
-import { splitChunks } from '@/lib/split-chunks';
+import { playerPath } from '@/people';
+import {linkedScore} from '@/catalog';
 import MatchPicker from '@/components/MatchPicker';
 import ChampionTimeline from '@/components/ChampionTimeline';
 import type { SectionTarget } from '@/components/SectionLink';
@@ -301,13 +302,13 @@ const fullName = (name?: string) => (name ?? '').split(',').map((x) => x.trim())
 
 function gameToc(chunks: string[]): GameItem[] {
   const items: GameItem[] = [];
-  gameTargets(chunks).forEach(({ at, id, watch }) => {
+  gameTargets(chunks).forEach(({ at, id, watch, key }) => {
     const c = chunks[at];
     const t = parseTags(c);
     const n = items.length + 1;
     items.push({
       id,
-      key: gameKey(c),
+      key,
       watch,
       study: STUDY_TAG.test(c),
       at,
@@ -388,21 +389,22 @@ function WithElo({ text }: { text: string }) {
 }
 
 // Oyun bölümü: tur başlığı ve altında oyun (her zaman açık).
-function GameSection({ item, watchId, watchLabel, onWatch, noHead = false, children }: { item: GameItem; watchId?: string; watchLabel?: string; onWatch?: (id: string) => void; noHead?: boolean; children: React.ReactNode }) {
+function GameSection({ item, analysisPath, watchId, watchLabel, onWatch, noHead = false, children }: { item: GameItem; analysisPath?: string; watchId?: string; watchLabel?: string; onWatch?: (id: string) => void; noHead?: boolean; children: React.ReactNode }) {
   // [Round] etiketi olan oyunlar turnuva listesi biçiminde (N. tur, oyuncular, sonuç) başlar; etiketi olmayan oyunlar ve izleme
   // bölümü oyuncuları (Elo ile) ve altında "Turnuva, Yer, Yıl" satırını gösterir.
   const info = !noHead && (item.watch || !item.hasRound);
+  const heading = (name:string)=>analysisPath ? <Link className="open-score" to={analysisPath}><WithElo text={name}/></Link> : <WithElo text={name}/>;
   return (
     <section id={item.id} className={`scroll-mt-8 ${item.study ? 'study-frame' : 'mt-4 mb-10 pb-2 border-b border-[color:var(--line)]'}`}>
       {info && (
         <div className="mx-auto mb-4 w-full max-w-[620px] py-2 text-center">
-          <h4 className="game-names"><WithElo text={item.players} /></h4>
+          <h4 className="game-names">{heading(item.players)}</h4>
           {item.place && <p className="mt-1 text-[color:var(--mute)]"><Markdown options={{ forceInline: true }}>{item.place}</Markdown></p>}
         </div>
       )}
       {!info && !noHead && <h4 className="flex items-baseline gap-4 py-4 mb-4 text-[color:rgb(var(--fg-rgb)/0.9)] md:grid md:grid-cols-[1fr_minmax(400px,auto)_1fr] md:gap-0">
         <span className="f-mono text-[color:var(--accent)] w-[5rem] shrink-0">{`${item.round}. tur`}</span>
-        <span className="game-names flex-1 md:text-center"><WithElo text={item.label} /></span>
+        <span className="game-names flex-1 md:text-center">{heading(item.label)}</span>
         <span className="f-mono text-[color:var(--mute)] md:justify-self-end">{item.result}</span>
       </h4>}
       {watchId && onWatch && (
@@ -594,6 +596,7 @@ function ChapterNav({ text }: { text: string }) {
 // Yazı içindeki `/…` adresleri (bölümler arası bağlantılar) aynı sekmede açılır; `/#…` ve dış adresler olduğu gibi (yeni sekme).
 function MdLink({ href, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
   const cls = 'text-[color:var(--accent)] underline underline-offset-4';
+  if (href === linkedScore.reference?.citation) return <Link id={linkedScore.reference.anchor} to={linkedScore.path} className={cls + ' outside-score'}>{children} <span aria-label="Oyunu aç">♞</span></Link>;
   if (href?.startsWith('/#')) return <a href={'https://satrancvs.com'+href} className={cls}>{children}</a>;
   if (href?.startsWith('#oyun-')) return <a href={href} className={cls}>{children}</a>;
   if (href && /^\/[^#/]/.test(href)) return <Link to={href} className={cls}>{children}</Link>;
@@ -607,6 +610,14 @@ const cell = (Tag: 'td' | 'th') => function Cell({ children, ...rest }: React.Td
   return <Tag {...rest} className={piece ? 'art-piece' : undefined}>{children}</Tag>;
 };
 
+// Only marked, exact player names in editorial prose become links.
+function Emphasis({children}:{children?: ReactNode}) {
+  const parts = Children.toArray(children);
+  const to = parts.every(p=>typeof p==='string') ? playerPath(parts.join('')) : '';
+  return <strong className="font-semibold text-[color:var(--fg)]">
+    {to ? <Link className="inline-person" to={to}>{children}</Link> : children}
+  </strong>;
+}
 const mdOptions = {
   overrides: {
     h3: { props: { className: 'f-display text-4xl md:text-5xl mt-16 mb-6 text-[color:var(--fg)]' } },
@@ -620,15 +631,9 @@ const mdOptions = {
     td: { component: cell('td') },
     th: { component: cell('th') },
     hr: { props: { className: 'art-hr' } },
-    strong: { props: { className: 'font-semibold text-[color:var(--fg)]' } },
+    strong: { component: Emphasis },
   },
 };
-
-// Markdown dosyasını paragraf bloklarına böler. Giriş (dek) metni articles.json'dan gelir;
-// dosyanın hiçbir paragrafı sayfadan ayrılmaz.
-export function splitArticle(md: string) {
-  return { chunks: splitChunks(md) };
-}
 
 // Oyunun hamle metni başlıktan sonraki paragraftır. [View "player"] başlığının ardından hamle metni gelmiyorsa
 // (yalnızca etiketler yazılmışsa), oyuncu yazıdaki daha önceki, Round/White/Black/Date etiketleri aynı olan oyunun
@@ -654,9 +659,12 @@ function gameMoves(chunks: string[], i: number): { moves: string; own: boolean }
 export default function ArticleBody({ chunks: source, slug, analysis }: { chunks: string[]; slug?: string; analysis?: GameTarget }) {
   const chunks = useMemo(() => linkAnnotations(source, slug), [source, slug]);
   const targets = useMemo(() => slug ? analysisGames(chunks) : [], [chunks, slug]);
-  const { hash } = useLocation();
+  const {hash,key: pageKey} = useLocation();
   const hasGames = chunks.some((c) => c.trim().startsWith('[Event ') || FEN_BLOCK.test(c.trim()) || (c.startsWith('>') && /^>\s*\[FEN\s/m.test(c)));
-  const hasStudy = analysis ? STUDY_TAG.test(chunks[analysis.at]) : chunks.some((c) => STUDY_TAG.test(c));
+  // Keep original inline diagrams in the book. Promote only the separate
+  // board view to a study, without changing the source IDs or PGN.
+  const bookStudy = !!analysis && !!slug?.startsWith('satranca-ilk-adim/');
+  const hasStudy = analysis ? bookStudy || STUDY_TAG.test(chunks[analysis.at]) : chunks.some((c) => STUDY_TAG.test(c));
   const cp = useChessPublica(hasGames, { study: hasStudy });
   // ChessPublica yüklenemezse eski düz metin görünümüne düşülür.
   const useFallback = import.meta.env.SSR || cp === 'error';
@@ -726,12 +734,14 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
       stop();
       let fragment: string;
       try { fragment = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
+      const saved = analysis && previousPly(pageKey);
+      if (typeof saved==='number') fragment = saved > 0 ? 'hamle-' + saved : '';
       if (!fragment) return;
       if (analysis && /^hamle-\d{1,5}$/.test(fragment)) fragment = analysis.id + '-' + fragment;
       const target = fragment.match(/^(oyun-.+?)-hamle-(\d{1,5})$/);
       const id = target?.[1] ?? fragment;
       const section = document.getElementById(id);
-      scrollToGame(id, false, toc.find(t => t.id === id)?.game);
+      if(!analysis) scrollToGame(id, false, toc.find(t => t.id === id)?.game);
       if (target && Number(target[2]) > 0 && section?.querySelector('[data-move-links]')) {
         stopMove = followMove(section, Number(target[2]));
       }
@@ -745,7 +755,7 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
       window.removeEventListener('hashchange', jump);
       interrupts.forEach(name => window.removeEventListener(name, stop));
     };
-  }, [cp, hash, chunks, analysis?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [cp, hash, chunks, analysis?.id, pageKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // `[MAÇ SEÇİCİ: Etiket]` işaretinden sonraki `#### …` blokları: oyun seçici öğeleri. Veri alanıdır; işaretin kendi yerinde bir şey çizilmez.
   const collectPicker = (i: number): { items: PickItem[]; end: number } => {
@@ -839,17 +849,18 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
         ? toc.find((t) => t.chunk === watchItem.at - 1)?.id ?? watchItem.id
         : watchItem?.id;
       const locked = FLIP_TAG.test(c) || (!item.study && PUZZLE_MARK.test(moves));
-      const canSeek = !locked && (item.watch || PLAYER_TAG.test(c));
+      const canSeek = !locked && (bookStudy || item.watch || PLAYER_TAG.test(c));
       const target = targets.find(g => g.key === item.key);
+      const analysisPath = slug && target && !analysis ? gamePath(slug,target.id):undefined;
       const links = slug && target && <GameLinks path={gamePath(slug, target.id)} standalone={!!analysis}
         label={item.players} moves={canSeek && target.id === item.id} />;
       const game = useFallback
         ? (locked ? <details><summary>Oyun ve çözüm</summary><div data-nosnippet=""><Game header={c} moves={moves} /></div></details>
           : <Game header={c} moves={moves} />)
-        : <PgnGame header={c} moves={moves} />;
+        : <PgnGame header={bookStudy ? c + '\n[View "study"]' : c} moves={moves} />;
       // <pgn> (oynatıcısız) oyunlar bir başlangıç FEN'inden başlıyorsa, hamle metninin üstünde o konum bir diyagramla gösterilir.
       // İlk hamlenin hemen ardından yazarın kendi diyagramı ([D]) geliyorsa başlangıç diyagramı gösterilmez (Andersson–Timman).
-      const startFen = !useFallback && !WATCH_TAG.test(c) && !FLIP_TAG.test(c) && !PLAYER_TAG.test(c) && !puzzleSide(c, moves) && !FIRST_MOVE_DIAGRAM.test(moves) ? c.match(/\[FEN\s+"([^"]+)"\]/i)?.[1] : undefined;
+      const startFen = !bookStudy && !useFallback && !WATCH_TAG.test(c) && !FLIP_TAG.test(c) && !PLAYER_TAG.test(c) && !puzzleSide(c, moves) && !FIRST_MOVE_DIAGRAM.test(moves) ? c.match(/\[FEN\s+"([^"]+)"\]/i)?.[1] : undefined;
       if (QUOTE_TAG.test(c)) {
         // Hemen ardından aynı oyunun bulmaca (oynatıcılı) hali geliyorsa o da aynı kutunun içine girer (Palavan–Euwe).
         let nextAt = i + (own ? 2 : 1);
@@ -877,7 +888,7 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
           <section key={i} id={item.id} className="scroll-mt-8">
             <blockquote className="quote quote-game">
               {!analysis && <div className="mx-auto mb-4 w-full max-w-[620px] py-2 text-center not-italic">
-                <h4 className="game-names"><WithElo text={item.players} /></h4>
+                <h4 className="game-names">{analysisPath ? <Link to={analysisPath} className="open-score"><WithElo text={item.players}/></Link> : <WithElo text={item.players}/>}</h4>
                 {item.venue && <p className="mt-1 text-[color:var(--mute)]">{item.venue}</p>}
               </div>}
               {links}
@@ -892,7 +903,7 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
         continue;
       }
       out.push(
-        <GameSection key={i} item={item} noHead={!!analysis} watchId={watchTarget} watchLabel={watchItem?.study ? 'Oyunu incele' : undefined} onWatch={(id) => scrollToGame(id, true)}>
+        <GameSection key={i} analysisPath={analysisPath} item={bookStudy ? {...item,study:true} : item} noHead={!!analysis} watchId={watchTarget} watchLabel={watchItem?.study ? 'Oyunu incele' : undefined} onWatch={(id) => scrollToGame(id, true)}>
           {links}
           {startFen && <FenBlock fen={startFen} ready={cp === 'ready'} />}
           {game}
@@ -969,7 +980,7 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
       <summary>Yazıdaki oyunlar ({targets.length})</summary>
       <ol>{targets.map(g => (
         <li key={g.id}>
-          <a href={gamePath(slug, g.id)}>{g.hasRound && <span>{g.round}. tur</span>}{g.white} – {g.black}</a>
+          <a href={gamePath(slug, g.id)}>{g.hasRound && <span>{g.round}. tur</span>}{g.white==='Beyaz' && g.black==='Siyah' ? g.event : g.white+' – '+g.black}</a>
         </li>
       ))}</ol>
     </details>,

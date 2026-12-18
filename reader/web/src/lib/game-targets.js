@@ -15,7 +15,9 @@ export function gameTargets(chunks = []) {
     games.push({
       at, id, round, watch, hasRound: !!tags.Round, white: full(tags.White), black: full(tags.Black),
       year: tags.Date?.match(/\b\d{4}\b/)?.[0] ?? '', event: tags.Event ?? '', place: tags.Site ?? '',
-      key: [tags.White, tags.Black, tags.Date, tags.Round].join('|'),
+      // Keep anonymous book examples distinct, even when colors and dates match.
+      key: tags.White === 'Beyaz' && tags.Black === 'Siyah' ? 'example|' + id :
+        [tags.White, tags.Black, tags.Date, tags.Round].join('|'),
     });
   });
   return games;

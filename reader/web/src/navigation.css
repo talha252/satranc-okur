@@ -1,0 +1,411 @@
+/* Keep names independent of the stretched article link and bookmark. */
+.bylink,
+.cover-games,
+.reader .article-actions a,
+.reader .match-head .game-actions a,
+.choices a,
+.counts span,
+.other-role,
+.game-stepper a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.bylink {
+  position: relative;
+  gap: 2px;
+  color: var(--fg);
+  font-weight: 560;
+  vertical-align: middle;
+}
+.bylink svg {
+  color: var(--accent);
+  stroke-width: 2.4;
+}
+.reader .byline .bylink {
+  color: #eae7e2;
+}
+.byline .bylink svg,
+.cover-games svg {
+  color: #ffb474;
+}
+.byline .bylink {
+  min-height: 38px;
+  margin: -9px 0;
+}
+.cover-games {
+  margin-left: auto;
+  border: 1px solid #ffffff47;
+  background: #11131488;
+  backdrop-filter: blur(10px);
+  height: 44px;
+  min-width: 65px;
+  padding: 0 13px;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 28px;
+}
+.story-hit::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.story .line-meta {
+  display: flex;
+  gap: 5px 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.story .bylink {
+  min-height: 31px;
+  margin: -4px 0 -6px;
+  color: var(--mute);
+  justify-content: flex-start;
+  text-align: left;
+}
+.story .bylink svg {
+  stroke-width: 2;
+  width: 11px;
+}
+.story .duration {
+  white-space: nowrap;
+}
+.stories .story .mark,
+.pad > .story .mark {
+  position: relative;
+}
+.story .mark,
+.story .bylink {
+  z-index: 1;
+}
+.reader .writer {
+  padding-bottom: 6px;
+  border-bottom: none;
+}
+.writer .bylink,
+.endnote .bylink {
+  min-height: 34px;
+  margin: -5px 0;
+}
+.reader .endnote .bylink {
+  color: var(--fg);
+  text-decoration: none;
+}
+.translated {
+  display: block;
+  margin-top: 6px;
+}
+.reader .article-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding: 10px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.reader .article-actions a {
+  min-height: 39px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  font: 560 13px/1 var(--ui);
+  background: var(--box2);
+  color: var(--fg);
+}
+.article-actions svg,
+.person-row > svg,
+.other-role svg,
+.counts svg,
+.source-row > svg,
+.issue-ref > a:first-child svg,
+.source-back svg,
+.game-stepper svg {
+  color: var(--accent);
+}
+.reader .inline-person {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent);
+}
+.person-row,
+.source-row,
+.issue-ref > a:first-child,
+.source-back {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 80px;
+}
+.person-row,
+.source-row {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.person-row > svg,
+.source-row > svg,
+.issue-ref > a:first-child > svg:last-child,
+.source-back > svg:last-child {
+  margin-left: auto;
+}
+.monogram,
+.source-glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  background: var(--box);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font: 440 21px/1 var(--serif);
+  letter-spacing: -0.054em;
+}
+.person-row h3 {
+  font: 460 clamp(19px, 5.35vw, 25px)/1.12 var(--serif);
+  letter-spacing: -0.03em;
+}
+.counts {
+  display: flex;
+  gap: 5px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--mute);
+  font: 480 12px/1.3 var(--ui);
+  margin-top: 7px;
+}
+.counts span {
+  gap: 5px;
+}
+.counts svg {
+  height: 14px;
+  width: 14px;
+  stroke-width: 1.7;
+}
+.people {
+  margin-top: 6px;
+}
+.identity {
+  display: grid;
+  text-align: center;
+  justify-items: center;
+  padding: 28px 0 8px;
+}
+.identity .monogram {
+  height: 82px;
+  width: 82px;
+  font-size: 34px;
+  background: radial-gradient(
+    ellipse at 20% 15%,
+    color-mix(in srgb, var(--accent) 14%, var(--box)),
+    var(--box)
+  );
+  margin-bottom: 14px;
+}
+.identity h1,
+.issue-ref h1 {
+  font: 450 clamp(27px, 7.7vw, 38px)/1.12 var(--serif);
+  letter-spacing: -0.04em;
+}
+.other-role {
+  font: 520 13px var(--ui);
+  min-height: 37px;
+  margin-top: 4px;
+  color: var(--mute);
+}
+.profile,
+.references {
+  padding-bottom: 48px;
+}
+.choices a {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  font: 550 14px/1 var(--ui);
+  color: var(--fg);
+  white-space: nowrap;
+}
+.choices a[aria-current] {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+.choices small {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.issue-ref {
+  padding: 24px 0 0;
+}
+.issue-ref > a:first-child {
+  min-height: 0;
+  gap: 12px;
+}
+.issue-ref h1 {
+  font-size: clamp(23px, 6.3vw, 32px);
+}
+.issue-ref .bylink {
+  min-height: 36px;
+  margin: 4px 0 0 31px;
+  font: 520 13px var(--ui);
+  color: var(--mute);
+}
+.source-row strong,
+.source-row small {
+  display: block;
+}
+.source-row strong {
+  font-size: 16px;
+  font-weight: 540;
+  line-height: 1.25;
+}
+.source-row small {
+  color: var(--mute);
+  margin-top: 5px;
+  font-size: 12px;
+}
+.source-glyph {
+  border-radius: 12px;
+  width: 43px;
+  height: 43px;
+}
+.reader .match-head {
+  padding: 16px 0 0;
+  margin-bottom: 12px;
+}
+.reader .match-head .match-player {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--fg);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.reader .match-head h1 {
+  line-height: 1.23;
+  margin: 6px 0 9px;
+  text-wrap: balance;
+}
+.reader .match-head .game-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--ui);
+}
+.reader .match-head .game-actions a {
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 550;
+  min-height: 40px;
+  border-radius: 26px;
+  background: var(--box);
+  border: 1px solid var(--line);
+  padding: 0 clamp(9px, 3vw, 18px);
+  gap: 5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.reader .match-head .game-actions a svg {
+  color: var(--accent);
+}
+.position-link {
+  display: flex;
+}
+.position-link [aria-disabled='true'] {
+  opacity: 0.5;
+}
+.reader .source-back {
+  font: 460 18px/1.25 var(--serif);
+  letter-spacing: -0.02em;
+  min-height: 56px;
+  padding: 12px 0;
+}
+.game-stepper {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  margin: 0 0 14px;
+}
+.game-stepper a {
+  font: 600 14px var(--ui);
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--box);
+  margin: 0 3px;
+}
+.reader .detail .toolbar {
+  gap: 1px;
+}
+.reader .person-row:active,
+.reader .source-row:active,
+.reader .game-row:active,
+.reader .story:active {
+  background: var(--box2);
+}
+.reader .bylink:active,
+.reader .match-player:active,
+.reader .inline-person:active {
+  color: var(--accent);
+}
+@media (max-width: 365px) {
+  .reader .detail .toolbar .icon {
+    width: 43px;
+  }
+  .reader .detail .toolbar .tool-label {
+    margin-left: 2px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .reader .match-head .game-actions a {
+    font-size: 12px;
+    gap: 3px;
+    padding: 0 9px;
+  }
+  .reader .article-actions {
+    gap: 6px;
+  }
+  .reader .article-actions a {
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .counts {
+    gap: 5px 8px;
+    font-size: 11px;
+  }
+  .monogram {
+    width: 46px;
+    height: 46px;
+  }
+  .person-row {
+    gap: 10px;
+  }
+}
+@media (max-width: 340px) {
+  .tabs a {
+    font-size: 10px;
+  }
+  .choices a {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+}
+
+.open-score {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+}
+.reader .reading .game-names {
+  overflow-wrap: anywhere;
+}
+.reader .reading .game-names .open-score {
+  max-width: 100%;
+}

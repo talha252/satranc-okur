@@ -1480,7 +1480,7 @@ class PuzzleMode {
       return;
     }
 
-    engine.board.position(engine.state.cache[idx + 1], true);
+    engine.setPosition(engine.state.cache[idx + 1], true);
     engine._drawLastMoveArrow(idx);
     engine.renderAnnotations(idx);
     if (engine.moveList) {
@@ -1985,7 +1985,7 @@ class VideoEngine {
       onDragStart: (source, piece) => this.puzzle.canDrag(piece),
       onDrop:      (from, to) => this.puzzle.handleDrop(from, to),
       onSnapEnd:   () => {
-        if (this.puzzle.active) this.board.position(this.puzzle.chess.fen(), false);
+        if (this.puzzle.active) this.setPosition(this.puzzle.chess.fen(), false);
       },
       /* Fires once chessboard.js's own piece-slide animation for a
          board.position() call has fully settled (it computes each
@@ -2467,10 +2467,19 @@ class VideoEngine {
   }
 
 
+  /* The reader's external analysis link needs the full displayed FEN.
+     Track it on the individual board, including puzzle replies and diagram
+     previews where the mainline index doesn't change. The first goTo(0)
+     supplies the game's real starting position after the PGN loads. */
+  setPosition(fen, animate) {
+    this.board.position(fen, animate);
+    this.container.dataset.currentFen = fen;
+  }
+
   /* FIX 3 ── clear last-move arrow when showing a variation position */
   showVariationPosition(fen, ann, move, glyph) {
     this._clearLastMoveArrow();
-    this.board.position(fen, true);
+    this.setPosition(fen, true);
     /* Quality-glyph badge (!, ??, …) for the variation move, mirroring
        goTo()'s GoodMove.render() for the mainline — renderGlyph() clears
        any existing badge itself, so a move with no glyph correctly ends
@@ -2700,7 +2709,7 @@ class VideoEngine {
     if (i < 0) i = 0;
     if (i >= this.state.cache.length) i = this.state.cache.length - 1;
 
-    this.board.position(this.state.cache[i], true);
+    this.setPosition(this.state.cache[i], true);
 
     this.state.index = i;
 
@@ -3166,6 +3175,10 @@ class PgnPlayerElement extends HTMLElement {
        before styles are applied, causing incorrect board sizing. */
     requestAnimationFrame(() => {
 
+    // A quick reader navigation can remove this player before its first
+    // frame. The board animator looks up squares in the live document.
+    // A reconnect also replaces the wrapper, invalidating the old frame.
+    if (!this.isConnected || wrapper.parentNode !== this) return;
     const container = wrapper.querySelector(".player-container");
     const engine    = new VideoEngine(container);
     this._engine = engine;
@@ -3197,6 +3210,7 @@ class PgnPlayerElement extends HTMLElement {
     const hideLoading = () => { if (loadingEl) loadingEl.classList.add("hidden"); };
 
     const showError = (msg) => {
+      if (this._engine !== engine || !this.isConnected) return;
       console.error("PGN load error:", msg);
       hideLoading();
       const titleEl = wrapper.querySelector(".video-title");
@@ -3207,6 +3221,7 @@ class PgnPlayerElement extends HTMLElement {
     };
 
     const renderFromText = (pgnText) => {
+      if (this._engine !== engine || !this.isConnected) return;
       const data = loadPGN(pgnText);
       if (!data.moves || data.moves.length === 0) {
         throw new Error("No moves found in PGN");
@@ -3245,6 +3260,7 @@ class PgnPlayerElement extends HTMLElement {
           }
         }, { rootMargin: "600px" });
         preloadIo.observe(this);
+        engine._observers.push(preloadIo);
       } else {
         loadFromSrc();
       }

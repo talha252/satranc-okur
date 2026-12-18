@@ -19,6 +19,13 @@ import {
   X,
   Info,
   BookMarked,
+  Users,
+  ArrowUpRight,
+  Link2,
+  PenLine,
+  Languages,
+  LibraryBig,
+  Rows3,
 } from 'lucide-react';
 import Markdown from 'markdown-to-jsx';
 import ArticleBody from './components/ArticleBody';
@@ -27,6 +34,9 @@ import { articlePath, articleByOldSlug, catLabel, type Article } from './data/ar
 import {
   articles,
   byPath,
+  gamesFor,
+  inArticle,
+  linkedScore,
   chapters,
   cover,
   issue,
@@ -40,6 +50,23 @@ import {
   type Match,
 } from './catalog';
 import { read, save, usePosition } from './reading';
+import PositionLink from './components/PositionLink';
+import {
+  authors,
+  authorPath,
+  authorName,
+  initials,
+  findAuthors,
+  players,
+  playerPath,
+  playerAuthor,
+  publishedUrl,
+  sourcesFor,
+  referencesPath,
+  example,
+  type Author,
+  type Player,
+} from './people';
 import notices from './notices.txt?raw';
 
 declare global {
@@ -69,6 +96,7 @@ function Knight({ size = 24 }: { size?: number }) {
 const tabs = [
   ['/', BookOpen, 'Dergi'],
   ['/ara/', Search, 'Ara'],
+  ['/yazarlar/', Users, 'Yazarlar'],
   ['/oyunlar/', Knight, 'Oyunlar'],
   ['/kayitli/', Bookmark, 'Kayıtlı'],
 ] as const;
@@ -112,27 +140,46 @@ function Mark({ path, shelf }: { path: string; shelf: Shelf }) {
     </button>
   );
 }
+function Byline({ name }: { name: string }) {
+  return (
+    <Link className="bylink" aria-label={name + ' · Eserleri'} to={authorPath(name)}>
+      {name}
+      <ChevronRight size={13} />
+    </Link>
+  );
+}
+
 function Story({ a, shelf }: { a: Article; shelf: Shelf }) {
+  const here = useLocation().pathname === authorPath(a.author);
+  const count = gamesFor(a).length;
   return (
     <div className="story">
-      <Link to={articlePath(a)} className="story-link">
+      <div className="story-link">
         <div className="picture">
           <Thumbnail a={a} />
         </div>
         <div className="description">
           <div className="small-label">{a.listLabel || a.cat || a.author}</div>
-          <h3>{detailTitle(a)}</h3>
+          <h3>
+            <Link className="story-hit" to={articlePath(a)}>
+              {detailTitle(a)}
+            </Link>
+          </h3>
           <span className="line-meta">
-            {a.id === 'giris' ? (
-              minutes(a)
+            {here ? (
+              count > 0 ? (
+                <Link className="bylink" to={referencesPath(a)}>
+                  <Knight size={14} />
+                  {count} oyun <ChevronRight size={13} />
+                </Link>
+              ) : null
             ) : (
-              <>
-                {a.author} <b>·</b> {minutes(a)}
-              </>
-            )}
+              <Byline name={a.author} />
+            )}{' '}
+            <span className="duration">{minutes(a)}</span>
           </span>
         </div>
-      </Link>
+      </div>
       <Mark path={articlePath(a)} shelf={shelf} />
     </div>
   );
@@ -143,15 +190,24 @@ function GameRow({ m, shelf }: { m: Match; shelf: Shelf }) {
       <Link to={m.path}>
         <Diagram match={m} />
         <div className="description">
-          <strong>
-            <i className="pw" />
-            {m.game.white}
-          </strong>
-          <strong>
-            <i className="pb" />
-            {m.game.black}
-          </strong>
-          <span className="line-meta">{venue(m.game)}</span>
+          {example(m) ? (
+            <>
+              <strong>{m.game.event}</strong>
+              <span className="line-meta">{m.article.title}</span>
+            </>
+          ) : (
+            <>
+              <strong>
+                <i className="pw" />
+                {m.game.white}
+              </strong>
+              <strong>
+                <i className="pb" />
+                {m.game.black}
+              </strong>
+              <span className="line-meta">{venue(m.game)}</span>
+            </>
+          )}
         </div>
       </Link>
       <Mark path={m.path} shelf={shelf} />
@@ -213,7 +269,7 @@ function Cover({ shelf, settings }: { shelf: Shelf; settings: () => void }) {
           </h2>
           <p>Jan Timman ve bir zaferin anatomisi</p>
           <div className="byline">
-            {cover.author}
+            <Byline name={cover.author} />
             <b>·</b>
             {minutes(cover)}
           </div>
@@ -222,6 +278,10 @@ function Cover({ shelf, settings }: { shelf: Shelf; settings: () => void }) {
               Oku <ArrowRight size={19} />
             </Link>
             <Mark path={path} shelf={shelf} />
+            <Link to={referencesPath(cover)} className="cover-games" aria-label="Kapak yazısındaki oyunlar">
+              <Knight size={19} />
+              {gamesFor(cover).length}
+            </Link>
           </div>
         </div>
       </section>
@@ -267,6 +327,329 @@ function Empty({ shelf = false }: { shelf?: boolean }) {
   );
 }
 
+function AuthorsList({ items }: { items: Author[] }) {
+  return (
+    <div className="people">
+      {items.map((a) => (
+        <Link className="person-row" key={a.path} to={a.path}>
+          <span className="monogram">
+            {a.name === 'Yayın ekibi' ? <Users size={22} /> : initials(a.name)}
+          </span>
+          <div>
+            <h3>{a.name}</h3>
+            <div className="counts">
+              {!!a.stories.length && (
+                <span>
+                  <PenLine />
+                  {a.stories.length} yazı
+                </span>
+              )}
+              {!!a.sections.length && (
+                <span>
+                  <LibraryBig />
+                  {a.sections.length} bölüm
+                </span>
+              )}
+              {!!a.translated.length && (
+                <span>
+                  <Languages />
+                  {a.translated.length} çeviri
+                </span>
+              )}
+              {!!a.games.length && (
+                <span>
+                  <Knight />
+                  {a.games.length} oyun
+                </span>
+              )}
+            </div>
+          </div>
+          <ChevronRight size={19} />
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function Directory({ settings }: { settings: () => void }) {
+  return (
+    <div className="pad">
+      <div className="page-head">
+        <h1>Yazarlar</h1>
+        <span className="count">{authors.length}</span>
+        <button className="icon aa" onClick={settings} aria-label="Okuma ayarları">
+          Aa
+        </button>
+      </div>
+      <AuthorsList items={authors} />
+    </div>
+  );
+}
+
+function Choices({ items }: { items: [string, string, number][] }) {
+  const { pathname, search } = useLocation();
+  const selected = new URLSearchParams(search).get('liste') || items[0]?.[0];
+  return (
+    <div className="filters choices">
+      {items
+        .filter((t) => t[2])
+        .map(([id, label, count]) => (
+          <Link
+            key={id}
+            to={pathname + '?liste=' + id}
+            replace
+            aria-current={id === selected ? 'page' : undefined}
+          >
+            {label}
+            <small>{count}</small>
+          </Link>
+        ))}
+    </div>
+  );
+}
+function ChapterList({ items }: { items: Article[] }) {
+  return (
+    <>
+      {items.map((a, i) => (
+        <Link className="chapter" key={a.id} to={articlePath(a)}>
+          <span>{String(i + 1).padStart(2, '0')}</span>
+          {a.id === 'ia-giris' ? 'Önsöz ve giriş' : a.title}
+          <ChevronRight size={17} />
+        </Link>
+      ))}
+    </>
+  );
+}
+function Profile({ author, player, shelf }: { author?: Author; player?: Player; shelf: Shelf }) {
+  const person = author || player;
+  const list = new URLSearchParams(useLocation().search).get('liste');
+  const writing = author?.stories || player?.articles || [];
+  const chapters = author?.sections || [];
+  const articles = writing.filter((a) => !a.unlisted);
+  const book = player ? writing.filter((a) => a.unlisted) : chapters;
+  const games = person.games;
+  const other = author ? playerPath(authorName(author.name)) : playerAuthor(player.name)?.path;
+  const view =
+    author?.translated.length && list === 'ceviriler'
+      ? 'ceviriler'
+      : player
+        ? list === 'yazilar'
+          ? 'yazilar'
+          : 'oyunlar'
+        : list === 'oyunlar' && games.length
+          ? 'oyunlar'
+          : list === 'bolumler' && book.length
+            ? 'bolumler'
+            : 'yazilar';
+  const writingCount = writing.length;
+  const tabs: [string, string, number][] = [
+    ['yazilar', author ? 'Yazılar' : 'Kaynaklar', writingCount],
+    ['ceviriler', 'Çeviriler', author?.translated.length || 0],
+    ['bolumler', 'Bölümler', author ? book.length : 0],
+    ['oyunlar', 'Oyunlar', games.length],
+  ];
+  return (
+    <div className="pad profile">
+      <section className="identity">
+        <span className="monogram">
+          {author ? (
+            author.name === 'Yayın ekibi' ? (
+              <Users size={37} />
+            ) : (
+              initials(author.name)
+            )
+          ) : (
+            <Knight size={37} />
+          )}
+        </span>
+        <h1>{person.name}</h1>
+        {other && (
+          <Link className="other-role" to={other}>
+            {author ? <Knight size={15} /> : <PenLine size={15} />}
+            {author ? 'Oyuncu profili' : 'Yazar profili'} <ChevronRight size={14} />
+          </Link>
+        )}
+      </section>
+      <Choices items={player ? tabs.reverse() : tabs} />
+      {view === 'yazilar' && (
+        <>
+          {articles.map((a) => (
+            <Story key={a.id} a={a} shelf={shelf} />
+          ))}
+          {player && book.map((a) => <Story key={a.id} a={a} shelf={shelf} />)}
+        </>
+      )}
+      {view === 'ceviriler' && author.translated.map((a) => <Story key={a.id} a={a} shelf={shelf} />)}
+      {view === 'bolumler' && <ChapterList items={book} />}
+      {view === 'oyunlar' && games.map((m) => <GameRow key={m.path} m={m} shelf={shelf} />)}
+    </div>
+  );
+}
+
+function References({ a, shelf }: { a: Article; shelf: Shelf }) {
+  const list = new URLSearchParams(useLocation().search).get('liste');
+  const games = gamesFor(a);
+  const links = sourcesFor(a);
+  const external = !games.length || list === 'kaynaklar';
+  return (
+    <div className="pad references">
+      <div className="issue-ref">
+        <Link to={articlePath(a)}>
+          <BookOpen size={19} />
+          <h1>{detailTitle(a)}</h1>
+          <ChevronRight size={18} />
+        </Link>
+        <Byline name={a.author} />
+      </div>
+      <Choices
+        items={
+          games.length
+            ? [
+                ['oyunlar', 'Oyunlar', games.length],
+                ['kaynaklar', 'Kaynaklar', links.length],
+              ]
+            : [['kaynaklar', 'Kaynaklar', links.length]]
+        }
+      />
+      {external ? (
+        links.map(([title, url], i) => (
+          <a key={url} href={url} className="source-row">
+            <span className="source-glyph">
+              {i === 0 ? (
+                <BookOpen size={21} />
+              ) : url.includes('chessgames.com') ? (
+                <Knight size={21} />
+              ) : (
+                <Link2 size={19} />
+              )}
+            </span>
+            <span>
+              <strong>{title}</strong>
+              <small>{new URL(url).hostname.replace(/^www\./, '')}</small>
+            </span>
+            <ArrowUpRight size={19} />
+          </a>
+        ))
+      ) : (
+        <>
+          {games.map((m) => (
+            <GameRow key={m.path} m={m} shelf={shelf} />
+          ))}
+          {a === linkedScore.article && byPath.has(linkedScore.path) && (
+            <section className="related-score">
+              <h2 className="subhead">Yazıda anılan oyun</h2>
+              <GameRow m={linkedScore} shelf={shelf} />
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function ArticleLinks({ a }: { a: Article }) {
+  const games = gamesFor(a);
+  const path = referencesPath(a);
+  return (
+    <div className="article-actions">
+      {!!games.length && (
+        <Link to={path}>
+          <Knight size={17} />
+          {games.length} oyun
+        </Link>
+      )}
+      <Link to={path + '?liste=kaynaklar'}>
+        <Link2 size={17} />
+        Kaynaklar
+      </Link>
+      {a.unlisted && (
+        <Link to="/satranca-ilk-adim/" aria-label="İçindekiler">
+          <Rows3 size={17} />
+          Kitap
+        </Link>
+      )}
+    </div>
+  );
+}
+function PlayerLink({ name }: { name: string }) {
+  const path = playerPath(name);
+  return path ? (
+    <Link className="match-player" to={path}>
+      {name}
+    </Link>
+  ) : (
+    <>{name}</>
+  );
+}
+function GameHeader({ m }: { m: Match }) {
+  const { article: a, game: g } = m;
+  return (
+    <header className="match-head">
+      <div className="small-label">
+        {m.reference ? 'Simultane · ' : ''}
+        {venue(g) || a.title}
+      </div>
+      <h1>
+        {example(m) ? (
+          a.title
+        ) : (
+          <>
+            <PlayerLink name={g.white} /> <em>–</em> <PlayerLink name={g.black} />
+          </>
+        )}
+      </h1>
+      <div className="game-actions">
+        <Link to={inArticle(m)} aria-label={'Metinde gör · ' + a.title}>
+          <BookOpen size={15} />
+          {a.unlisted ? 'Bölüm' : 'Yazı'}
+        </Link>
+        <a
+          href={publishedUrl(a, m)}
+          aria-label={m.reference ? 'Kaynağı Chessgames’te aç' : 'Kaynağı satrancvs.com’da aç'}
+        >
+          Kaynak
+          <ArrowUpRight size={15} />
+        </a>
+        <PositionLink />
+      </div>
+    </header>
+  );
+}
+function RelatedGames({ m }: { m: Match }) {
+  const group = m.reference ? [] : gamesFor(m.article);
+  const index = group.indexOf(m);
+  return (
+    <div className="game-footer">
+      <Link className="source-back" to={inArticle(m)}>
+        <BookOpen size={17} />
+        {detailTitle(m.article)}
+        <ChevronRight size={17} />
+      </Link>
+      {group.length > 1 && (
+        <div className="game-stepper">
+          {index > 0 ? (
+            <Link aria-label="Önceki oyun" to={group[index - 1].path} replace>
+              <ArrowLeft size={20} />
+            </Link>
+          ) : (
+            <span />
+          )}
+          <Link to={referencesPath(m.article)}>
+            <Rows3 size={17} /> {index + 1} / {group.length}
+          </Link>
+          {index + 1 < group.length ? (
+            <Link aria-label="Sonraki oyun" to={group[index + 1].path} replace>
+              <ArrowRight size={20} />
+            </Link>
+          ) : (
+            <span />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Browse({
   page,
   shelf,
@@ -282,16 +665,23 @@ function Browse({
 }) {
   const saved = page === '/kayitli/';
   const games = page === '/oyunlar/';
-  const [category, choose] = useState('');
+  const { search, pathname } = useLocation();
+  const navigate = useNavigate();
+  const category = new URLSearchParams(search).get('filtre') || '';
+  const choose = (v: string) =>
+    navigate(pathname + (v ? '?filtre=' + encodeURIComponent(v) : ''), { replace: true });
+  const writers = games ? [] : findAuthors(q);
   const input = useRef<HTMLInputElement>(null);
   const results = useMemo(() => (q.trim() ? searchArticles(q) : []), [q]);
   const gamesFound = useMemo(() => searchGames(q), [q]);
   const filters = games
-    ? ['Tümü', 'Timman', 'Aronian', 'Selbes', 'Smyslov', 'İnci', 'Palavan']
-    : ['Tümü', 'Yazılar', 'Oyunlar'];
+    ? ['Tümü', 'Timman', 'Aronian', 'Kitap', 'Selbes', 'Smyslov', 'İnci', 'Palavan']
+    : ['Tümü', 'Yazılar', 'Oyunlar', 'Yazarlar'];
   const subset =
     games && category
-      ? gamesFound.filter((g) => (g.game.white + ' ' + g.game.black).includes(category))
+      ? gamesFound.filter((g) =>
+          category === 'Kitap' ? g.article.unlisted : (g.game.white + ' ' + g.game.black).includes(category),
+        )
       : gamesFound;
   return (
     <div className="pad">
@@ -324,7 +714,7 @@ function Browse({
               aria-label="Ara"
               enterKeyHint="search"
               value={q}
-              placeholder={games ? 'Oyuncu, turnuva, yıl' : 'Yazı, oyuncu veya açılış'}
+              placeholder={games ? 'Oyuncu, turnuva, yıl' : 'Yazı, yazar, oyuncu veya açılış'}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') e.currentTarget.blur();
@@ -336,6 +726,7 @@ function Browse({
                 aria-label="Temizle"
                 onClick={() => {
                   setQuery('');
+                  choose('');
                   input.current?.focus();
                 }}
               >
@@ -360,13 +751,7 @@ function Browse({
                 ))}
               </div>
               <h2 className="subhead">Satranca ilk adım</h2>
-              {chapters.map((a, i) => (
-                <Link className="chapter" key={a.id} to={articlePath(a)}>
-                  <span>{String(i + 1).padStart(2, '0')}</span>
-                  {i === 0 ? 'Önsöz ve giriş' : a.title}
-                  <ChevronRight size={17} />
-                </Link>
-              ))}
+              <ChapterList items={chapters} />
             </>
           ) : (
             <>
@@ -381,7 +766,15 @@ function Browse({
                   </button>
                 ))}
               </div>
-              {!games && category !== 'Oyunlar' && results.length > 0 && (
+              {(!category || category === 'Yazarlar') && writers.length > 0 && (
+                <>
+                  <h2 className="subhead">
+                    Yazarlar <small>{writers.length}</small>
+                  </h2>
+                  <AuthorsList items={writers} />
+                </>
+              )}
+              {!games && (!category || category === 'Yazılar') && results.length > 0 && (
                 <>
                   <h2 className="subhead">
                     Yazılar <small>{results.length}</small>
@@ -391,7 +784,7 @@ function Browse({
                   ))}
                 </>
               )}
-              {(games || category !== 'Yazılar') && subset.length > 0 && (
+              {(games || !category || category === 'Oyunlar') && subset.length > 0 && (
                 <>
                   {!games && (
                     <h2 className="subhead">
@@ -403,8 +796,13 @@ function Browse({
                   ))}
                 </>
               )}
-              {(games || !results.length || category === 'Oyunlar') &&
-                (!subset.length || category === 'Yazılar') && <Empty />}
+              {!(games || category === 'Oyunlar'
+                ? subset.length
+                : category === 'Yazılar'
+                  ? results.length
+                  : category === 'Yazarlar'
+                    ? writers.length
+                    : results.length + writers.length + subset.length) && <Empty />}
             </>
           )}
         </>
@@ -419,23 +817,20 @@ function Reading({ a, m }: { a: Article; m?: Match }) {
   return (
     <article className={'reading ' + (m ? 'analysis-page' : '')}>
       {m ? (
-        <header className="match-head">
-          <div className="small-label">{venue(g)}</div>
-          <h1>
-            {g.white} <em>–</em> {g.black}
-          </h1>
-          <Link to={articlePath(a) + '#' + g.id}>
-            <BookOpen size={15} /> {detailTitle(a)} <ChevronRight size={15} />
-          </Link>
-        </header>
+        <GameHeader m={m} />
       ) : (
         <header className="opening">
           <span className="small-label">{catLabel(a) || 'Yayın ekibinden'}</span>
           <h1>{a.title}</h1>
           <div className="writer">
-            {a.author} <b>·</b> {minutes(a)}
-            {a.translator && ' · Türkçesi ' + a.translator}
+            <Byline name={a.author} /> <b>·</b> {minutes(a)}
+            {a.translator && (
+              <span className="translated">
+                Türkçesi <Byline name={a.translator} />
+              </span>
+            )}
           </div>
+          <ArticleLinks a={a} />
           {(a.dek || a.excerpt) && (
             <p className="dek">
               <Markdown options={{ forceInline: true }}>{a.dek || a.excerpt}</Markdown>
@@ -453,14 +848,19 @@ function Reading({ a, m }: { a: Article; m?: Match }) {
       )}
       <ArticleBody
         key={a.id + (g?.id ?? '')}
-        slug={a.unlisted ? undefined : a.slug}
-        chunks={a.chunks}
+        slug={a.slug}
+        chunks={m?.reference?.chunks ?? a.chunks}
         analysis={g}
       />
+      {m && <RelatedGames m={m} />}
       <div className="endnote">
-        <span>
-          {a.author} · {a.date}
-        </span>
+        {m?.reference ? (
+          <a href={m.reference.score}>Oyun kaydı · Academia Rafael Leitão ↗</a>
+        ) : (
+          <span>
+            <Byline name={a.author} /> · {a.date}
+          </span>
+        )}
         {a.note?.split(/<br\s*\/?>/i).map((s, i) => (
           <p key={i}>
             <Markdown options={{ forceInline: true }}>{s}</Markdown>
@@ -490,7 +890,7 @@ function About() {
     <div className="pad about-page">
       <Knight size={40} />
       <h1>Satranç Okur</h1>
-      <p>Satranç vs. dergisinin ilk sayısı için bağımsız, kişisel okuma uygulaması. Sürüm 0.1.0</p>
+      <p>Satranç vs. dergisinin ilk sayısı için bağımsız, kişisel okuma uygulaması. Sürüm 0.2.0</p>
       <p>
         Yazılar ve oyunlar çevrimdışı çalışır. Kayıtların ve okuma konumun bu cihazda kalır. Dış bağlantılar
         başka bir uygulamada açılır.
@@ -518,7 +918,10 @@ export default function App() {
   const timer = useRef<number>();
   const m = byPath.get(page);
   const a = m?.article ?? articles.get(page) ?? articleByOldSlug(page.slice(1, -1));
-  const detail = !!a || page === '/hakkinda/';
+  const author = authors.find((a) => a.path === page);
+  const player = players.find((p) => p.path === page);
+  const directory = page.startsWith('/dizin/') ? articles.get(page.slice('/dizin'.length)) : undefined;
+  const detail = !!a || !!author || !!player || !!directory || page === '/hakkinda/';
   const progress = usePosition(!!a && !m);
   const shelf = {
     saved,
@@ -568,6 +971,7 @@ export default function App() {
     const intercept = (event: MouseEvent) => {
       const link = (event.target as Element).closest?.('a[href]') as HTMLAnchorElement;
       if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey) return;
+      if (!link.href) return;
       const url = new URL(link.href, location.href);
       if (url.origin !== location.origin) {
         if (['http:', 'https:', 'mailto:'].includes(url.protocol) && link.target === '_blank') {
@@ -585,12 +989,7 @@ export default function App() {
   }, [navigate]);
   const settings = () => showSettings(true);
   const share =
-    a &&
-    (m ? m.game.white + ' – ' + m.game.black + '\n' : '') +
-      a.title +
-      '\nhttps://satrancvs.com' +
-      articlePath(a) +
-      (m ? '#' + m.game.id : '');
+    a && (m ? m.game.white + ' – ' + m.game.black + '\n' : '') + a.title + '\n' + publishedUrl(a, m);
   return (
     <div
       className={'sk reader ' + (theme === 'night' ? '' : 'sk-light ') + theme}
@@ -604,10 +1003,29 @@ export default function App() {
                 <ArrowLeft />
               </button>
               <span className="tool-label">
-                {m ? 'Analiz' : a?.unlisted ? 'Kitap' : a ? 'Sayı 01' : 'Künye'}
+                {m
+                  ? 'Analiz'
+                  : author
+                    ? 'Yazarlar'
+                    : player
+                      ? 'Oyuncu'
+                      : directory
+                        ? 'Dizin'
+                        : a?.unlisted
+                          ? 'Kitap'
+                          : a
+                            ? 'Sayı 01'
+                            : 'Künye'}
               </span>
               {a && (
                 <>
+                  <Link
+                    className="icon open-index"
+                    to={referencesPath(a) + (m ? '?liste=kaynaklar' : '')}
+                    aria-label="Oyunlar ve kaynaklar"
+                  >
+                    <Rows3 size={21} />
+                  </Link>
                   <a
                     className="icon"
                     aria-label="Yazıyı paylaş"
@@ -623,10 +1041,20 @@ export default function App() {
               )}
               <div ref={progress} className="progress" />
             </div>
-            {a ? <Reading key={page} a={a} m={m} /> : <About />}
+            {a ? (
+              <Reading key={page} a={a} m={m} />
+            ) : author || player ? (
+              <Profile key={page} author={author} player={player} shelf={shelf} />
+            ) : directory ? (
+              <References key={page} a={directory} shelf={shelf} />
+            ) : (
+              <About />
+            )}
           </>
         ) : page === '/' ? (
           <Cover shelf={shelf} settings={settings} />
+        ) : page === '/yazarlar/' ? (
+          <Directory settings={settings} />
         ) : tabs.some(([p]) => p === page) ? (
           <Browse
             key={page}
