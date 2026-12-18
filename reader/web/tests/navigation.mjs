@@ -114,11 +114,12 @@ async function check(width) {
   );
 }
 async function upgrade(dir) {
+  dir = path.resolve(dir);
   const p = await phone();
   const previous = async (route) => {
     const pathname = decodeURIComponent(new URL(route.request().url()).pathname);
     const asset = path.join(dir, route.request().isNavigationRequest() ? 'index.html' : pathname);
-    if (!asset.startsWith(dir) || !fs.existsSync(asset)) return route.abort();
+    if (!asset.startsWith(dir + path.sep) || !fs.existsSync(asset)) return route.abort();
     return route.fulfill({ path: asset });
   };
   await p.route('**/*', previous);

@@ -58,18 +58,24 @@ function bend(sheet:Sheet,w:number,h:number,dir:number,t:number,start:number,ris
   shadow.style.opacity=String(Math.min(1,lift*6));
 }
 
-type Binding={start:(dir:number)=>Sheet|null; jump:(dir:number)=>void};
+type Binding={
+  start:(dir:number)=>Sheet|null;
+  jump:(dir:number)=>void;
+  instant:()=>boolean;
+  contents:()=>void;
+};
 export function gestures(root:HTMLElement, hooks:Binding){
   let active:Sheet|null=null;
+  let intent:'pending'|'contents'|'page'='pending';
   let pointer=-1, x=0, y=0, top=0, w=0,h=0, side=0, rise=0, progress=0;
   let velocity=0,last=0,time=0, anim=0,frame=0, ignoreUntil=0;
-  const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const reduced=hooks.instant;
   const paint=()=>{frame=0;if(active && !reduced())bend(active,w,h,side,progress,y/h,rise)};
   function stop(complete=false) {
     cancelAnimationFrame(anim); cancelAnimationFrame(frame);
     anim=frame=0;
     const old=active;
-    active=null; pointer=-1;
+    active=null; pointer=-1; intent='pending';
     old?.finish(complete);
   }
   function settle(commit:boolean,auto=false) {
@@ -106,47 +112,74 @@ export function gestures(root:HTMLElement, hooks:Binding){
     if(!e.isPrimary){if(pointer!==-1)stop();return;}
     if(active || pointer!==-1 || e.button!==0 || !e.isPrimary)return;
     ignoreUntil=0;
-    if((e.target as Element).closest('button,input,select,textarea,video,iframe,[data-keep-touch],.crosstable,.art-table,details[open] pre'))return;
+    if((e.target as Element).closest('button,input,select,textarea,video,iframe,[data-keep-touch],.crosstable,.art-table,pre,.folio-track'))return;
     const box=measure();
+    intent='pending';
     pointer=e.pointerId;x=e.clientX;y=e.clientY-box.top;
     last=0;time=e.timeStamp;velocity=progress=rise=0;
   }
   function move(e:PointerEvent){
     if(pointer!==e.pointerId)return;
     const dx=x-e.clientX,dy=e.clientY-top-y;
-    if(!active){
-      if(Math.abs(dx)<7 && Math.abs(dy)<9)return;
-      if(Math.abs(dx)<Math.abs(dy)*1.08){pointer=-1;return;}
+    if(intent==='pending'){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<10)return;
       if(window.getSelection()?.type==='Range'){pointer=-1;return;}
-      side=dx>0?1:-1;
-      active=hooks.start(side);
-      if(!active){pointer=-1;return;}
+      // Lock to one axis. Keep a diagonal dead zone and ordinary text selection.
+      if(-dy>Math.abs(dx)*1.35){
+        intent='contents';
+      }else if(Math.abs(dx)>Math.abs(dy)*1.16){
+        intent='page';
+        side=dx>0?1:-1;
+        if(!reduced()){
+          active=hooks.start(side);
+          if(!active){pointer=-1;return;}
+        }
+      }else if(Math.max(Math.abs(dx),Math.abs(dy))<23)return;
+      else {pointer=-1;return;}
       root.setPointerCapture(e.pointerId);
     }
     e.preventDefault();
+    if(intent==='contents')return;
     const dist=dx*side,dt=e.timeStamp-time;
     if(dt>0)velocity=clamp(.35*velocity+.65*(dist-last)/Math.max(dt,5),-3,3);
     time=e.timeStamp;last=dist;
     rise=dy;
     progress=clamp(dist/(2*w),.0001,.61);
-    if(!frame)frame=requestAnimationFrame(paint);
+    if(active && !frame)frame=requestAnimationFrame(paint);
   }
   function up(e:PointerEvent){
     if(e.type==='lostpointercapture' && e.target!==root)return;
     if(pointer!==e.pointerId)return;
     pointer=-1;
-    if(!active)return;
+    const action=intent;
+    intent='pending';
+    if(action==='pending')return;
     ignoreUntil=performance.now()+140;
+    if(action==='contents'){
+      const distance=top+y-e.clientY;
+      if(e.type==='pointerup' && distance>clamp(h*.085,48,82) &&
+          distance>Math.abs(x-e.clientX)*1.25 && window.getSelection()?.type!=='Range')
+        hooks.contents();
+      return;
+    }
     if(e.timeStamp-time>90)velocity=0;
     const dist=(x-e.clientX)*side;
     const commit=e.type==='pointerup' && dist>16 && velocity>-.48 &&
        (dist>w*.32 || (velocity>.42 && dist>w*.072));
-    settle(commit);
+    // Instant turns leave the real page untouched until a swipe commits.
+    if(active)settle(commit);
+    else if(commit)hooks.jump(side);
   }
   function guard(e:Event){
     if(performance.now()<ignoreUntil && (e as MouseEvent).detail>0){
       e.preventDefault();e.stopPropagation();
     }
+  }
+  // On Chromium a flick can suppress the next tap while it stops a native
+  // fling. Consume only our own drags, leaving zoom and scrollable blocks alone.
+  function consumeDrag(e:TouchEvent){
+    if(pointer!==-1 && intent!=='pending' && e.touches.length===1 && e.cancelable)
+      e.preventDefault();
   }
   function keys(e:KeyboardEvent){
     if(document.querySelector('dialog[open]') || (e.target as Element).closest('input,textarea,select,[contenteditable]') ||
@@ -158,6 +191,7 @@ export function gestures(root:HTMLElement, hooks:Binding){
   const cancel=()=>stop();
   root.addEventListener('pointerdown',down);
   root.addEventListener('pointermove',move);
+  root.addEventListener('touchmove',consumeDrag,{passive:false});
   root.addEventListener('pointerup',up);
   root.addEventListener('pointercancel',up);
   root.addEventListener('lostpointercapture',up);
@@ -168,6 +202,7 @@ export function gestures(root:HTMLElement, hooks:Binding){
     stop();
     root.removeEventListener('pointerdown',down);
     root.removeEventListener('pointermove',move);
+    root.removeEventListener('touchmove',consumeDrag);
     root.removeEventListener('pointerup',up);
     root.removeEventListener('pointercancel',up);
     root.removeEventListener('lostpointercapture',up);

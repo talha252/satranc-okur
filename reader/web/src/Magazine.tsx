@@ -1,22 +1,30 @@
 import {useLayoutEffect,useRef,type ReactNode} from 'react';
 import {Link,useLocation} from 'react-router-dom';
-import {ChevronLeft,ChevronRight,BookOpen,Rows3,AudioLines,Vibrate,PanelTop,ScrollText} from 'lucide-react';
+import {ChevronLeft,ChevronRight,BookOpen,ListTree,AudioLines,Vibrate,PanelTop,ScrollText,BookOpenCheck} from 'lucide-react';
 import {read,save} from './reading';
-import {articlePath,issueOf,type Article} from './data/articles';
-import {referencesPath} from './people';
+import {articlePath,type Article} from './data/articles';
 import {gestures} from './lib/page-turn';
 import './magazine.css';
 
 export type Mode='magazine'|'scroll'|'study';
 export const modes=[['magazine','Dergi',BookOpen],['scroll','Akış',ScrollText],['study','Analiz',PanelTop]] as const;
-export type Feedback = {haptic:boolean;sound:boolean};
-export const defaults:Feedback={haptic:true,sound:true};
+export type Feedback = {animation:boolean;haptic:boolean;sound:boolean};
+// v0.4 saved sound and haptics only. Keep both choices on upgrade.
+export function turnPreferences():Feedback {
+  const stored=read<Partial<Feedback>>('turn',{});
+  return {animation:stored.animation!==false,haptic:stored.haptic!==false,sound:stored.sound!==false};
+}
 export function ModeControls({mode,choose,feedback,change}:{mode:Mode;choose:(m:Mode)=>void;feedback:Feedback;change:(f:Feedback)=>void}){
   return <>
     <div className="read-modes" role="group" aria-label="Okuma biçimi">
       {modes.map(([id,label,I])=><button key={id} aria-pressed={id===mode} onClick={()=>choose(id)}><I size={19}/>{label}</button>)}
     </div>
     {mode==='magazine' && <div className="turn-options">
+      <button className="turn-motion" role="switch" aria-label="Sayfa çevirme animasyonu"
+        aria-checked={feedback.animation} onClick={()=>change({...feedback,animation:!feedback.animation})}>
+        <BookOpenCheck size={19}/><span>Sayfa animasyonu</span>
+        <small>{!feedback.animation?'Anında':matchMedia('(prefers-reduced-motion:reduce)').matches?'Sistem kapattı':'Kıvrılarak'}</small><i/>
+      </button>
       {([['haptic','Titreşim',Vibrate],['sound','Sayfa sesi',AudioLines]] as const).map(([k,l,I])=>
         <button key={k} role="switch" aria-checked={feedback[k]} onClick={()=>change({...feedback,[k]:!feedback[k]})}>
           <I size={16}/>{l}<i/>
@@ -25,7 +33,7 @@ export function ModeControls({mode,choose,feedback,change}:{mode:Mode;choose:(m:
   </>;
 }
 function feedback(){
-  const {haptic,sound}=read('turn',defaults);
+  const {haptic,sound}=turnPreferences();
   if(!(haptic||sound))return;
   void fetch('/page-turn?haptic='+Number(haptic)+'&sound='+Number(sound),{
     cache:'no-store',headers:{'X-Okur-Page':'1'}
@@ -35,12 +43,14 @@ type Spot={index:number;part:number;ratio:number;leaf?:number;size?:string;y?:nu
 const visits=new Map<string,Spot>();
 export function forgetVisit(key:string){ visits.delete(key); }
 declare global {interface Window { svsCover?:()=>boolean }}
-type Props={a:Article;cover?:ReactNode;settings:()=>void;children:ReactNode;mark?:ReactNode;title:string;size:number};
-export default function Magazine({a,cover,settings,children,mark,title,size}:Props){
+type Props={a:Article;cover?:ReactNode;settings:()=>void;contents:()=>void;animation:boolean;children:ReactNode;mark?:ReactNode;title:string;size:number};
+export default function Magazine({a,cover,settings,contents,animation,children,mark,title,size}:Props){
   const ref=useRef<HTMLDivElement>(null);
+  const animate=useRef(animation);
+  useLayoutEffect(()=>{animate.current=animation},[animation]);
   const location=useLocation();
   const home=!!cover;
-  const path=articlePath(a),issue=issueOf(a);
+  const path=articlePath(a);
   useLayoutEffect(()=>{
     const root=ref.current!;
     const get=(s:string)=>root.querySelector<HTMLElement>(s)!;
@@ -204,7 +214,8 @@ export default function Magazine({a,cover,settings,children,mark,title,size}:Pro
         if(!closed)reflow();
       }};
     }
-    const gesture=gestures(root,{start,jump:dir=>land(page+dir)});
+    const instant=()=>!animate.current || matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const gesture=gestures(root,{start,jump:dir=>land(page+dir),instant,contents});
     const go=(event:Event)=>{
       const target=(event.target as Element).closest<HTMLElement>('[data-turn],.cover .cta,.cover-image,.endnote button,.folio-home');
       if(!target || !root.contains(target))return;
@@ -241,7 +252,7 @@ export default function Magazine({a,cover,settings,children,mark,title,size}:Pro
     const observer=new ResizeObserver(reflow);
     observer.observe(windowBox);
     const warm=window.setTimeout(()=>{
-      if(!closed && !prepared && !animating && !matchMedia('(prefers-reduced-motion:reduce)').matches)
+      if(!closed && !prepared && !animating && !instant())
         prepared=snapshot(sheet);
     },500);
     const contentObserver=new MutationObserver(()=>{prepared=undefined;if(!animating)reflow()});
@@ -269,7 +280,7 @@ export default function Magazine({a,cover,settings,children,mark,title,size}:Pro
       observer.disconnect();contentObserver.disconnect();
       if(nav && home){nav.inert=false;nav.classList.remove('quiet','at-cover','turn-away')}
     };
-  },[location.key,location.hash,path,size,home]);
+  },[location.key,location.hash,path,size,home,contents]);
   return <div ref={ref} className={'folio '+(home?'folio-issue':'folio-article')} data-open={home?'false':'true'}>
     <div className="folio-jacket">{cover}</div>
     <div className="folio-sheet">
@@ -283,7 +294,7 @@ export default function Magazine({a,cover,settings,children,mark,title,size}:Pro
       </div>
       <div className="folio-foot">
         <button className="icon leaf-prev" aria-label="Önceki sayfa" data-turn="prev"><ChevronLeft size={20}/></button>
-        <Link className="folio-index" aria-label="İçindekiler" to={home?'/sayilar/?sayi='+issue:referencesPath(a)}><Rows3 size={18}/></Link>
+        <button className="folio-index" aria-label="İçindekiler" aria-haspopup="dialog" onClick={contents}><ListTree size={20}/></button>
         <label className="folio-track"><span><i className="folio-bar"/></span>
           <input type="range" min="1" max="1" aria-label="Sayfaya git" defaultValue="1"/>
         </label>

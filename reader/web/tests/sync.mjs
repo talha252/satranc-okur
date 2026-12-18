@@ -65,6 +65,21 @@ async function refresh() {
   await expect(p.locator('.story')).toHaveCount(1);
   await p.locator('.back-cover').tap();
   await expect(p.locator('#headline')).toContainText(first.title);
+  // The list starts on the selected issue. Search includes newer synced text.
+  await p.locator('#headline a').tap();
+  await p.locator('.contents-pull').tap();
+  const quick = p.locator('.quick-contents');
+  await expect(quick.locator('.quick-title a')).toContainText('Sayı 01');
+  await expect(quick.locator('[href="/yeni-yazi/"]')).toHaveCount(0);
+  await quick.locator('input').fill('Çatalörneği');
+  await expect(quick.locator('.quick-row')).toHaveCount(1);
+  await expect(quick.locator('.quick-row')).toContainText('Sayı 02');
+  await quick.locator('.quick-row').tap();
+  await expect(p.locator('.opening h1')).toHaveText(second.title);
+  await p.evaluate(() => window.svsBack());
+  await expect(p.locator('.opening h1')).toHaveText(first.title);
+  await p.evaluate(() => window.svsBack());
+  await expect(p.locator('#headline')).toContainText(first.title);
   await p.locator('.tabs a[href="/ara/"]').tap();
   await p.locator('.query input').fill('Çatalörneği');
   await expect(p.locator('.story-hit')).toHaveText(second.title);
@@ -78,10 +93,10 @@ async function refresh() {
   await expect(p.locator('.update-page')).toContainText('Otomatik güncelleme kapalı');
   await expect(p.locator('[href="satrancokur://install"]')).toHaveCount(0);
   await expect(p.locator('[href="satrancokur://configure"]')).toHaveCount(1);
-  state.app = {state:'ready', configured:true, checkedAt:1700000000000, version:'0.4.0'};
+  state.app = {state:'ready', configured:true, checkedAt:1700000000000, version:'0.5.1'};
   await notify(p);
   await expect(p.locator('[href="satrancokur://install"]')).toBeVisible();
-  await expect(p.locator('.update-page')).toContainText('0.4.0');
+  await expect(p.locator('.update-page')).toContainText('Sürüm 0.5.1 hazır.');
   for (const patch of [{unlisted:true}, {markdown:'<script>alert(1)</script>'},
       {markdown:'[Link](satrancokur://install)'}, {markdown:'![x](https://example.com/x.png)'}, {slug:'../bad'}]) {
     snapshot = {revision:'broken-'+JSON.stringify(patch), articles:[{...feature, ...patch}]};

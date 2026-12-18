@@ -1,14 +1,17 @@
-# Satranç Okur 0.4.0
+# Satranç Okur 0.5.0
 
-An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/). The app includes nine published entries, 13 linked book chapters and 57 offline boards. Install the signed APK over 0.3.1 using Android’s Update option. Uninstalling first clears your local bookmarks and reading position.
+An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/). The app includes nine published entries, 13 linked book chapters and 57 offline boards. Install the signed APK over 0.4.0 using Android’s Update option. Uninstalling first clears your local bookmarks and reading position.
 
 ## Start reading
 
 - **Dergi** opens the latest issue as a full-screen cover. Drag left across the photograph from near the lower right, starting a little inward from the edge. Hold to follow the fold, let go early to return it, or pull past roughly one third of the screen to finish. A quick flick also completes the turn. Swipe right to go back. **Oku** and the arrows also turn pages.
+- Swipe up on the **Dergi** cover or a page to open **İçindekiler**. The list button in the page footer opens it too. The current article has an open book icon. Other entries show the title, author, reading time and any saved progress. Tap an article to read it, then press Back to return to the previous page. Tap the current article, pull down on the handle or press Back to dismiss the list.
+- Search the archive by title, author or topic in this list. Clear the search to return to the current issue and the book chapters. The issue number opens the complete issue browser.
 - Use the bottom track to jump to a page. Page numbers are local to the article and reflow with the font size and screen dimensions. The upper left arrow returns to the cover. Tap the running title to open the article toolbar. Tap a printed diagram or a highlighted move to use its interactive board, then press Back to return to the page.
-- **Aa** switches between **Dergi** (pages), **Akış** (vertical scrolling) and **Analiz** (scrolling with a sticky board). In Analiz the board follows the current game and selected moves. Pin, flip or collapse it with its icons. Solve puzzles on their own boards.
-- **Aa → Titreşim** and **Aa → Sayfa sesi** switch the light haptic and paper sound independently. Both are enabled for the first turn. A canceled drag stays silent. Device haptic preferences and system sound settings take priority. Reduced motion skips the animated fold when the WebView reports that preference.
-- The list icon and issue number open **İçindekiler** with a selector once another issue is published. Tap **Devam** to resume reading or the knight to see the cover games.
+- **Aa** switches between **Dergi** (pages), **Akış** (vertical scrolling) and **Analiz** (scrolling with a sticky board). In Analiz the board follows the current game and selected moves. Pin, flip or collapse it with its icons. Solve puzzles on their own boards. In Akış and Analiz, tap or swipe up on the small list handle at the lower right of the text. Swiping the text itself scrolls as usual.
+- **Aa → Dergi → Sayfa animasyonu** is on by default. Switch it off for instant page changes with the same gestures and controls. The setting persists across restarts. Turning off the animation leaves sound and vibration unchanged.
+- **Aa → Titreşim** and **Aa → Sayfa sesi** switch the light haptic and paper sound independently. Both default to on. Upgrading preserves your existing choices. A canceled drag stays silent. Device haptic preferences and system sound settings take priority. Reduced motion skips the animated fold when the WebView reports that preference.
+- The cover grid and issue number open the full issue browser. Tap **Devam** to resume reading or the knight to see the cover games.
 - Tap the circular arrows on the cover or choose **Aa → Güncellemeler** to check the magazine status. **Şimdi denetle** starts a manual refresh. Magazine sync works with the APK update source switched off.
 
 ## Automatic content sync
@@ -21,7 +24,7 @@ A failed or incomplete fetch preserves the last complete text snapshot. Missing 
 
 ## APK updates and staging
 
-Publishing is off and no feed is configured. The sample in release/latest.json describes this signed binary. To reproduce local staging with both builds in the project folder, run `python3 local_release.py Satranc-Okur-0.4.0.apk --previous Satranc-Okur-0.3.1.apk --out stage-040`. The output must be a new directory. The tool verifies both signatures, package ID, certificate continuity and increasing version code. It stores a descriptor and matching APK together without uploading them. A rebuild can have a different checksum and requires its own descriptor.
+Publishing is off and no feed is configured. The sample in release/latest.json describes this signed binary. To reproduce local staging with both builds in the project folder, run `python3 local_release.py Satranc-Okur-0.5.0.apk --previous Satranc-Okur-0.4.0.apk --out stage-050`. The output must be a new directory. The tool verifies both signatures, package ID, certificate continuity and increasing version code. It stores a descriptor and matching APK together without uploading them. A rebuild can have a different checksum and requires its own descriptor.
 
 If you enable a trusted feed later, open the sliders in **Güncellemeler** and enter a full HTTPS URL for latest.json. It must be readable without login. The configured client checks daily on an unmetered network. Manual checks can use mobile data. Downloads are checked for length, SHA-256 digest, package ID, newer version and the installed signing certificate. Tap the install action to request Android confirmation. **Devre dışı bırak** clears the feed and staged APK.
 
@@ -92,13 +95,13 @@ The default build makes a personal test certificate in the builder’s private h
 
 ## Verification and limits
 
-Android v2/v3 signatures, alignment, manifest and packaged asset checks passed. The signing certificate SHA-256 is 1a50242eb31751d983f4032cfa5ae27671e52afff4065c8076b5e0123086b36f, identical to 0.3.1.
+Android v2/v3 signatures, alignment, manifest and packaged asset checks passed. The signing certificate SHA-256 is 1a50242eb31751d983f4032cfa5ae27671e52afff4065c8076b5e0123086b36f, identical to 0.4.0.
 
-Live Java refreshes returned nine published articles with 27 image references. A second issue was simulated. Chromium checked portrait and landscape opening screens, 22 reading pages, 57 boards and 79 player profiles. The upgrade test uses the previous web assets with the same browser storage. Set OLD_DIST to the extracted assets directory of 0.3.1 before running the navigation tests. Set OKUR_CATALOG to a synchronized catalog.json for the reader and navigation tests to exercise downloaded content.
+Earlier live Java checks returned nine published articles with 27 image references. A second issue was simulated. Chromium checked portrait and landscape opening screens, 22 reading pages, 57 boards and 79 player profiles. The upgrade test uses the previous web assets with the same browser storage. Set OLD_DIST to the extracted assets directory of 0.4.0 before running the navigation tests. Set OKUR_CATALOG to a synchronized catalog.json for the reader and navigation tests to exercise downloaded content.
 
-Run `python3 -B tests/test_release.py` from the root for staging checks. The signed integration case uses the 0.3.1 and 0.4.0 APKs in this folder or its parent. Run `python3 -B tests/check_native.py android-json.jar Satranc-Okur-0.4.0.apk` with an Android-compatible org.json JVM jar such as com.vaadin.external.google:android-json:0.0.20131108.vaadin1. This runs the archive, magazine and 84 offline updater checks. The web archive tests replay each bundled score and simulate native responses for paging, retry and lookups by position. Add `--live NEW_DIRECTORY` for an optional live test. The mock classes in tests/sim stay outside the APK.
+Run `python3 -B tests/test_release.py` from the root for staging checks. The signed integration case uses the 0.4.0 and 0.5.0 APKs in this folder or its parent. Run `python3 -B tests/check_native.py android-json.jar Satranc-Okur-0.5.0.apk` with an Android-compatible org.json JVM jar such as com.vaadin.external.google:android-json:0.0.20131108.vaadin1. This runs the archive, magazine and 84 offline updater checks. The web archive tests replay each bundled score and simulate native responses for paging, retry and lookups by position. Add `--live NEW_DIRECTORY` for an optional live test. The mock classes in tests/sim stay outside the APK.
 
-The new touch tests in web/tests/magazine.mjs exercise short and completed swipes, reversals, interruptions, feedback preferences and requests, page selection, rotation, reduced motion, switching modes and returning from a game. The study tests cover puzzles and board synchronization. The fold is a visual simulation with a reflected sheet, variable tilt, bowed edge, print showing through and moving light and shadow.
+The web/tests/quick-contents.mjs checks cover the article list, search, saved pages, instant turns, migrated settings, canceled gestures and scroll behavior. The touch tests in web/tests/magazine.mjs exercise short and completed swipes, reversals, interruptions, feedback preferences and requests, page selection, rotation, reduced motion, switching modes and returning from a game. The study tests cover puzzles and board synchronization. The fold is a visual simulation with a reflected sheet, variable tilt, bowed edge, print showing through and moving light and shadow.
 
 No physical device or emulator was used. Check page motion, sound balance, haptics, Android system bars, an unbundled archive lookup, manual refresh, scheduled jobs, document export and installer confirmation on a device. The installer requires a configured feed and approved higher version for a complete test. Nothing was published.
 

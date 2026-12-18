@@ -71,11 +71,14 @@ export function usePosition(remember: boolean, inlinePath?: string, paged=false,
       clearTimeout(updateTimer);
       updateTimer = window.setTimeout(capture, 130);
     };
+    const firstPage = !!inlinePath && spot?.leaf === 0;
     const restore = () => {
       if (!restoring) return;
       const elem = spot && blocks()?.[spot.index];
       const r = elem?.getBoundingClientRect();
-      const y = r ? window.scrollY + r.top + r.height * spot.part - 68 : (spot?.y ?? oldY);
+      const start = firstPage ? document.getElementById('yazi')?.getBoundingClientRect() : null;
+      const y = start ? window.scrollY + start.top :
+        r ? window.scrollY + r.top + r.height * spot.part - 68 : (spot?.y ?? oldY);
       window.scrollTo(0, Math.max(0, y));
       capture();
     };
@@ -87,7 +90,7 @@ export function usePosition(remember: boolean, inlinePath?: string, paged=false,
       capture();
     }
     window.scrollTo(0, 0);
-    if (!hash && (spot?.y || oldY)) {
+    if (!hash && (firstPage || spot?.y || oldY)) {
       restore();
       [70, 250, 600, 1150].forEach((ms) => pending.push(window.setTimeout(restore, ms)));
       pending.push(window.setTimeout(finish, 1200));

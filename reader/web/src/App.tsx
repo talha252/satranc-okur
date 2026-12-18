@@ -1,6 +1,7 @@
-import Magazine,{ModeControls,defaults,forgetVisit,type Mode} from './Magazine';
+import Magazine,{ModeControls,turnPreferences,forgetVisit,type Mode} from './Magazine';
+import QuickContents,{ContentsPull} from './QuickContents';
 import StudyDock from './StudyDock';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -248,7 +249,9 @@ function Resume({compact=false}: {compact?:boolean}) {
     </Link>
   );
 }
-function Cover({ shelf, settings, number,mode,size }: {mode:Mode;size:number;shelf: Shelf; settings: () => void; number: number }) {
+function Cover({ shelf, settings, number,mode,size,openContents,animation }: {
+  mode:Mode;size:number;shelf:Shelf;settings:()=>void;number:number;openContents:()=>void;animation:boolean
+}) {
   const { id, cover, issue } = edition(number);
   const path = articlePath(cover);
   const count = gamesFor(cover).length;
@@ -311,6 +314,7 @@ function Cover({ shelf, settings, number,mode,size }: {mode:Mode;size:number;she
         </div>
       </section>);
   if(mode==='magazine')return <Magazine key={path} a={cover} size={size} settings={settings}
+    contents={openContents} animation={animation}
     title={detailTitle(cover)} cover={front} mark={<Mark path={path} shelf={shelf}/>}>
     <Reading a={cover} print inline/>
   </Magazine>;
@@ -937,7 +941,7 @@ function About() {
     <div className="pad about-page">
       <Knight size={40} />
       <h1>Satranç Okur</h1>
-      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.4.0</p>
+      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.5.0</p>
       <p>
         Yazılar ve oyunlar çevrimdışı çalışır. Kayıtların ve okuma konumun bu cihazda kalır. Dış bağlantılar
         başka bir uygulamada açılır.
@@ -956,7 +960,9 @@ function About() {
 export default function App() {
   const { pathname, search,key:currentKey } = useLocation();
   const [mode,setMode]=useState(()=>read<Mode>('mode','magazine'));
-  const [feedback,setFeedback]=useState(()=>read('turn',defaults));
+  const [feedback,setFeedback]=useState(turnPreferences);
+  const [quick,setQuick]=useState(false);
+  const openContents=useCallback(()=>setQuick(true),[]);
   const number = Number(new URLSearchParams(search).get("sayi"));
   const page = pathname.endsWith('/') ? pathname : pathname + '/';
   const navigate = useNavigate();
@@ -978,6 +984,7 @@ export default function App() {
   const contents = page === '/sayilar/';
   const detail = !!a || !!author || !!player || !!directory || !!archive || updates || contents || page === '/hakkinda/';
   const paged=mode==='magazine' && (page==='/'|| (!!a && !m));
+  const currentStory=page==='/'?edition(number).cover:!m?a:undefined;
   const progress = usePosition(!!a && !m, page === '/' ? articlePath(edition(number).cover) : undefined,paged,mode);
   function chooseMode(value:Mode){
     if(value===mode)return;
@@ -1001,6 +1008,10 @@ export default function App() {
     },
   };
   function back() {
+    if (quick) {
+      setQuick(false);
+      return true;
+    }
     if (show) {
       showSettings(false);
       return true;
@@ -1063,6 +1074,7 @@ export default function App() {
   return (
     <div
       data-mode={mode}
+      data-curl={feedback.animation}
       className={'sk reader ' + (theme === 'night' ? '' : 'sk-light ') + theme}
       style={{ '--text': sizes[size] + 'px' } as CSSProperties}
     >
@@ -1113,7 +1125,8 @@ export default function App() {
               <div ref={progress} className="progress" />
             </div>
             {archive ? <Archive key={page} a={archive}/> : a ? (
-              paged?<Magazine key={page} a={a} settings={settings} size={size} title={detailTitle(a)}>
+              paged?<Magazine key={page} a={a} settings={settings} size={size} title={detailTitle(a)}
+                contents={openContents} animation={feedback.animation}>
                 <Reading a={a} print/>
               </Magazine>:<>
                 {!m && mode==='study' && <StudyDock key={'dock-'+page} a={a}/>}
@@ -1128,7 +1141,8 @@ export default function App() {
             )}
           </>
         ) : page === '/' ? (
-          <Cover shelf={shelf} settings={settings} number={number} mode={mode} size={size} />
+          <Cover shelf={shelf} settings={settings} number={number} mode={mode} size={size}
+            openContents={openContents} animation={feedback.animation}/>
         ) : page === '/yazarlar/' ? (
           <Directory settings={settings} />
         ) : tabs.some(([p]) => p === page) ? (
@@ -1147,6 +1161,8 @@ export default function App() {
           </div>
         )}
       </main>
+      {currentStory && !paged && <ContentsPull open={openContents} inline={page==='/'}/>}
+      {currentStory && quick && <QuickContents a={currentStory} inline={page==='/'} close={()=>setQuick(false)}/>}
       {!detail && (
         <nav className="tabs" aria-label="Gezinti">
           {tabs.map(([p, Icon, label]) => (
@@ -1192,9 +1208,6 @@ export default function App() {
               </button>
             </div>
             <ModeControls mode={mode} choose={chooseMode} feedback={feedback} change={v=>{save('turn',v);setFeedback(v)}}/>
-            <Link className="sync-settings" to="/guncellemeler/" onClick={() => showSettings(false)}>
-              Güncellemeler <ChevronRight size={17}/>
-            </Link>
             <div className="size-control">
               <button
                 className="icon"
@@ -1238,6 +1251,9 @@ export default function App() {
                 </button>
               ))}
             </div>
+            <Link className="sync-settings" to="/guncellemeler/" onClick={() => showSettings(false)}>
+              Güncellemeler <ChevronRight size={17}/>
+            </Link>
           </div>
         </dialog>
       )}

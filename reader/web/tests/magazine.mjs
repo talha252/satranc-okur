@@ -51,7 +51,7 @@ async function check(width,height){
   await tap('.leaf-next');await done(2);
   await tap('.folio-head .aa');
   const settings=p.locator('.settings');
-  await expect(settings.getByRole('switch',{checked:true})).toHaveCount(2);
+  await expect(settings.getByRole('switch',{checked:true})).toHaveCount(3);
   await settings.getByRole('switch',{name:'Sayfa sesi'}).tap();
   await tap('.settings button.paper');
   await tap('[aria-label="Kapat"]');
