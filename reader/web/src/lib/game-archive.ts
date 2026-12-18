@@ -14,6 +14,7 @@ export type Score = {
   source:string; result:string; chunks:string[]; ply:number; dateConflict:boolean; weight:number;
 };
 const referenceCache = new WeakMap<Article, Query[]>();
+const annotations = new WeakMap<Query,{header:string; moves:string; offset:number}>();
 const resultSet = ['1-0','0-1','1/2-1/2'];
 const hash = (text:string) => {
   let h=2166136261;
@@ -25,16 +26,58 @@ export function mentionsFor(a:Article): Query[] {
   if (referenceCache.has(a)) return referenceCache.get(a)!;
   const list = new Map<string,Query>();
   a.chunks.forEach((part,i) => {
-    if (!part.includes('-') && !/[–—−]| ile /.test(part)) return;
+    if (!part.includes('-') && !/[‐‑‒–—−]|\sile\s/.test(part)) return;
     for (const hit of detectMentions(part)) {
       const fen = a.chunks[i+1]?.match(/^\[FEN "([^"]+)"\]/)?.[1];
       const id='m-'+hash([hit.white,hit.black,hit.year,hit.result,hit.event,fen].join('|'));
-      if(!list.has(id)) list.set(id,{...hit, id, fen, diagram:!!fen});
+      if(!list.has(id)){
+        const q={...hit,id,fen,diagram:!!fen};
+        const header=a.chunks[i-1]||'';
+        if(!fen && /^\[Event "/.test(header))annotations.set(q,{header,moves:part,offset:hit.index});
+        list.set(id,q);
+      }
     }
   });
   const entries=[...list.values()];
   referenceCache.set(a, entries);
   return entries;
+}
+
+// Index entries may be opened before the article or its embedded boards ever
+// render. Walk just the requested PGN to the note, including nested sidelines.
+export function resolveMention(q:Query):Query {
+  const context=annotations.get(q);
+  if(!context)return q;
+  annotations.delete(q);
+  const {header,moves,offset}=context;
+  if(offset>100000)return q;
+  try {
+    const initial=new Chess(header.match(/\[FEN "([^"]+)"\]/)?.[1]).fen();
+    const lines=[{before:initial,fen:initial}];
+    let count=0;
+    for(const token of moves.matchAll(/\{[^}]*\}|\(|\)|[^\s(){}]+/g)){
+      if(token.index!>offset || ++count>2500)break;
+      const text=token[0],line=lines[lines.length-1];
+      if(text==='(')lines.push({before:line.before,fen:line.before});
+      else if(text===')'){
+        if(lines.length<=1)break;
+        lines.pop();
+      } else if(text.startsWith('{')){
+        if(token.index!+text.length>offset){
+          if(line.fen!==initial)q.fen=line.fen;
+          break;
+        }
+      } else {
+        const san=text.replace(/^\d+\.+/,'').replace(/\$\d+/g,'');
+        if(!san)continue;
+        const board=new Chess(line.fen);
+        board.move(san);
+        line.before=line.fen;
+        line.fen=board.fen();
+      }
+    }
+  } catch { /* Keep the original query if a magazine annotation is incomplete. */ }
+  return q;
 }
 
 function iso(text:string) {
@@ -49,6 +92,7 @@ function givenSurname(name:string) {
   if(name.includes(',')) return name.split(',')[0];
   if (/Al[- ]Khatib$/i.test(name)) return 'Al Khatib';
   if (/Garcia Palermo$/i.test(name)) return 'Garcia Palermo';
+  if (/Franco Ocampos?$/i.test(name)) return 'Franco Ocampos';
   return last(name);
 }
 export function queryForGame(chunks:string[], game:GameTarget): Query | null {
@@ -96,7 +140,8 @@ function stripNotes(body:string) {
   if(depth || comment) return '';
   return out.replace(/\$\d+|[!?]|\d+\.+/g,' ').trim().replace(/\s+/g,' ');
 }
-const normal = (name:string) => fold(name).replace(/\d+$/,'').replace(/\s+/g,' ').trim();
+const normal = (name:string) => fold(name).replace(/\d+$/,'').replace(/\s+/g,' ').trim()
+  .replace(/^gruenfeld$/, 'grunfeld').replace(/^franco ocampo$/, 'franco ocampos');
 function matches(name:string, player:string) {
   const n=normal(name);
   if(!n || n==='n n') return false;
@@ -154,7 +199,12 @@ export function parseScore(q:Query,pgn:string,source:string):Score|null {
       if(!/^[a-hKQRBNO1-8x=+#-]{2,10}$/.test(token)) return null;
       const san=chess.move(token,{strict:true}).san;
       output.push((i%2?'':(1+i/2)+'. ')+san);
-      if(q.fen && !ply && samePosition(chess.fen(),q.fen,q.diagram))ply=i+1;
+      if(q.fen && samePosition(chess.fen(),q.fen,q.diagram)){
+        // A repeated position can be the final move of a draw. Prefer the
+        // occurrence in the note if its move number and side are available.
+        const parts=q.fen.split(' ');
+        if(!ply || (!q.diagram && i+1===2*(Number(parts[5])-1)+(parts[1]==='b'?1:0)))ply=i+1;
+      }
     }
   } catch {return null;}
   const fullDate=iso(date);
@@ -170,7 +220,8 @@ export function parseScore(q:Query,pgn:string,source:string):Score|null {
 }
 export function shortlist(scores:Score[]):Score[] {
   const sorted=scores.slice().sort((a,b)=>b.weight-a.weight||a.date.localeCompare(b.date));
-  const unique=[...new Map(sorted.map(g=>[g.id,g])).values()];
+  const seen=new Set<string>();
+  const unique=sorted.filter(g=>!seen.has(g.id)&&seen.add(g.id));
   // An identical position or date outweighs the pair of names alone.
   if(unique.some(g=>g.ply)) return unique.filter(g=>g.ply);
   if(unique.some(g=>g.weight>=20)) return unique.filter(g=>g.weight>=20);

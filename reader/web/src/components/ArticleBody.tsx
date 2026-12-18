@@ -1,3 +1,4 @@
+import PrintScore,{PrintBoard} from '../PrintScore';
 import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -469,7 +470,7 @@ const citeNodes = (nodes: ReactNode[]): ReactNode[] => nodes.flatMap<ReactNode>(
 // Kaynak satırı satır içi Markdown/HTML alabilir: yabancı adlarda `<span lang="en">…</span>` büyük harfe çevirmede Türkçe İ yerine o dilin kuralını kullandırır.
 const CiteMd = ({ cite }: { cite: string }) => <>{cite.split(' · ').map((part, i) => <span key={i}>{i > 0 && <br />}<Markdown options={{ forceInline: true }}>{part}</Markdown></span>)}</>;
 
-function QuoteWithFigure({ chunk, ready }: { chunk: string; ready: boolean }) {
+function QuoteWithFigure({ chunk, ready,print=false }: { chunk: string; ready: boolean;print?:boolean }) {
   const blocks = chunk.split('\n').map((l) => l.replace(/^>\s?/, '')).join('\n').split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
   const last = blocks[blocks.length - 1] ?? '';
   const cite = /^[—–-]\s+\S/.test(last) ? last.replace(/^[—–-]\s+/, '') : null;
@@ -479,7 +480,7 @@ function QuoteWithFigure({ chunk, ready }: { chunk: string; ready: boolean }) {
       {body.map((b, k) => (IMG_CHUNK.test(b)
         ? <Figure key={k} chunk={b} />
         : FEN_BLOCK.test(b)
-        ? <FenBlock key={k} fen={b.match(FEN_BLOCK)![1]} crop={b.match(FEN_BLOCK)![2]} marks={b.match(FEN_BLOCK)![3]} ready={ready} />
+        ? print?<PrintBoard key={k} fen={b.match(FEN_BLOCK)![1]} crop={b.match(FEN_BLOCK)![2]} marks={b.match(FEN_BLOCK)![3]}/>:<FenBlock key={k} fen={b.match(FEN_BLOCK)![1]} crop={b.match(FEN_BLOCK)![2]} marks={b.match(FEN_BLOCK)![3]} ready={ready} />
         : <Markdown key={k} options={{ ...mdOptions, forceBlock: true }}>{b}</Markdown>))}
       {cite && <footer className="quote-cite f-mono">— <CiteMd cite={cite} /></footer>}
     </blockquote>
@@ -667,7 +668,7 @@ function gameMoves(chunks: string[], i: number): { moves: string; own: boolean }
   return { moves: next, own: true };
 }
 
-export default function ArticleBody({ chunks: source, slug, analysis }: { chunks: string[]; slug?: string; analysis?: GameTarget }) {
+export default function ArticleBody({ chunks: source, slug, analysis, print=false }: { print?:boolean;chunks: string[]; slug?: string; analysis?: GameTarget }) {
   const chunks = useMemo(() => linkAnnotations(source, slug), [source, slug]);
   const targets = useMemo(() => slug ? analysisGames(chunks) : [], [chunks, slug]);
   const {hash,key: pageKey} = useLocation();
@@ -676,7 +677,7 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
   // board view to a study, without changing the source IDs or PGN.
   const bookStudy = !!analysis && !!slug?.startsWith('satranca-ilk-adim/');
   const hasStudy = analysis ? bookStudy || STUDY_TAG.test(chunks[analysis.at]) : chunks.some((c) => STUDY_TAG.test(c));
-  const cp = useChessPublica(hasGames, { study: hasStudy });
+  const cp = useChessPublica(hasGames && !print, { study: hasStudy });
   // ChessPublica yüklenemezse eski düz metin görünümüne düşülür.
   const useFallback = import.meta.env.SSR || cp === 'error';
   const games = gameToc(chunks);
@@ -689,6 +690,7 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
   const scrollToGame = (id: string, smooth: boolean, fallback?: string) => {
     cancel();
     const find = () => document.getElementById(id) ?? (fallback ? document.getElementById(fallback) : null);
+    if(print){const el=find();if(el)el.dispatchEvent(new CustomEvent('folio-target',{bubbles:true,detail:el}));return;}
     const go = (behavior: ScrollBehavior) => find()?.scrollIntoView({ behavior, block: 'start' });
     go(smooth ? 'smooth' : 'auto');
     pending.current = [900, 1800].map((ms) =>
@@ -742,7 +744,7 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
 
   // A direct URL, an in-page annotation and history navigation share one handler.
   useEffect(() => {
-    if (cp !== 'ready' && cp !== 'error') return;
+    if (print || (cp !== 'ready' && cp !== 'error')) return;
     let stopMove: (() => void) | undefined;
     const stop = () => { cancel(); stopMove?.(); };
     const jump = () => {
@@ -867,6 +869,12 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
       const canSeek = !locked && (bookStudy || item.watch || PLAYER_TAG.test(c));
       const target = targets.find(g => g.key === item.key);
       const analysisPath = slug && target && !analysis ? gamePath(slug,target.id):undefined;
+      if(print){
+        out.push(<PrintScore key={i} header={c} moves={moves} id={item.id} slug={slug}
+          replayOnly={!own} path={analysisPath} canSeek={!locked && !!(target?.watch || slug?.startsWith('satranca-ilk-adim/') || canSeek)}/>);
+        if(own)i++;
+        continue;
+      }
       const links = slug && target && <GameLinks path={gamePath(slug, target.id)} standalone={!!analysis}
         label={item.players} moves={canSeek && target.id === item.id} />;
       const game = useFallback
@@ -943,13 +951,13 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
     } else if (FEN_ROW.test(c)) {
       out.push(
         <div key={i} className="art-fen-row">
-          {c.split('\n').map((l, k) => { const m = l.match(FEN_BLOCK)!; return <FenBlock key={k} fen={m[1]} crop={m[2]} ready={cp === 'ready'} />; })}
+          {c.split('\n').map((l, k) => { const m = l.match(FEN_BLOCK)!; return print?<PrintBoard key={k} fen={m[1]} crop={m[2]}/>:<FenBlock key={k} fen={m[1]} crop={m[2]} ready={cp === 'ready'} />; })}
         </div>,
       );
       if (FEN_CAPTION.test(chunks[i + 1]?.trim() ?? '')) out.push(<DiagramCaption key={`cap${i}`} text={chunks[++i].trim()} />);
     } else if (FEN_BLOCK.test(c)) {
       const m = c.match(FEN_BLOCK)!;
-      out.push(<FenBlock key={i} fen={m[1]} crop={m[2]} marks={m[3]} ready={cp === 'ready'} />);
+      out.push(print?<PrintBoard key={i} fen={m[1]} crop={m[2]} marks={m[3]}/>:<FenBlock key={i} fen={m[1]} crop={m[2]} marks={m[3]} ready={cp === 'ready'} />);
       if (FEN_CAPTION.test(chunks[i + 1]?.trim() ?? '')) out.push(<DiagramCaption key={`cap${i}`} text={chunks[++i].trim()} />);
     } else if (CHAPTER_NAV.test(c)) {
       out.push(<ChapterNav key={i} text={c} />);
@@ -967,7 +975,7 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
         </pre>,
       );
     } else if (c.startsWith('>') && /^>\s*(!\[|\[FEN\s)/m.test(c)) {
-      out.push(<QuoteWithFigure key={i} chunk={c} ready={cp === 'ready'} />);
+      out.push(<QuoteWithFigure print={print} key={i} chunk={c} ready={cp === 'ready'} />);
     } else if (isFigRow(c)) {
       out.push(<FigureRow key={i} chunk={c} />);
     } else if (IMG_CHUNK.test(c)) {
@@ -990,7 +998,7 @@ export default function ArticleBody({ chunks: source, slug, analysis }: { chunks
     }
   }
   // A replay of the same game appears once in the index. The order follows the prose.
-  if (slug && !analysis && targets.length > 1 && !chunks.some(c => MATCH_PICKER.test(c.trim()))) out.unshift(
+  if (slug && !print && !analysis && targets.length > 1 && !chunks.some(c => MATCH_PICKER.test(c.trim()))) out.unshift(
     <details key="games" className="game-index">
       <summary>Yazıdaki oyunlar ({targets.length})</summary>
       <ol>{targets.map(g => (

@@ -3,6 +3,8 @@ import { expect } from '@playwright/test';
 import { createServer } from 'vite';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { splitChunks } from '../src/lib/split-chunks.js';
+import { analysisGames } from '../src/lib/game-targets.js';
 
 const cover = 'mar-del-plata-1982-jan-timman-ve-bir-zaferin-anatomisi';
 const article = 'at-ve-fil-satrancta-at-mi-daha-degerli-yoksa-fil-mi';
@@ -19,9 +21,9 @@ const ready = async p => {
 async function verifyScores(){
   const server=await createServer({configFile:false,optimizeDeps:{noDiscovery:true,include:[]},server:{middlewareMode:true,watch:null},appType:'custom'});
   try {
-    const {parseScore,shortlist,fromPlayer}=await server.ssrLoadModule('/src/lib/game-archive.ts');
+    const {parseScore,shortlist,fromPlayer,mentionsFor,resolveMention,queryForGame,bundled}=await server.ssrLoadModule('/src/lib/game-archive.ts');
     const records=JSON.parse(fs.readFileSync(new URL('../src/data/archive-scores.json',import.meta.url)));
-    assert.equal(records.length,27);
+    assert.equal(records.length,56);
     const unique=new Set();
     for (const {pgn,source} of records) {
       const q={white:pgn.match(/\[White "([^,"]+)/)[1],black:pgn.match(/\[Black "([^,"]+)/)[1]};
@@ -34,13 +36,29 @@ async function verifyScores(){
       assert.match(source,/^https:\/\/(historicchessgames\.com|lichess\.org|explorer\.lichess\.org|www\.pgnmentor\.com)\//);
     }
     assert.equal(unique.size,records.length);
+    const root=new URL('../src/content/',import.meta.url);
+    const pages=fs.readdirSync(root,{recursive:true}).filter(n=>n.endsWith('.md')).map(name=>
+      ({name,chunks:splitChunks(fs.readFileSync(new URL(name,root),'utf8'))}));
+    const refs=pages.flatMap(a=>mentionsFor(a)).map(resolveMention);
+    assert.equal(refs.length,44);
+    const forWhite=name=>shortlist(bundled(refs.find(q=>q.white===name)));
+    assert.equal(refs.filter(q=>shortlist(bundled(q)).length).length,30);
+    assert.equal(forWhite('Kasparov')[0].ply,23);
+    assert.equal(forWhite('Karpov')[0].ply,30);
+    assert.equal(forWhite('Carlsen')[0].site,'Bilbao ESP');
+    assert.equal(forWhite('Spielmann')[0].ply,42);
+    assert.equal(forWhite('Doğan').length,0);
+    const timman=pages.find(a=>a.name==='mar-del-plata-1982.md');
+    const scores=analysisGames(timman.chunks).map(g=>shortlist(bundled(queryForGame(timman.chunks,g))));
+    assert.equal(scores.length,13);
+    assert.ok(scores.every(s=>s.length===1 && s[0].ply>0 && s[0].site==='Mar del Plata'));
     const q={white:'Alpha',black:'Beta',year:2025};
     const sample='[Event "Test"]\n[White "Alpha"]\n[Black "Beta"]\n[Date "2025.01.01"]\n[Result "1-0"]\n\n1.e4 {<img onerror=alert(1)>} e5 (1... c5) 2.Nf3 1-0';
     assert.equal(parseScore(q,sample,'').chunks[1],'1. e4 e5 2. Nf3 1-0');
     for(const bad of ['Qxg8','<script>','e9','{','(','Nf3 1-0 0-1'])assert.equal(parseScore(q,sample.replace('Nf3',bad),''),null);
     assert.equal(shortlist([parseScore({...q,date:'2025.03.01'},sample,'')]).length,0);
     assert.equal((await fromPlayer(q,sample,'../path',new AbortController().signal)).length,0);
-    console.log('All 27 archive scores replayed. Invalid moves, wrong year, duplicates and third-party markup checked.');
+    console.log('56 archive scores replayed, 30 citations and all 13 cover games matched. Invalid moves, wrong year, duplicates and markup checked.');
   } finally {await server.close();}
 }
 async function reader(width){
@@ -89,24 +107,37 @@ async function reader(width){
   await expect(p.locator('.archive-credit')).toHaveAttribute('href',/masters\/pgn\/rgbmOh0F/);
   await p.goto(archive('karlsruhe-ve-yol-ayrimlari'));
   await row(p,'Carlsen').tap();
-  await expect(cards).toHaveCount(4);
+  await ready(p);
+  await expect(p.locator('.match-head')).toContainText('Bilbao');
+  await p.goto(archive(article));
+  await row(p,'Kasparov').tap();
+  await ready(p);
+  await expect(p.locator('.match-head')).toContainText('Vilnius');
+  await expect(p.locator('.archive-outcome')).toContainText('Konum eşleşti');
   await fit(p);
   await p.close();
-  console.log(width+'px • chapter diagram, annotation, named event, four results');
+  console.log(width+'px • diagram, annotation, named event, exact archive positions');
+}
+// Separate fixtures from bundled historical records so only these lookups use
+// the network simulation, even as more real scores become available offline.
+async function fixture(p,slug,markdown){
+  const articles=[{id:'kapak',slug,markdown,title:'Test',issue:1,date:'2026',author:'Test'}];
+  await p.route('**/reader-catalog.json',r=>r.fulfill({json:{revision:'archive-test',articles}}));
 }
 async function simulatedMasters(){
   const p=await phone(390,800);
   // Mar del Plata, round 5. Synthetic record ID and abbreviated PGN for transport tests.
   const score='[Event "Mar del Plata"]\n[Site "Mar del Plata"]\n[Date "1982.02.13"]\n[White "Karpov, Anatoly"]\n[Black "Timman, Jan"]\n[Result "0-1"]\n\n1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 d6 6.g4 h6 7.Rg1 Be7 8.Be3 Nc6 9.Be2 a6 10.Qd2 Nxd4 11.Qxd4 e5 0-1';
+  await fixture(p,cover,score.replace('[Date "1982.', '[Round "5"]\n[Date "1981.'));
   const paths=[];
   await p.route('**/archive-data/**',async r=>{
     const req=r.request(), url=new URL(req.url());
     paths.push([url,req.headers()['x-okur-archive']]);
     if(url.pathname==='/archive-data/masters')return r.fulfill({json:[
-      {year:1982,white:'Karpov',black:'Others',id:'SkipThis'},
-      {year:1982,white:'Karpov, Anatoly',black:'Timman, Jan',id:'Test1982'}
+      {year:1981,white:'Karpov',black:'Others',id:'SkipThis'},
+      {year:1981,white:'Karpov, Anatoly',black:'Timman, Jan',id:'Test1982'}
     ]});
-    return r.fulfill({contentType:'text/plain',body:score});
+    return r.fulfill({contentType:'text/plain',body:score.replace('1982.', '1981.')});
   });
   await p.goto(origin+'/oyun/'+cover+'/oyun-5/');
   await p.locator('.match-archive').tap();
@@ -114,12 +145,13 @@ async function simulatedMasters(){
   await expect(p.locator('.archive-outcome')).toContainText('Konum eşleşti');
   assert.deepEqual(paths.map(([u,h])=>[u.pathname,h]),[['/archive-data/masters','1'],['/archive-data/score/Test1982','1']]);
   assert.deepEqual([...paths[0][0].searchParams.keys()],['fen','year']);
-  assert.equal(paths[0][0].searchParams.get('year'),'1982');
+  assert.equal(paths[0][0].searchParams.get('year'),'1981');
   await p.close();
   console.log('Position and year lookup, player name filter, move validation and board passed.');
 }
 async function simulatedArchive(){
   const p=await phone(360,800);
+  await fixture(p,article,'Kasparov – Smyslov, 1-0, Test 1984.\n\nLasker – Chigorin, Test 1894.');
   // Deliberately synthetic search response. Never included in the installation.
   const hits = Array.from({length:6},(_,i)=>
     '[Event "Test"]\n[Site "Fixture"]\n[White "Kasparov"]\n[Black "Smyslov"]\n[Round "'+(i+1)+'"]\n[Date "1984.01.0'+(i+1)+'"]\n[Result "1-0"]\n\n1. '+['e4','d4','Nf3','c4','b3','a4'][i]+' d5 1-0').join('\n\n');

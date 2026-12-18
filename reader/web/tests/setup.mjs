@@ -9,7 +9,7 @@ export const browser = await chromium.launch({
   args: ['--disable-dev-shm-usage', '--font-render-hinting=none'],
 });
 export const errors = new Set();
-export async function phone(width = 390, height = 844) {
+export async function phone(width = 390, height = 844, mode = 'scroll') {
   const page = await browser.newPage({
     isMobile: true,
     hasTouch: true,
@@ -17,6 +17,10 @@ export async function phone(width = 390, height = 844) {
     viewport: { width, height },
     deviceScaleFactor: 1,
   });
+  // Existing scroll and navigation checks exercise continuous reading explicitly.
+  if(mode!=='default')await page.addInitScript(value=>{
+    if(!localStorage.getItem('svs1.mode'))localStorage.setItem('svs1.mode', JSON.stringify(value));
+  },mode);
   page.on('pageerror', (e) => errors.add(e.message));
   page.on('console', (m) => {
     if (m.type() === 'error') errors.add(m.text().slice(0, 250));

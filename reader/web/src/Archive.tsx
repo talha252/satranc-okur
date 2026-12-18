@@ -3,7 +3,7 @@ import {Link, useLocation, useNavigate} from 'react-router-dom';
 import {ArrowUpRight, BookOpen, Check, ChevronRight, Database, Search, RotateCcw, List, Share2} from 'lucide-react';
 import {articlePath, type Article} from './data/articles';
 import {archivePath, bundled, fromPlayer, mentionsFor, parseScore, playerKeys, queryForGame,
-  samePlayers, shortlist, type Query, type Score} from './lib/game-archive';
+  resolveMention, samePlayers, shortlist, type Query, type Score} from './lib/game-archive';
 import {gamesFor} from './catalog';
 import {analysisGames} from './lib/game-targets';
 import ArticleBody from './components/ArticleBody';
@@ -86,18 +86,21 @@ function Board({a,record,query,choices}:{a:Article;record:Score;query:Query;choi
   const navigate=useNavigate();
   const fromList=useLocation().state?.fromList;
   const source=origin(record);
+  const turnMismatch=query.diagram && record.ply>0 &&
+    query.fen?.split(' ')[1] !== (record.ply%2 ? 'b' : 'w');
   return <article className="reading analysis-page archive-study">
     <header className="match-head">
       <div className="small-label">{detail(record)}</div>
       <h1>{record.white} <em>–</em> {record.black}</h1>
       <div className="archive-outcome">
         <strong>{outcome(record)}</strong>
-        {record.ply>0 && <span><Check size={15}/>Konum eşleşti</span>}
+        {record.ply>0 && <span><Check size={15}/>{turnMismatch?'Taş dizilimi eşleşti':'Konum eşleşti'}</span>}
         {choices&& <Link to={backTo} replace onClick={event=>{
           if(fromList && history.state?.idx>0){event.preventDefault();navigate(-1);}
         }}><List size={16}/>Diğer oyunlar</Link>}
       </div>
       {record.dateConflict && <p className="archive-note">Yazıda {day(query.date)}, arşivde {day(record.date)}. Konum aynı.</p>}
+      {turnMismatch && <p className="archive-note">Diyagramdaki hamle sırası farklı. Arşiv kaydında sıra {record.ply%2?'Siyahta':'Beyazda'}.</p>}
       <div className="game-actions">
         <Link to={articlePath(a)}><BookOpen size={15}/>{a.unlisted?'Bölüm':'Yazı'}</Link>
         <a href={record.source}>Kaynak <ArrowUpRight size={15}/></a><PositionLink/>
@@ -137,8 +140,8 @@ function Lookup({a,query:q}:{a:Article;query:Query}){
     return ()=>signal.abort();
   },[key,retry]);
   const [page,setPage]=useState(0);
-  const definite=items.length===1 && (!!items[0].ply ||
-    (!!q.year && !q.fen && items[0].weight>=5 && !q.unordered) || items[0].weight>=20);
+  const definite=items.length===1 && (!!items[0].ply || (!q.fen &&
+    ((!!q.year && items[0].weight>=5 && !q.unordered) || items[0].weight>=20)));
   const selected=id?items.find(g=>g.id===id):definite?items[0]:null;
   if(selected)return <Board a={a} query={q} record={selected} choices={!definite}/>;
   const shown=items.slice(page*4,page*4+4);
@@ -178,7 +181,7 @@ export default function Archive({a}:{a:Article}){
   const id=new URLSearchParams(location.search).get('ref');
   const query=useMemo(()=>{
     const mention=mentionsFor(a).find(q=>q.id===id);
-    if(mention)return mention;
+    if(mention)return resolveMention(mention);
     const game=gamesFor(a).find(m=>m.game.id===id);
     return game?queryForGame(a.chunks,game.game):null;
   },[a,id]);

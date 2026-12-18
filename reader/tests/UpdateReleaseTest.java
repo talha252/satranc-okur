@@ -22,7 +22,7 @@ public class UpdateReleaseTest {
         throw new AssertionError("unexpected success " + (count+1));
     }
     private static UpdateRelease change(int index, Object value) {
-        Object[] args = {ID,4,"0.4.0","Satranc-Okur-4.apk",HASH,3L};
+        Object[] args = {ID,5,"0.4.0","Satranc-Okur-5.apk",HASH,3L};
         args[index] = value;
         return new UpdateRelease(ID,FEED,args[0],args[1],args[2],args[3],args[4],args[5]);
     }
@@ -49,19 +49,19 @@ public class UpdateReleaseTest {
     }
     public static void main(String[] args) throws Exception {
         UpdateRelease r = change(4,HASH.toUpperCase());
-        assertTrue(r.apk.equals(URI.create("https://example.invalid/release/Satranc-Okur-4.apk")));
-        assertTrue(r.code == 4 && r.version.equals("0.4.0") && r.size == 3 && r.digest.equals(HASH));
-        assertTrue(change(3,"https://cdn.example.invalid/apks/4.apk").apk.getHost().equals("cdn.example.invalid"));
+        assertTrue(r.apk.equals(URI.create("https://example.invalid/release/Satranc-Okur-5.apk")));
+        assertTrue(r.code == 5 && r.version.equals("0.4.0") && r.size == 3 && r.digest.equals(HASH));
+        assertTrue(change(3,"https://cdn.example.invalid/apks/5.apk").apk.getHost().equals("cdn.example.invalid"));
         for (String address : new String[]{"http://example.invalid","file:///tmp/test","https:user", "https://user:pw@host.com/file","https://host.com/file#a","https://host.com:0/a","https://host.com:65536/a","https://host.com/"+"a".repeat(4096)})
             reject(()->UpdateRelease.secure(URI.create(address)));
         reject(()->change(0,"app.satrancvs.oku"));
-        reject(()->change(1,4.0));
+        reject(()->change(1,5.0));
         reject(()->change(1,0));
         reject(()->change(1,-1));
-        reject(()->change(1,"4"));
+        reject(()->change(1,"5"));
         reject(()->change(2," 0.4"));
         reject(()->change(2,"<invalid>"));
-        reject(()->change(3,"http://site.invalid/4.apk"));
+        reject(()->change(3,"http://site.invalid/5.apk"));
         reject(()->change(3,""));
         reject(()->change(3,null));
         reject(()->change(4,HASH.substring(1)));
@@ -107,7 +107,7 @@ public class UpdateReleaseTest {
         try {
             status = 200;
             body = Files.readAllBytes(Paths.get(args[0]));
-            UpdateRelease full = new UpdateRelease(ID, FEED, ID, 4, "0.3.1", "4.apk", args[1], body.length);
+            UpdateRelease full = new UpdateRelease(ID, FEED, ID, 5, "0.4.0", "5.apk", args[1], body.length);
             full.download(dest);
             assertTrue(Arrays.equals(Files.readAllBytes(dest.toPath()),body));
             body[body.length-1]^=1;

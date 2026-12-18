@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.DisplayCutout;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsetsController;
@@ -46,6 +47,8 @@ public final class MainActivity extends Activity {
     private static final int MAX_PGN_BYTES = 200 * 1024;
     private byte[] pendingPgn;
     private WebView reader;
+    private PageFeedback feedback;
+    private String sentInsets;
     private boolean awaitingBack;
     private boolean immersive;
     private int cutoutMode;
@@ -60,6 +63,13 @@ public final class MainActivity extends Activity {
         // On API 26–29 the decor already fits the system bars and adjustResize handles the IME.
         if (Build.VERSION.SDK_INT >= 30) fitInsets(root);
         reader = new WebView(this);
+        feedback = new PageFeedback(this, R.raw.page_turn);
+        if (Build.VERSION.SDK_INT == 28 || Build.VERSION.SDK_INT == 29) {
+            reader.setOnApplyWindowInsetsListener((v, wi) -> {
+                publishInsets(wi);
+                return v.onApplyWindowInsets(wi);
+            });
+        }
         reader.setBackgroundColor(getColor(R.color.night));
         root.addView(reader, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         setContentView(root);
@@ -135,8 +145,38 @@ public final class MainActivity extends Activity {
                     | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
             if (immersive) v.setPadding(0, 0, 0, wi.getInsets(WindowInsets.Type.ime()).bottom);
             else v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            publishInsets(wi);
             return WindowInsets.CONSUMED;
         });
+    }
+
+    // Preserve the full-bleed artwork. Only controls and text need to steer
+    // clear of a camera cutout and the bottom gesture strip on immersive pages.
+    @SuppressWarnings("deprecation")
+    private void publishInsets(WindowInsets wi) {
+        if (reader == null || wi == null || reader.getUrl() == null
+                || !isLocal(Uri.parse(reader.getUrl()))) return;
+        int top = 0, bottom = 0, left = 0, right = 0;
+        if (immersive && Build.VERSION.SDK_INT >= 28) {
+            DisplayCutout cutout = wi.getDisplayCutout();
+            if (cutout != null) {
+                top = cutout.getSafeInsetTop();
+                bottom = cutout.getSafeInsetBottom();
+                left = cutout.getSafeInsetLeft();
+                right = cutout.getSafeInsetRight();
+            }
+            if (Build.VERSION.SDK_INT >= 29)
+                bottom = Math.max(bottom, wi.getMandatorySystemGestureInsets().bottom);
+        }
+        float d = getResources().getDisplayMetrics().density;
+        String values = (int) Math.ceil(top / d) + "," + (int) Math.ceil(right / d)
+                + "," + (int) Math.ceil(bottom / d) + "," + (int) Math.ceil(left / d);
+        if (values.equals(sentInsets)) return;
+        sentInsets = values;
+        reader.evaluateJavascript("(function(){var root=document.documentElement;if(!root)return;"
+                + "var v=[" + values + "];['top','right','bottom','left'].forEach(function(side,i){"
+                + "root.style.setProperty('--okur-inset-'+side,v[i]+'px')});"
+                + "window.dispatchEvent(new Event('okur-insets'))})()", null);
     }
 
     @TargetApi(33)
@@ -166,6 +206,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (removeBackCallback != null) removeBackCallback.run();
+        if (feedback != null) feedback.release();
         if (reader != null) {
             ((ViewGroup) reader.getParent()).removeView(reader);
             reader.destroy();
@@ -242,6 +283,8 @@ public final class MainActivity extends Activity {
         }
         @Override public void onPageFinished(WebView view, String url) {
             adjustScreen(url);
+            sentInsets = null;
+            publishInsets(view.getRootWindowInsets());
         }
         @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             Uri url = request.getUrl();
@@ -301,6 +344,18 @@ public final class MainActivity extends Activity {
                 return missing();
             for (String segment : path.split("/")) {
                 if (segment.equals(".") || segment.equals("..")) return missing();
+            }
+            if (path.equals("/page-turn")) {
+                int flags = PageFeedback.flags(request.isForMainFrame(),
+                        request.getRequestHeaders(), url.getEncodedQuery());
+                if (flags < 0) return missing();
+                if (flags != 0) runOnUiThread(() -> {
+                    if (reader == null || reader != view || reader.getUrl() == null
+                            || !isLocal(Uri.parse(reader.getUrl()))) return;
+                    feedback.play(reader, flags);
+                });
+                return new WebResourceResponse("text/plain", "UTF-8", 204, "No Content",
+                        Collections.singletonMap("Cache-Control", "no-store"), new ByteArrayInputStream(new byte[0]));
             }
             if (path.startsWith("/archive-data/")) return ArchiveRequests.handle(MainActivity.this, request);
             String file = path.substring(1);

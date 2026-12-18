@@ -1,10 +1,13 @@
-# Satranç Okur 0.3.1
+# Satranç Okur 0.4.0
 
-An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/). The app includes nine published entries, 13 linked book chapters and 57 offline boards. Install the signed APK over 0.3.0 using Android’s Update option. Uninstalling first clears your local bookmarks and reading position.
+An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/). The app includes nine published entries, 13 linked book chapters and 57 offline boards. Install the signed APK over 0.3.1 using Android’s Update option. Uninstalling first clears your local bookmarks and reading position.
 
 ## Start reading
 
-- **Dergi** opens the latest issue as a full-screen cover. Swipe up to read or tap **Oku**. The bottom navigation hides as you read. Scroll up to bring it back. Tap the headline for the full article toolbar.
+- **Dergi** opens the latest issue as a full-screen cover. Drag left across the photograph from near the lower right, starting a little inward from the edge. Hold to follow the fold, let go early to return it, or pull past roughly one third of the screen to finish. A quick flick also completes the turn. Swipe right to go back. **Oku** and the arrows also turn pages.
+- Use the bottom track to jump to a page. Page numbers are local to the article and reflow with the font size and screen dimensions. The upper left arrow returns to the cover. Tap the running title to open the article toolbar. Tap a printed diagram or a highlighted move to use its interactive board, then press Back to return to the page.
+- **Aa** switches between **Dergi** (pages), **Akış** (vertical scrolling) and **Analiz** (scrolling with a sticky board). In Analiz the board follows the current game and selected moves. Pin, flip or collapse it with its icons. Solve puzzles on their own boards.
+- **Aa → Titreşim** and **Aa → Sayfa sesi** switch the light haptic and paper sound independently. Both are enabled for the first turn. A canceled drag stays silent. Device haptic preferences and system sound settings take priority. Reduced motion skips the animated fold when the WebView reports that preference.
 - The list icon and issue number open **İçindekiler** with a selector once another issue is published. Tap **Devam** to resume reading or the knight to see the cover games.
 - Tap the circular arrows on the cover or choose **Aa → Güncellemeler** to check the magazine status. **Şimdi denetle** starts a manual refresh. Magazine sync works with the APK update source switched off.
 
@@ -18,7 +21,7 @@ A failed or incomplete fetch preserves the last complete text snapshot. Missing 
 
 ## APK updates and staging
 
-Publishing is off and no feed is configured. The sample in release/latest.json describes this signed binary. To reproduce local staging with both builds in the project folder, run `python3 local_release.py Satranc-Okur-0.3.1.apk --previous Satranc-Okur-0.3.0.apk --out stage-031`. The output must be a new directory. The tool verifies both signatures, package ID, certificate continuity and increasing version code. It stores a descriptor and matching APK together without uploading them. A rebuild can have a different checksum and requires its own descriptor.
+Publishing is off and no feed is configured. The sample in release/latest.json describes this signed binary. To reproduce local staging with both builds in the project folder, run `python3 local_release.py Satranc-Okur-0.4.0.apk --previous Satranc-Okur-0.3.1.apk --out stage-040`. The output must be a new directory. The tool verifies both signatures, package ID, certificate continuity and increasing version code. It stores a descriptor and matching APK together without uploading them. A rebuild can have a different checksum and requires its own descriptor.
 
 If you enable a trusted feed later, open the sliders in **Güncellemeler** and enter a full HTTPS URL for latest.json. It must be readable without login. The configured client checks daily on an unmetered network. Manual checks can use mobile data. Downloads are checked for length, SHA-256 digest, package ID, newer version and the installed signing certificate. Tap the install action to request Android confirmation. **Devre dışı bırak** clears the feed and staged APK.
 
@@ -29,7 +32,7 @@ If you enable a trusted feed later, open the sliders in **Güncellemeler** and e
 3. Try **Satranca İlk Adım** chapter 7 and tap **Grischuk** to open the position shown in the book. On the cover article's **Arşiv** tab, **Karpov – Timman** leads to Plovdiv 1983. The main story covers Mar del Plata 1982.
 4. The board opens inside the reader. **Kaynak** opens a cited page, player collection or PGN download. **Lichess** opens the currently displayed position. These external actions need internet access.
 
-The reader detects 44 candidate references in the current issue and book, including PGN comments. The same detection runs for new material. There are 27 bundled archive scores. Of these, 23 provide offline choices for 19 mentions, and four relate to games already annotated in the issue. Multiple games can fit a single mention. Existing study boards remain available.
+The reader detects 44 candidate references in the current issue and book, including PGN comments. The same detection runs for new material. There are 56 bundled archive scores. They cover 30 of the 44 references, including 23 of 24 in the magazine and seven of 20 in the book. All 13 annotated cover games have a matching full score. Multiple games can fit a single mention. Existing study boards remain available.
 
 On demand, the reader tries a bundled score first. For unbundled references it can query [Lichess Masters](https://explorer.lichess.org/masters) by position and year, then search up to two known [PGN Mentor](https://www.pgnmentor.com/files.html) player collections. A request sends a position and year or an individual record ID to Lichess, or a player archive name to PGN Mentor. No article text or reading history is sent. Player files are cached locally for seven days with a 48 MiB limit. Cached data may also be used after a network failure.
 
@@ -62,6 +65,9 @@ Preferences, bookmarks and history stay on the device. Content checks contact th
 |---|---|
 | android | Platform Java host, Android manifest, adaptive icon and theme |
 | web/src/Archive.tsx, web/src/lib/game-archive.ts, mentions.ts and mention-links.ts | Inline references, scoring, candidate selection and board |
+| web/src/Magazine.tsx, web/src/magazine.css and web/src/lib/page-turn.ts | Page layout, progress, gestures, and projected page fold |
+| web/src/PrintScore.tsx and web/src/StudyDock.tsx | Printed move links, diagrams and the pinned study board |
+| android/res/raw/page_turn.wav | Original synthesized paper sound, played locally |
 | web/src/App.tsx | Mobile screens, navigation, bookmarks and settings |
 | web/src/catalog.ts, web/src/people.ts and web/src/reading.ts | Offline catalog, bylines, player identities, source references and scroll restoration |
 | web/src/content and web/src/data | The bundled magazine and chapters |
@@ -86,13 +92,15 @@ The default build makes a personal test certificate in the builder’s private h
 
 ## Verification and limits
 
-Android v2/v3 signatures, alignment, manifest and packaged asset checks passed. The signing certificate SHA-256 is 1a50242eb31751d983f4032cfa5ae27671e52afff4065c8076b5e0123086b36f, identical to 0.3.0.
+Android v2/v3 signatures, alignment, manifest and packaged asset checks passed. The signing certificate SHA-256 is 1a50242eb31751d983f4032cfa5ae27671e52afff4065c8076b5e0123086b36f, identical to 0.3.1.
 
-Live Java refreshes returned nine published articles with 27 image references. A second issue was simulated. Chromium checked portrait and landscape opening screens, 22 reading pages, 57 boards and 79 player profiles. The upgrade test uses the previous web assets with the same browser storage. Set OLD_DIST to the extracted assets directory of 0.3.0 before running the navigation tests. Set OKUR_CATALOG to a synchronized catalog.json for the reader and navigation tests to exercise downloaded content.
+Live Java refreshes returned nine published articles with 27 image references. A second issue was simulated. Chromium checked portrait and landscape opening screens, 22 reading pages, 57 boards and 79 player profiles. The upgrade test uses the previous web assets with the same browser storage. Set OLD_DIST to the extracted assets directory of 0.3.1 before running the navigation tests. Set OKUR_CATALOG to a synchronized catalog.json for the reader and navigation tests to exercise downloaded content.
 
-Run `python3 -B tests/test_release.py` from the root for staging checks. The signed integration case uses the 0.3.0 and 0.3.1 APKs in this folder or its parent. Run `python3 -B tests/check_native.py android-json.jar Satranc-Okur-0.3.1.apk` with an Android-compatible org.json JVM jar such as com.vaadin.external.google:android-json:0.0.20131108.vaadin1. This runs the archive, magazine and 84 offline updater checks. The web archive tests replay each bundled score and simulate native responses for paging, retry and lookups by position. Add `--live NEW_DIRECTORY` for an optional live test. The mock classes in tests/sim stay outside the APK.
+Run `python3 -B tests/test_release.py` from the root for staging checks. The signed integration case uses the 0.3.1 and 0.4.0 APKs in this folder or its parent. Run `python3 -B tests/check_native.py android-json.jar Satranc-Okur-0.4.0.apk` with an Android-compatible org.json JVM jar such as com.vaadin.external.google:android-json:0.0.20131108.vaadin1. This runs the archive, magazine and 84 offline updater checks. The web archive tests replay each bundled score and simulate native responses for paging, retry and lookups by position. Add `--live NEW_DIRECTORY` for an optional live test. The mock classes in tests/sim stay outside the APK.
 
-No physical device or emulator was used. Check Android system bars, an unbundled archive lookup, manual refresh, scheduled jobs, document export and installer confirmation on a device. The installer requires a configured feed and approved higher version for a complete test. Nothing was published.
+The new touch tests in web/tests/magazine.mjs exercise short and completed swipes, reversals, interruptions, feedback preferences and requests, page selection, rotation, reduced motion, switching modes and returning from a game. The study tests cover puzzles and board synchronization. The fold is a visual simulation with a reflected sheet, variable tilt, bowed edge, print showing through and moving light and shadow.
+
+No physical device or emulator was used. Check page motion, sound balance, haptics, Android system bars, an unbundled archive lookup, manual refresh, scheduled jobs, document export and installer confirmation on a device. The installer requires a configured feed and approved higher version for a complete test. Nothing was published.
 
 ## Attribution
 

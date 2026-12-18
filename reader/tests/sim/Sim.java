@@ -51,30 +51,30 @@ public class Sim {
         Prefs prefs = new Prefs();
         c.p=prefs;c.dir=Files.createTempDirectory("okur").toFile();
         Signature valid = new Signature(), impostor = new Signature();
-        c.pm.self=new PackageInfo(c.id,3,valid);
-        for(int code : new int[]{2,3,4}){
+        c.pm.self=new PackageInfo(c.id,4,valid);
+        for(int code : new int[]{3,4,5}){
             JSONObject.fixtures.put("v"+code,new JSONObject().put("packageName",c.id)
-             .put("versionCode",code).put("versionName","0."+code+".0")
+             .put("versionCode",code).put("versionName",code==5?"0.4.0":code==4?"0.3.1":"0.3.0")
              .put("size",3).put("url","okur.apk").put("sha256",HASH));
         }
         requests=packages=0;
         expect(state(c,"disabled"));
         expect(Updates.check(c)&&requests==0);
         prefs.putString("feed","https://example.invalid/latest.json");
-        fixture="v2";
-        expect(Updates.check(c)&&state(c,"current")&&packages==0);
         fixture="v3";
         expect(Updates.check(c)&&state(c,"current")&&packages==0);
         fixture="v4";
+        expect(Updates.check(c)&&state(c,"current")&&packages==0);
+        fixture="v5";
         for(PackageInfo invalid:new PackageInfo[]{
-            null,new PackageInfo(c.id,4,impostor),new PackageInfo(c.id,4),
-            new PackageInfo("wrong.package",4,valid),new PackageInfo(c.id,3,valid),
-            new PackageInfo(c.id,5,valid),new PackageInfo(c.id,4,valid,impostor)
+            null,new PackageInfo(c.id,5,impostor),new PackageInfo(c.id,5),
+            new PackageInfo("wrong.package",5,valid),new PackageInfo(c.id,4,valid),
+            new PackageInfo(c.id,6,valid),new PackageInfo(c.id,5,valid,impostor)
         }) {
             c.pm.candidate=invalid;
             expect(!Updates.check(c)&&state(c,"error")&&c.dir.list().length==0);
         }
-        c.pm.candidate=new PackageInfo(c.id,4,valid);
+        c.pm.candidate=new PackageInfo(c.id,5,valid);
         c.pm.candidate.versionName="0.4.1";
         expect(!Updates.check(c)&&state(c,"error")&&c.dir.list().length==0);
         c.pm.candidate.versionName="0.4.0";
@@ -93,7 +93,7 @@ public class Sim {
         expect(!Updates.check(c)&&state(c,"error")&&c.dir.list().length==0);
         body="abc";
         expect(Updates.check(c)&&state(c,"ready")&&c.dir.list().length==1);
-        c.pm.self=new PackageInfo(c.id,4,valid);
+        c.pm.self=new PackageInfo(c.id,5,valid);
         expect(state(c,"current"));
         expect(Updates.check(c)&&state(c,"current")&&c.dir.list().length==0);
         c.dir.delete();

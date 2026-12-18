@@ -31,7 +31,7 @@ function useStatus(onCover: boolean) {
         if (state.magazine.state === 'checking' || state.app.state === 'checking') wait = 1600;
         // Never replace a page under a reader or open dialog. A bad cache must not loop.
         if (onCover && pending(state) && scrollY === 0 && !location.hash && !location.search &&
-            !document.querySelector('dialog[open]') && !document.hidden &&
+            !document.querySelector('dialog[open],.folio[data-open="true"],.folio.turning') && !document.hidden &&
             sessionStorage.getItem('applied') !== state.magazine.revision) {
           sessionStorage.setItem('applied', state.magazine.revision);
           location.reload();
@@ -84,7 +84,7 @@ export function Updates() {
       <small>Açılışta ve yaklaşık dört saatte bir yeni sayı ve yazılar denetlenir. Okuduğun sayfa değişmez.</small>
     </section>
     <section>
-      <h2><Smartphone size={22}/> Satranç Okur <span>0.3.1</span>
+      <h2><Smartphone size={22}/> Satranç Okur <span>0.4.0</span>
         <a className="icon" aria-label="Güncelleme kaynağı" href="satrancokur://configure"><Settings2 size={21}/></a>
       </h2>
       <p>{!app.configured ? 'Otomatik güncelleme kapalı.' : app.state === 'ready' ?

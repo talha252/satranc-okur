@@ -17,14 +17,17 @@ export function save(k: string, value: unknown) {
 }
 type Spot = { y: number; ratio: number; index: number; part: number };
 const pages = new Map<string, number>();
-export function usePosition(remember: boolean, inlinePath?: string) {
+export function usePosition(remember: boolean, inlinePath?: string, paged=false, mode="") {
   const location = useLocation();
   const progress = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
+    if(paged){window.scrollTo(0,0);return;}
     const { pathname, hash, key } = location;
     const storyPath = inlinePath || pathname;
     const storageKey = 'position.' + storyPath;
-    const spot = remember ? read<Spot>(storageKey, null) : null;
+    const saved=read<Spot & {leaf?:number}>(storageKey, null);
+    const spot = remember || (inlinePath && saved?.leaf!==undefined && read('follow-inline',false))?saved:null;
+    if(inlinePath)save('follow-inline',false);
     const oldY = pages.get(key) ?? 0;
     const blocks = () => document.querySelector('[data-cp]')?.children;
     let restoring = true;
@@ -111,6 +114,6 @@ export function usePosition(remember: boolean, inlinePath?: string) {
       document.removeEventListener('visibilitychange', capture);
       window.removeEventListener('pagehide', capture);
     };
-  }, [location.key, location.pathname, location.hash, remember, inlinePath]);
+  }, [location.key, location.pathname, location.hash, remember, inlinePath,paged,mode]);
   return progress;
 }
