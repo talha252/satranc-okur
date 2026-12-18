@@ -4,6 +4,7 @@ import {ChevronLeft,ChevronRight,BookOpen,ListTree,AudioLines,Vibrate,PanelTop,S
 import {read,save} from './reading';
 import {articlePath,type Article} from './data/articles';
 import {gestures} from './lib/page-turn';
+import {fitPageArt} from './lib/page-fit';
 import './magazine.css';
 
 export type Mode='magazine'|'scroll'|'study';
@@ -67,7 +68,7 @@ export default function Magazine({a,cover,settings,contents,animation,children,m
     let initial=visits.get(historyKey)??(home&&!read('return-leaf',false)?null:stored);
     if(home)save('return-leaf',false);
     let page=min, count=1, stride=0, sizeKey='',ready=false,closed=false,resizeId=0;
-    let animating=false, changed=false;
+    let animating=false, changed=false, layout='';
     let prepared:HTMLElement|undefined;
     const clamp=(v:number)=>Math.max(min,Math.min(count-1,v));
     function col(el:Element,part=0) {
@@ -146,9 +147,15 @@ export default function Magazine({a,cover,settings,contents,animation,children,m
       if(w<1)return;
       const gap=parseFloat(getComputedStyle(flow).columnGap);
       stride=w+gap;
+      const geometry=[stride,flow.clientHeight,size].join('/');
+      if(geometry!==layout){
+        layout=geometry;
+        prepared=undefined;
+        fitPageArt(flow,stride);
+      }
       // Chrome rounds scrollWidth to an integer, but column widths can be fractional.
       count=Math.max(1,Math.round((flow.scrollWidth+gap)/stride));
-      sizeKey=[w.toFixed(1),flow.clientHeight,size,count,home].join('/');
+      sizeKey=['v2',w.toFixed(1),flow.clientHeight,size,count,home].join('/');
       let desired=page;
       const id=location.hash.slice(1).replace(/-hamle-\d+$/,'');
       const target=id && document.getElementById(id);
@@ -255,13 +262,19 @@ export default function Magazine({a,cover,settings,contents,animation,children,m
       if(!closed && !prepared && !animating && !instant())
         prepared=snapshot(sheet);
     },500);
-    const contentObserver=new MutationObserver(()=>{prepared=undefined;if(!animating)reflow()});
+    const invalidate=()=>{layout='';prepared=undefined;if(!animating)reflow()};
+    const contentObserver=new MutationObserver(invalidate);
     contentObserver.observe(flow,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
-    const onLoad=()=>{if(!animating){prepared=undefined;reflow()}};
+    const onLoad=(event:Event)=>{
+      // Thumbnails already reserve an aspect ratio. Loading their pixels
+      // changes the curl snapshot, but cannot move a page boundary.
+      prepared=undefined;
+      if(event.target instanceof HTMLImageElement && !event.target.closest('span.relative'))invalidate();
+    };
     flow.addEventListener('load',onLoad,true);
     window.addEventListener('resize',onResize);
     window.addEventListener('okur-insets',onResize);
-    document.fonts.ready.then(()=>{if(!closed)reflow()});
+    document.fonts.ready.then(()=>{if(!closed)invalidate()});
     measure();
     return ()=>{
       closed=true;

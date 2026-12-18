@@ -118,6 +118,9 @@ async function upgrade(dir) {
   const p = await phone();
   const previous = async (route) => {
     const pathname = decodeURIComponent(new URL(route.request().url()).pathname);
+    // Starting with 0.6.0, opening the old cover story calls the native
+    // archive. Keep using setup.mjs for that bridge during the asset swap.
+    if (pathname.startsWith('/archive-data/')) return route.fallback();
     const asset = path.join(dir, route.request().isNavigationRequest() ? 'index.html' : pathname);
     if (!asset.startsWith(dir + path.sep) || !fs.existsSync(asset)) return route.abort();
     return route.fulfill({ path: asset });

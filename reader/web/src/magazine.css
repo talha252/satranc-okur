@@ -101,22 +101,55 @@
 }
 .reader .folio .reading {position:static;padding:0;margin:0;width:100%;display:block;}
 .reader .folio .reading .opening{margin:0 0 1.2em}
-.reader .folio .reading .opening .writer{display:block;line-height:1.8;}
+.reader .folio .reading .opening .writer{display:block;line-height:1.8;break-after:avoid}
+.reader .folio .reading .opening h1{margin:8px 0 10px;text-wrap:balance}
+.reader .folio .reading .opening .article-actions{padding-block:6px 10px}
+.reader .folio .reading .opening .dek{margin-top:12px}
 .reader .folio .reading .art-prose,.reader .folio .reading [data-cp],
 .reader .folio .reading .quote>p,.reader .folio .reading{line-height:1.5;}
-.reader .folio .reading .art-prose>p{margin-bottom:.8em}
-.folio .reading :is(h1,h2,h3,h4,.small-label,.print-names,.art-fen-caption){break-after:avoid;break-inside:avoid}
-.folio .reading :is(tr,li,.article-actions,.next-story,.print-board,.print-position,.art-fen-row,.writer,.game-index,figure img){break-inside:avoid}
+.reader .folio .reading .art-prose>p{margin-bottom:.65em}
+.reader .folio .reading :is(h1,h2,h3,h4,.small-label,.print-names,.diagram-label,.cp-heading){break-after:avoid;break-inside:avoid}
+.reader .folio .reading :is(h3,h4,.cp-heading){text-wrap:balance;margin-block:.74em .42em}
+.folio .reading :is(tr,.article-actions,.next-story,.print-board,.print-position,.art-fen-row,.writer,.game-index,figure img,.print-photo){break-inside:avoid}
+.reader .folio .reading :is(li,blockquote,.print-moves,.print-quote,.art-prose p){orphans:2;widows:2}
 .reader .folio .reading :is(.art-prose,.quote,.art-prose p,.art-prose ul,blockquote){max-width:100%}
-.folio .reading .art-fen-row {display:flex;gap:8px;max-width:100%}
-.folio .art-fen-row .print-board {flex:1;max-height:32dvh;}
-.folio .reading figure {margin-block:14px;max-width:100%;break-inside:avoid}
-.folio .reading img {max-height:45dvh;}
-.folio .reading figure>span.relative {max-height:45dvh;}
-.folio .reading figure figcaption {font-size:12px;line-height:1.42;}
+.reader .folio .reading .art-fen-row {display:flex;gap:8px;max-width:100%;margin-block:12px}
+.reader .folio .reading .art-fen-caption{break-before:avoid;break-inside:avoid;margin:4px auto 14px}
+.reader .folio .reading .art-fen-row .print-board {flex:1;max-height:32dvh}
+.reader .folio .reading :is(.print-board,.print-position .print-board) {
+  width:min(220px,72vw,clamp(164px,29dvh,220px),var(--fit-size,100%));
+}
+.reader .folio .reading .print-position {margin-block:6px}
+/* Chromium can otherwise push an entire quote or heading to the next
+   column when a block is nested inside an inline annotation. */
+.reader .folio .print-moves .pgn-comment {display:contents}
+.reader .folio .print-photo img {max-height:var(--fit-size,30dvh)}
+.reader .folio .print-moves :is(.print-san,.print-side){white-space:nowrap}
+.reader .folio .reading .print-score {margin-block:.62em}
+.reader .folio .reading .print-intro {
+  padding:6px 0 2px;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;column-gap:8px
+}
+.reader .folio .reading .print-intro .print-names{grid-column:1/-1;text-wrap:balance}
+.reader .folio .reading .print-intro .print-venue{margin-top:0}
+.reader .folio .reading .print-intro .print-action{grid-column:2;grid-row:2;min-height:36px}
+.reader .folio .reading figure {margin-block:10px;max-width:100%;break-inside:avoid}
+.reader .folio .reading figure>span.relative,
+.reader .folio .reading figure>img {max-height:min(36dvh,var(--fit-size,100dvh))}
+.reader .folio .reading figure>span.relative img{object-fit:contain}
+.reader .folio .reading figure>span.relative img[aria-hidden=true]{visibility:hidden}
+.reader .folio .reading .opening figure img {
+  max-height:min(29dvh,var(--fit-size,100dvh));object-fit:contain;width:auto;margin:0 auto 6px;
+}
+.reader .folio .reading figure figcaption {font:460 12px/1.35 var(--ui);letter-spacing:normal;text-transform:none;margin-top:7px}
 .folio .reading nav {margin-block:16px}
-.folio .reading pre,.folio .reading .art-table{max-width:100%;max-height:54dvh;overflow:auto;touch-action:pan-x pan-y;break-inside:avoid}
-.folio .reading .endnote{margin-top:24px}
+.folio .reading pre,.folio .reading .art-table{max-width:100%;max-height:46dvh;overflow:auto;touch-action:pan-x pan-y;break-inside:avoid;margin-block:14px}
+.reader .folio .reading .art-table :is(th,td){padding:.36rem .58rem}
+.reader .folio .reading>footer {break-inside:avoid;display:flow-root}
+.reader .folio .reading .chapter-nav {break-inside:avoid;gap:12px;padding-top:14px;margin-bottom:0}
+.reader .folio .reading .chapter-nav-title {font-size:20px}
+.reader .folio .reading .endnote{margin-top:12px;padding-block:12px;break-inside:avoid}
+.reader .folio .reading .endnote button{top:9px}
 .folio .reading .next-story{padding-bottom:10px}
 .folio .article-actions {flex-wrap:wrap}
 .folio-window .reading h3.f-display {margin-top:20px;margin-bottom:14px}
@@ -165,8 +198,11 @@
  .reader .folio-jacket .feature .byline{margin-top:5px}
  .reader .folio-jacket .feature .actions{margin-top:6px}
  .reader .folio-jacket .feature .actions>*{max-height:40px}
- .folio .reading figure{break-inside:auto}
- .folio .reading .art-prose{orphans:1;widows:1}
+ .reader .folio .reading figure>span.relative{max-height:32dvh}
+ .reader .folio .reading .print-board,.reader .folio .reading .print-position .print-board{width:min(40dvh,164px)}
+ .reader .folio .reading .print-intro{padding-block:4px}
+ .reader .folio .reading .print-names{font-size:18px}
+ .reader .folio .reading .print-intro .print-action{min-height:32px}
  .reader .folio .reading h1{font-size:27px}
  .folio .folio-foot,.folio .folio-head{height:41px}
 }

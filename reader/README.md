@@ -1,6 +1,6 @@
-# Satranç Okur 0.6.0
+# Satranç Okur 0.6.1
 
-An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/). The app includes nine published entries, 13 linked book chapters and 57 offline boards. Install the signed APK over 0.5.0 using Android’s Update option. Uninstalling first clears your local bookmarks, reading position and cached games.
+An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/). The app includes nine published entries, 13 linked book chapters and 57 offline boards. Install the signed APK over 0.6.0 using Android’s Update option. Uninstalling first clears your local bookmarks, reading position and cached games.
 
 ## Search the private game database
 
@@ -12,6 +12,14 @@ An unofficial personal Android reader for [Satranç vs.](https://satrancvs.com/)
 The December 18, 2026 server snapshot contains 4,670,255 records. Some games appear more than once. **Coverage for 2008–2019 is particularly sparse.** Names, dates, tournament labels and moves may be incomplete. Try fewer filters or another spelling if a game is missing. An empty result means that the query found no candidate in this snapshot.
 
 The phone keeps a small local database cache of roughly 750,000 characters. Search results are fresh for 15 minutes and game records for seven days. The reader can reuse an older cached response when the network is unavailable. **Önbellekten** indicates a cached result. A cached results list does not guarantee that every game on it is stored. For a fresh lookup, reconnect Tailscale and tap the refresh icon or **Yeniden dene**. If the service reports too many queries, wait briefly before retrying.
+
+## Magazine pages in 0.6.1
+
+**Aa → Dergi** keeps the page turn. **Aa → Akış** switches to continuous scrolling. The layout improvements apply automatically in Dergi, including when the animation is off.
+
+The reader now fits artwork to the available space when a small reduction can keep a board or photo on the page. It preserves the selected text size and the order of paragraphs. Captions stay with their diagrams, headings stay with the following text, and a long annotation can continue onto the next page. Short uninterrupted move pairs share a line. A separated Black reply carries its move number. Chapter links and credits share a closing section.
+
+Page numbers can change after an upgrade, rotation or text-size change. When the layout changes the reader uses the saved passage to resume. The exact line can shift in long paragraphs. A page may still have white space before a large diagram, especially on a small phone. Opening the analysis gives a larger board.
 
 ## Start reading
 
@@ -35,7 +43,7 @@ A failed or incomplete fetch preserves the last complete text snapshot. Missing 
 
 ## APK updates and staging
 
-Publishing is off and no feed is configured by default. The sample in release/latest.json describes the signed binary. To reproduce local staging with both builds in the project folder, run `python3 local_release.py Satranc-Okur-0.6.0.apk --previous Satranc-Okur-0.5.0.apk --out stage-060`. The output must be a new directory. The tool verifies both signatures, package ID, certificate continuity and increasing version code. It stores a descriptor and matching APK together without uploading them. A rebuild can have a different checksum and requires its own descriptor.
+Publishing is off and no feed is configured by default. The sample in release/latest.json describes the signed binary. To reproduce local staging with both builds in the project folder, run `python3 local_release.py Satranc-Okur-0.6.1.apk --previous Satranc-Okur-0.6.0.apk --out stage-061`. The output must be a new directory. The tool verifies both signatures, package ID, certificate continuity and increasing version code. It stores a descriptor and matching APK together without uploading them. A rebuild can have a different checksum and requires its own descriptor.
 
 If you enable a trusted feed later, open the sliders in **Güncellemeler** and enter a full HTTPS URL for latest.json. It must be readable without login. The configured client checks daily on an unmetered network. Manual checks can use mobile data. Downloads are checked for length, SHA-256 digest, package ID, newer version and the installed signing certificate. Tap the install action to request Android confirmation. **Devre dışı bırak** clears the feed and staged APK.
 
@@ -90,6 +98,7 @@ For the public fallback, Lichess may receive the board position, year or game ID
 | web/src/DatabaseSearch.tsx and web/src/lib/okur-db.ts | Game filters, search results, archive requests and local cache |
 | web/src/Archive.tsx, web/src/lib/game-archive.ts, mentions.ts and mention-links.ts | Inline references, scoring, candidate selection and board |
 | web/src/Magazine.tsx, web/src/magazine.css and web/src/lib/page-turn.ts | Page layout, progress, gestures, and projected page fold |
+| web/src/lib/page-fit.ts and web/src/PrintScore.tsx | Illustration sizing, diagrams, moves and printed annotations |
 | web/src/PrintScore.tsx and web/src/StudyDock.tsx | Printed move links, diagrams and the pinned study board |
 | android/res/raw/page_turn.wav | Original synthesized paper sound, played locally |
 | web/src/App.tsx | Mobile screens, navigation, bookmarks and settings |
@@ -116,11 +125,13 @@ The default build makes a personal test certificate in the builder’s private h
 
 ## Verification and limits
 
-For an in-place update, check Android v2/v3 signatures, alignment, manifest and packaged assets. The 0.5.0 signing certificate SHA-256 is `1a50242eb31751d983f4032cfa5ae27671e52afff4065c8076b5e0123086b36f`.
+From the web directory, run `node tests/pagination.mjs` with Chromium. It checks 22 articles and chapters at 393 × 852 and 320 × 650, and a selection at 427 × 935 with the largest font. The test measures rendered text and illustration bounds, checks for blank leaves, detached captions and broken moves, and excludes the final page of each article from the page-fill statistics. On the 393 × 852 test screen, 4 of 528 interior pages used less than 70% of the available height, down from 29 of 552 in 0.6.0. Results vary with fonts, insets and WebView versions.
 
-The upgrade test uses the previous web assets with the same browser storage. Set `OLD_DIST` to the extracted assets directory of 0.5.0 before running the navigation tests. Set `OKUR_CATALOG` to a synchronized catalog.json for the reader and navigation tests to exercise downloaded content.
+For an in-place update, check Android v2/v3 signatures, alignment, manifest and packaged assets. The 0.6.0 signing certificate SHA-256 is `1a50242eb31751d983f4032cfa5ae27671e52afff4065c8076b5e0123086b36f`.
 
-Run `python3 -B tests/test_release.py` from the root for staging checks. The signed integration case uses the 0.5.0 and 0.6.0 APKs in this folder or its parent. Run `python3 -B tests/check_native.py android-json.jar Satranc-Okur-0.6.0.apk` with an Android-compatible org.json JVM jar such as com.vaadin.external.google:android-json:0.0.20131108.vaadin1. This runs the archive, magazine and offline updater checks. Add `--live NEW_DIRECTORY` for optional live checks. The mock classes in tests/sim stay outside the APK.
+The upgrade test uses the previous web assets with the same browser storage. Set `OLD_DIST` to the extracted assets directory of 0.6.0 before running the navigation tests. Set `OKUR_CATALOG` to a synchronized catalog.json for the reader and navigation tests to exercise downloaded content.
+
+Run `python3 -B tests/test_release.py` from the root for staging checks. The signed integration case uses the 0.6.0 and 0.6.1 APKs in this folder or its parent. Run `python3 -B tests/check_native.py android-json.jar Satranc-Okur-0.6.1.apk` with an Android-compatible org.json JVM jar such as com.vaadin.external.google:android-json:0.0.20131108.vaadin1. This runs the archive, magazine and offline updater checks. Add `--live NEW_DIRECTORY` for optional live checks. The mock classes in tests/sim stay outside the APK.
 
 The web archive tests replay bundled scores and simulate native responses. In the web directory, `node tests/database.mjs` exercises direct search, filters, paging, board replay, PGN export and returning to results. Run `node tests/auto-games.mjs` for automatic article lookups. The database client tests cover concurrent taps, cancellation, attribution, invalid records, offline fallback, cache invalidation and storage limits. Browser fixtures do not verify connectivity from a handset.
 

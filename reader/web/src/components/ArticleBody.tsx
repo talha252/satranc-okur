@@ -452,6 +452,13 @@ const FEN_ROW = /^\[FEN\s+"[^"]+"\](?:[ \t]*\(crop:[^)]*\))?(?:\n\[FEN\s+"[^"]+"
 const FEN_CAPTION = /^\*[^*\n]+\*$/;
 // Bölüm sonu gezintisi (Satranca ilk adım): `Önceki bölüm: [Ad](/adres/)<br>` ve `Sonraki bölüm: [Ad](/adres/)` satırları.
 const CHAPTER_NAV = /^(?:Önceki|Sonraki) bölüm:/;
+// Keep the last chapter links and their attribution on the same printed leaf.
+export function pagedChapter(chunks:string[]) {
+  const last=chunks[chunks.length-1]?.trim();
+  return last && CHAPTER_NAV.test(last)
+    ? {body:chunks.slice(0,-1),navigation:<ChapterNav text={last}/>}
+    : {body:chunks,navigation:null};
+}
 // `analysis`: oyunda oynanmamış bir analiz konumu (yorumdaki FEN satırı): varyant diyagramları gibi küçük ve soluk; `badge`: karenin sağ üst köşesinde hamle rozeti.
 function FenBlock({ fen, ready, crop, marks, analysis = false, badge }: { fen: string; ready: boolean; crop?: string; marks?: string; analysis?: boolean; badge?: { glyph: string; square: string } }) {
   useEffect(() => { if (ready) window.ChessPublica?.initAll(); }, [ready]);
@@ -986,6 +993,10 @@ export default function ArticleBody({ chunks: source, slug, analysis, print=fals
       // Alıntının başındaki `> [sağa yaslı]` ve `> [şiir]` satırları (metne girmez) alıntıyı sağa yaslar / Fraunces italik yapar.
       let body = c;
       const marks: string[] = [];
+      // A short player credit above a position belongs with the board.
+      // A paragraph that merely mentions a player still flows normally.
+      if (print && c.length <= 95 && /^\*\*[^*]+\*\*/.test(c) && !/[.!?]$/.test(c) &&
+          /^\[FEN "/.test(chunks[i + 1]?.trim() || '')) marks.push('diagram-label');
       for (let m = body.match(/^>\s*\[(sağa yaslı|şiir)\]\s*(\n|$)/); m; m = body.match(/^>\s*\[(sağa yaslı|şiir)\]\s*(\n|$)/)) {
         marks.push(m[1] === 'şiir' ? 'quote-poem' : 'quote-right');
         body = body.slice(m[0].length);

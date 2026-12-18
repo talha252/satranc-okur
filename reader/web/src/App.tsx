@@ -1,7 +1,7 @@
 import Magazine,{ModeControls,turnPreferences,forgetVisit,type Mode} from './Magazine';
 import QuickContents,{ContentsPull} from './QuickContents';
 import StudyDock from './StudyDock';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -33,7 +33,7 @@ import {
   Rows3,
 } from 'lucide-react';
 import Markdown from 'markdown-to-jsx';
-import ArticleBody from './components/ArticleBody';
+import ArticleBody, {pagedChapter} from './components/ArticleBody';
 import Archive, {ArchiveList, DatabaseBoard, useArticleGames} from './Archive';
 import DatabaseSearch from './DatabaseSearch';
 import {mentionsFor, queryForGame, archivePath} from './lib/game-archive';
@@ -866,6 +866,8 @@ function Browse({
 function Reading({ a, m, inline = false, print=false }: { print?:boolean; a: Article; m?: Match; inline?: boolean }) {
   const {cover, issue} = edition(issueOf(a));
   const g = m?.game;
+  const chapter=useMemo(()=>print?pagedChapter(a.chunks):null,[print,a.chunks]);
+  const Ending=print?'footer':Fragment;
   const next = a.unlisted ? null : [cover, ...issue][[cover, ...issue].indexOf(a) + 1];
   return (
     <article id={inline ? 'yazi' : undefined} className={'reading ' + (m ? 'analysis-page' : inline ? 'cover-reading' : '')}>
@@ -902,41 +904,44 @@ function Reading({ a, m, inline = false, print=false }: { print?:boolean; a: Art
       <ArticleBody
         key={a.id + (g?.id ?? '')}
         slug={a.slug}
-        chunks={m?.reference?.chunks ?? a.chunks}
+        chunks={m?.reference?.chunks ?? chapter?.body ?? a.chunks}
         analysis={g}
         print={print}
       />
       {m && <RelatedGames m={m} />}
-      {inline && <><ArticleLinks a={a} />{photo(a) === PHOTO.src && <PhotoCredit className="cover-credit" />}</>}
-      <div className="endnote">
-        {m?.reference ? (
-          <a href={m.reference.score}>Oyun kaydı · Academia Rafael Leitão ↗</a>
-        ) : (
-          <span>
-            <Byline name={a.author} /> · {a.date}
-          </span>
+      <Ending>
+        {chapter?.navigation}
+        {inline && <><ArticleLinks a={a} />{photo(a) === PHOTO.src && <PhotoCredit className="cover-credit" />}</>}
+        <div className="endnote">
+          {m?.reference ? (
+            <a href={m.reference.score}>Oyun kaydı · Academia Rafael Leitão ↗</a>
+          ) : (
+            <span>
+              <Byline name={a.author} /> · {a.date}
+            </span>
+          )}
+          {a.note?.split(/<br\s*\/?>/i).map((s, i) => (
+            <p key={i}>
+              <Markdown options={{ forceInline: true }}>{s}</Markdown>
+            </p>
+          ))}
+          {a.credit && <a href={a.credit.href}>{a.credit.text}</a>}
+          <button
+            className="icon"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label="Başa dön"
+          >
+            <ArrowUp size={20} />
+          </button>
+        </div>
+        {next && !m && (
+          <Link className="next-story" to={articlePath(next)}>
+            <span className="small-label">Sıradaki yazı</span>
+            <strong>{detailTitle(next)}</strong>
+            <ArrowRight size={22} />
+          </Link>
         )}
-        {a.note?.split(/<br\s*\/?>/i).map((s, i) => (
-          <p key={i}>
-            <Markdown options={{ forceInline: true }}>{s}</Markdown>
-          </p>
-        ))}
-        {a.credit && <a href={a.credit.href}>{a.credit.text}</a>}
-        <button
-          className="icon"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label="Başa dön"
-        >
-          <ArrowUp size={20} />
-        </button>
-      </div>
-      {next && !m && (
-        <Link className="next-story" to={articlePath(next)}>
-          <span className="small-label">Sıradaki yazı</span>
-          <strong>{detailTitle(next)}</strong>
-          <ArrowRight size={22} />
-        </Link>
-      )}
+      </Ending>
     </article>
   );
 }
@@ -945,7 +950,7 @@ function About() {
     <div className="pad about-page">
       <Knight size={40} />
       <h1>Satranç Okur</h1>
-      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.6.0</p>
+      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.6.1</p>
       <p>
         Yazılar ve oyunlar çevrimdışı çalışır. Kayıtların ve okuma konumun bu cihazda kalır. Dış bağlantılar
         başka bir uygulamada açılır.

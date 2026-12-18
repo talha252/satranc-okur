@@ -20,10 +20,10 @@ def fixture(name):
             return path
 
 
-OLD = fixture('0.5.0')
-NEW = fixture('0.6.0')
+OLD = fixture('0.6.0')
+NEW = fixture('0.6.1')
 CERT = 'Signer #1 certificate SHA-256 digest: ' + 'ab' * 32 + '\n'
-BADGE = "package: name='app.satrancvs.okur' versionCode='7' versionName='0.6.0'\n"
+BADGE = "package: name='app.satrancvs.okur' versionCode='8' versionName='0.6.1'\n"
 
 
 class ReleaseTests(unittest.TestCase):
@@ -38,8 +38,8 @@ class ReleaseTests(unittest.TestCase):
     def assert_feed(self, source):
         feed = json.loads((self.out / 'latest.json').read_text(encoding='utf-8'))
         self.assertEqual(feed, {
-            'packageName': 'app.satrancvs.okur', 'versionCode': 7, 'versionName': '0.6.0',
-            'url': 'Satranc-Okur-7.apk', 'size': source.stat().st_size,
+            'packageName': 'app.satrancvs.okur', 'versionCode': 8, 'versionName': '0.6.1',
+            'url': 'Satranc-Okur-8.apk', 'size': source.stat().st_size,
             'sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
         })
         self.assertEqual({p.name for p in self.out.iterdir()}, {'latest.json', feed['url']})
@@ -58,11 +58,11 @@ class ReleaseTests(unittest.TestCase):
     def test_rejected_metadata_or_signer(self):
         cases = [
             ([CERT, BADGE.replace('app.satrancvs.okur', 'org.example')], 'Expected app'),
-            ([CERT, BADGE.replace("Code='7'", "Code='0'")], 'Invalid APK version'),
-            ([CERT, BADGE.replace('0.6.0', 'release 2')], 'Invalid APK version'),
+            ([CERT, BADGE.replace("Code='8'", "Code='0'")], 'Invalid APK version'),
+            ([CERT, BADGE.replace('0.6.1', 'release 2')], 'Invalid APK version'),
             (['', BADGE], 'single APK'),
             ([CERT + CERT.replace('#1', '#2'), BADGE], 'single APK'),
-            ([CERT, BADGE, CERT.replace('ab', '01'), BADGE.replace("Code='7'", "Code='1'")],
+            ([CERT, BADGE, CERT.replace('ab', '01'), BADGE.replace("Code='8'", "Code='1'")],
              'Signing certificate differs'),
         ]
         for output, message in cases:
@@ -82,7 +82,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertFalse(self.out.exists())
 
     @unittest.skipUnless(OLD and NEW and (release.build_tools() / 'apksigner').is_file(),
-                         'Needs signed 0.5.0 and 0.6.0 APKs and Android Build Tools 35.0.0')
+                         'Needs signed 0.6.0 and 0.6.1 APKs and Android Build Tools 35.0.0')
     def test_signed_updates(self):
         release.stage(NEW, self.out, OLD)
         self.assert_feed(NEW)

@@ -84,20 +84,24 @@ function rich(text:string,fen?:string){
 }
 
 function notes(text:string,fen?:string){
+  let prose=false;
   return text.replace(/\[%(?:\w+)[^\]]*\]|\[>\]/g,'').split(/\n+/).map((raw,k)=>{
     const line=raw.trim();
     if(!line)return null;
+    const needsBreak=prose;
+    prose=false;
     if(line.startsWith('### '))return <span key={k} className="cp-heading">{rich(line.slice(4))}</span>;
     if(line.startsWith('>'))return <span key={k} className="print-quote">{rich(line.slice(1).trim(),fen)}</span>;
     const img=line.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"(.*)")?\)$/);
     if(img&&safeImage(img[2]))return <span key={k} className="print-photo">
       <img alt={img[1]} src={'/'+img[2].replace(/^\//,'')}/>{rich(img[3]||'')}
     </span>;
-    return <Fragment key={k}>{k>0&&<br/>}{rich(line,fen)}</Fragment>;
+    prose=true;
+    return <Fragment key={k}>{needsBreak&&<br/>}{rich(line,fen)}</Fragment>;
   });
 }
 
-type Line={chess?:Chess; prior?:string; label?:string};
+type Line={chess?:Chess; prior?:string; label?:string; whiteNumber?:string};
 function lineAt(fen?:string):Line{
   try{return {chess:new Chess(fen),prior:fen};}catch{return {};}
 }
@@ -106,6 +110,10 @@ function score({moves,canSeek,path}:Props,t:Record<string,string>,puzzle:boolean
   const out:ReactNode[]=[];
   const stack:Line[]=[lineAt(t.FEN)];
   let ply=0,number='',diagramAt='';
+  // Whitespace belongs before each unit. A variation can start or end with
+  // prose, so its parentheses must hug either the note or the move.
+  const space=()=>out[out.length-1]===' ('?'':' ';
+  let white:{end:number;length:number}|undefined;
   const go=()=>path&&canSeek&&!puzzle&&ply>0&&stack.length===1?path+'#hamle-'+ply:path;
   function diagram(fen?:string,marks='',question=false,badge?:BoardProps['badge'],analysis=false){
     if(!fen||(!question&&fen===diagramAt))return;
@@ -123,7 +131,9 @@ function score({moves,canSeek,path}:Props,t:Record<string,string>,puzzle:boolean
   if(t.FEN&&!/^\s*\{\s*\[(?:D|P\d*)\]/.test(moves))diagram(t.FEN);
   // At each variation resume from immediately before the parent's last move.
   // Stop at the first puzzle prompt. The original board retains the solution.
-  for(const token of moves.match(/\{[^}]*\}|[()]|\$\d+|\d+\.+|[^\s(){}$]+/g)||[]){
+  const tokens=moves.match(/\{[^}]*\}|[()]|\$\d+|\d+\.+|[^\s(){}$]+/g)||[];
+  for(let i=0;i<tokens.length;i++){
+    const token=tokens[i];
     const line=stack[stack.length-1];
     if(token==='('){
       stack.push(line.prior?lineAt(line.prior):{});
@@ -131,7 +141,7 @@ function score({moves,canSeek,path}:Props,t:Record<string,string>,puzzle:boolean
     }
     if(token===')'){
       if(stack.length>1)stack.pop();
-      out.push(') ');number='';continue;
+      out.push(')');number='';continue;
     }
     if(token.startsWith('{')){
       const fen=line.chess?.fen();
@@ -143,7 +153,7 @@ function score({moves,canSeek,path}:Props,t:Record<string,string>,puzzle:boolean
         if(piece==='[D]')diagram(fen,text);
         else if(pos)diagram(pos[1],text,false,pos[2]?{glyph:pos[2],square:pos[3]}:undefined,true);
         else if(piece.replace(/\[%[^\]]*\]|\[>\]/g,'').trim())
-          out.push(<span key={out.length} className="pgn-comment" data-fen={fen}> {notes(piece.trim(),fen)} </span>);
+          out.push(space(),<span key={out.length} className="pgn-comment" data-fen={fen}>{notes(piece.trim(),fen)}</span>);
       }
       if(prompt>=0){diagram(fen,text,true);break;}
       continue;
@@ -151,7 +161,7 @@ function score({moves,canSeek,path}:Props,t:Record<string,string>,puzzle:boolean
     if(/^\d+\.+$/.test(token)){number=token;continue;}
     if(token.startsWith('$')){out.push(nag[token.slice(1)]||'');continue;}
     if(/^(?:1-0|0-1|1\/2-1\/2|\*)$/.test(token)){
-      if(token!=='*')out.push(<strong key={out.length}> {token.replace(/1\/2/g,'½').replace('-','–')}</strong>);
+      if(token!=='*')out.push(<strong key={out.length} style={{whiteSpace:'nowrap'}}>{'\u00a0'+token.replace(/1\/2/g,'½').replace('-','–')}</strong>);
       continue;
     }
     const san=token.replace(/[?!]+/g,'');
@@ -161,15 +171,24 @@ function score({moves,canSeek,path}:Props,t:Record<string,string>,puzzle:boolean
       catch{line.chess=undefined;line.prior=undefined;}
     }
     if(stack.length===1)ply++;
-    const last=(number?number+'\u00a0':'')+token;
     const turn=prior?.split(' ');
-    line.label=turn?turn[5]+(turn[1]==='w'?'.':'...')+'\u00a0'+token:last;
+    // Keep short, uninterrupted move pairs together. After a diagram,
+    // variation or comment, restore the number for Black's reply.
+    let move=token;
+    while(tokens[i+1]?.startsWith('$'))move+=nag[tokens[++i].slice(1)]||'';
+    const black=turn?.[1]==='b';
+    if(turn && !black)line.whiteNumber=number.replace(/\.+$/,'')||turn[5];
+    const pair=black && !number && white?.end===out.length && white.length+move.length<=13;
+    const marker=number||(!turn || pair?'':black?(line.whiteNumber||turn[5])+'…':turn[5]+'.');
+    const last=(marker?marker+'\u00a0':'')+move;
+    line.label=turn?turn[5]+(black?'...':'.')+'\u00a0'+token:last;
     number='';
     const url=go();
-    out.push(' ');
+    out.push(pair?'\u00a0':space());
     if(stack.length===1&&url&&canSeek&&!puzzle&&line.chess)
       out.push(<a key={out.length} className="print-san" href={url}>{last}</a>);
     else out.push(<span key={out.length} className={stack.length===1?'print-san':'print-side'}>{last}</span>);
+    white=turn && !black?{end:out.length,length:last.length}:undefined;
   }
   return out;
 }
