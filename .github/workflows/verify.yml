@@ -1,0 +1,75 @@
+name: Verify Satranç Okur
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    name: Database, website and editorial assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install indexer and media prerequisites
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libsqlite3-dev ffmpeg
+      - name: Compile the indexer and exercise the API with temporary data
+        working-directory: database
+        run: |
+          g++ -std=c++17 -O2 indexer.cpp -lsqlite3 -o "$RUNNER_TEMP/indexer"
+          python3 -B -m unittest -v test_api
+          node --check static/app.js
+          node --check static/game.js
+      - name: Check media, narration timing and original score
+        run: python3 -B media/check.py
+      - name: Validate the review patch against the pinned magazine revision
+        run: |
+          git init -q "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" fetch --quiet --depth 1 https://github.com/satrancvs/satrancvs.github.io.git efd19ff8ddfa5bfc245e2803e8d44a16cc78c757
+          git -C "$RUNNER_TEMP/upstream" read-tree FETCH_HEAD
+          git -C "$RUNNER_TEMP/upstream" apply --check --cached "$GITHUB_WORKSPACE/website/satrancvs.patch"
+
+  reader:
+    name: Reader and Android test build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: reader
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install locked dependencies
+        working-directory: reader/web
+        run: |
+          npm install --global pnpm@11.25.0 --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run build
+          node tests/database-client.mjs
+      - name: Build using only an ephemeral test key and run the Android checks
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          curl --fail --silent --show-error --retry 3 -o "$RUNNER_TEMP/android-json.jar" https://repo.maven.apache.org/maven2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar
+          echo "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79  $RUNNER_TEMP/android-json.jar" | sha256sum -c -
+          python3 -B build.py --web-built --out "$RUNNER_TEMP/check.apk"
+          python3 -B tests/check_native.py "$RUNNER_TEMP/android-json.jar" "$RUNNER_TEMP/check.apk"
+          python3 -B tests/test_release.py
+      - name: Test launch, reflow, offline cache and update controls
+        working-directory: reader/web
+        run: |
+          pnpm exec playwright install --with-deps --only-shell chromium
+          node tests/reading-preferences.mjs
+          node tests/settings.mjs

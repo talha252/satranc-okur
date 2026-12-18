@@ -1,0 +1,10 @@
+*.patch -text
+*.png binary
+*.jpg binary
+*.JPG binary
+*.woff2 binary
+*.wav binary
+*.flac binary
+docs/guide.html linguist-generated=true
+website/SatrancVS-Changes.html linguist-generated=true
+database/static/vendor/* linguist-vendored=true
