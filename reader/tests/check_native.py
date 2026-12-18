@@ -1,8 +1,8 @@
 """Offline JVM checks. Inputs are an Android-compatible org.json JAR and a local APK."""
 import argparse
-from hashlib import sha256
 from io import BytesIO
 import os
+import re
 from pathlib import Path
 from struct import iter_unpack
 from subprocess import run
@@ -21,6 +21,36 @@ tests = Path(__file__).resolve().parent
 root = tests.parent
 app = root / 'android/src/app/satrancvs/okur'
 package = 'app.satrancvs.okur.'
+
+
+def check_public_apk():
+    # Validate the packaged bytes, not just the current Java source.
+    aapt = sdk / 'build-tools/35.0.0/aapt'
+    badge = run([aapt, 'dump', 'badging', args.apk], check=True, text=True,
+                capture_output=True).stdout
+    assert "package: name='app.satrancvs.okur' versionCode='11' versionName='0.8.0'" in badge
+    assert set(re.findall(r"uses-permission: name='([^']+)'", badge)) == {
+        'android.permission.INTERNET',
+        'android.permission.ACCESS_NETWORK_STATE',
+        'android.permission.RECEIVE_BOOT_COMPLETED',
+    }
+    with ZipFile(args.apk) as apk:
+        dex = b'\0'.join(apk.read(name) for name in apk.namelist() if name.endswith('.dex'))
+        assert set(re.findall(rb'https?://([a-zA-Z0-9.:-]+)', dex)) == {
+            b'appassets.androidplatform.net', b'api.github.com',
+            b'raw.githubusercontent.com', b'satrancvs.com',
+        }
+        assert b'satrancokur://sync' in dex
+        for old in (b'apk_updates', b'PrivateFeed;', b'OkurDatabase;', b'PackageInstaller;',
+                    b'ArchiveRequests;', b'UpdateRelease;', b'Updates;', b'GameArchive;', b'MasterLookup;'):
+            assert old not in dex, old
+        for name in apk.namelist():
+            assert not name.lower().endswith(('.apk', '.p12', '.jks', '.pem', '.keystore', '.mp4')), name
+            if name.endswith(('.dex', '.json', '.js', '.html', '.css', '.xml', '.txt')):
+                data = apk.read(name).lower()
+                assert not re.search(rb'\.ts\.net\b|(?:^|\D)100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+\b', data), name
+                assert b'satrancokur://install' not in data, name
+    print('Public Android permissions, hosts, version and package contents passed')
 
 
 def check_paper_sample():
@@ -50,25 +80,17 @@ def check(name, dependencies, *params):
 
 with TemporaryDirectory() as tmp:
     out = Path(tmp)
-    feed, updater, sim = out / 'magazine', out / 'updates', out / 'sim'
+    check_public_apk()
+    feed, feedback = out / 'magazine', out / 'feedback'
     compile_java(feed, [args.json_jar], [app / 'Publication.java', app / 'MagazineFeed.java',
                                         app / 'GameArchive.java', app / 'MasterLookup.java',
-                                        app / 'OkurDatabase.java', tests / 'OkurDatabaseTest.java',
                                         tests / 'GameArchiveTest.java', tests / 'MasterLookupTest.java',
                                         tests / 'PublicationTest.java', tests / 'MagazineFeedTest.java'])
     check('GameArchiveTest', [feed, args.json_jar])
     check('MasterLookupTest', [feed, args.json_jar])
-    check('OkurDatabaseTest', [feed, args.json_jar])
     check('PublicationTest', [feed, args.json_jar])
     options = ['--live', root / 'web/public', args.live] if args.live else []
     check('MagazineFeedTest', [feed, args.json_jar], *options)
     check_paper_sample()
-    compile_java(updater, [platform], [app / 'PageFeedback.java', tests / 'PageFeedbackTest.java',
-                                      app / 'Updates.java', app / 'UpdateRelease.java',
-                                      app / 'PrivateFeed.java', tests / 'LiveUpdateCheck.java',
-                                      tests / 'UpdateReleaseTest.java'])
-    check('PageFeedbackTest', [updater, platform])
-    check('UpdateReleaseTest', [updater], args.apk, sha256(args.apk.read_bytes()).hexdigest())
-    # Stub Context, preferences and package metadata are isolated from Android packaging.
-    compile_java(sim, [updater, platform], sorted((tests / 'sim').rglob('*.java')))
-    check('Sim', [sim, updater, platform])
+    compile_java(feedback, [platform], [app / 'PageFeedback.java', tests / 'PageFeedbackTest.java'])
+    check('PageFeedbackTest', [feedback, platform])

@@ -15,6 +15,9 @@ function geometry() {
   const mark=rect=>{
     if(!rect.height||!rect.width)return;
     const page=column(rect);
+    // .folio-window allows 7px of type overshoot above and below each column.
+    if(page<0||page>=pages||rect.bottom>base.bottom+7||rect.top<base.top-7)
+      problems.push('clipped content on page '+(page+1));
     if(page>=0 && page<pages)bottom[page]=Math.max(bottom[page],rect.bottom-base.top);
   };
   const text=document.createTreeWalker(flow,NodeFilter.SHOW_TEXT);
@@ -33,6 +36,17 @@ function geometry() {
   for(const cap of flow.querySelectorAll('.art-fen-caption')){
     if(at(cap.previousElementSibling)!==at(cap))problems.push('detached '+cap.textContent);
   }
+  for(const e of flow.querySelectorAll('.print-position>.print-board,.print-board[data-folio-large]')){
+    const r=e.getBoundingClientRect(), dx=r.left-base.left-column(r)*stride;
+    if(dx<-1||dx+r.width>base.width+1)problems.push('diagram outside column');
+    const caption=e.parentElement.matches('.print-position')&&e.nextElementSibling;
+    if(caption&&at(caption)!==at(e))problems.push('detached annotation');
+  }
+  for(const e of flow.querySelectorAll('.art-prose h3,.art-prose h4,.art-prose h5,.cp-heading')){
+    const next=e.nextElementSibling;
+    if(next&&next===e.nextSibling&&next.getClientRects().length&&at(e)!==column(next.getClientRects()[0]))
+      problems.push('orphan '+e.textContent.slice(0,18));
+  }
   for(const san of flow.querySelectorAll('.print-san,.print-side')){
     const r=san.getBoundingClientRect();
     const dx=r.left-base.left-column(r)*stride;
@@ -43,12 +57,13 @@ function geometry() {
     diagrams:flow.querySelectorAll('.print-board').length};
 }
 
-async function check(width,height,size,all=false){
+async function check(width,height,size,all=false,spacing='normal'){
   const p=await phone(width,height,'default');
-  await p.evaluate(size=>{
+  await p.evaluate(([size,spacing])=>{
+    localStorage.setItem('svs1.spacing',JSON.stringify(spacing));
     localStorage.setItem('svs1.autoGames','false');
     localStorage.setItem('svs1.size',String(size));
-  },size);
+  },[size,spacing]);
   const coverage=[];
   let diagrams=0;
   for(const article of articles){
@@ -67,20 +82,25 @@ async function check(width,height,size,all=false){
     assert.deepEqual(result.problems,[],article.slug+' '+JSON.stringify(result.problems.slice(0,4)));
     assert.ok(result.fill.every(y=>y>0),article.slug+' empty leaf');
     coverage.push(...result.fill.slice(0,-1));
-    if(article.slug.startsWith('aronian-'))assert.ok(result.links>0,'inline annotation links');
+    assert.equal(result.links,0,'no archive links in the public reader');
     diagrams+=result.diagrams;
   }
   assert.ok(diagrams>0);
   const low=coverage.filter(n=>n<50).length;
-  console.log(width+'×'+height+', size '+size+', '+diagrams+' boards, '+coverage.length+
+  console.log(width+'×'+height+', '+spacing+', size '+size+', '+diagrams+' boards, '+coverage.length+
     ' interior pages, '+low+' below half height, '+coverage.filter(n=>n<70).length+' below 70%');
-  if(all)assert.ok(low<=Math.ceil(coverage.length*.01),'frequent large gaps');
+  assert.equal(low,0,'an interior page fell below half height');
+  assert.ok(coverage.filter(n=>n<70).length<=Math.ceil(coverage.length*.04),'frequent large gaps');
   await p.close();
 }
 try{
   await check(393,852,2,true);
   await check(320,650,2,true);
   await check(427,935,4);
+  if(process.env.OKUR_TEST_SPACING){
+    await check(393,852,2,true,'compact');
+    await check(393,852,2,true,'relaxed');
+  }
   assert.deepEqual([...errors],[]);
 } finally {await browser.close();}
 

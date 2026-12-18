@@ -21,7 +21,9 @@ async function check(width,height){
   };
   const touch=(kind,x=0,y=0)=>c.send('Input.dispatchTouchEvent',{type:'touch'+kind,touchPoints:['End','Cancel'].includes(kind)?[]:[{x,y}]});
   async function drag(x,final,dir=1,hold=0,cancel=false){
-    const y=Math.round(height*.63);
+    // In landscape the Palavan puzzle occupies the lower-right of the cover.
+    const landscapeCover = width>height && await f.getAttribute('data-leaf')==='0';
+    const y=Math.round(height*(landscapeCover ? .46 : .63));
     await touch('Start',x,y);
     for(let i=1;i<=9;i++)await touch('Move',x+((final-x)*i/9), y-dir*i*1.5);
     await expect(p.locator('.folio.turning')).toHaveCount(1);
@@ -51,7 +53,7 @@ async function check(width,height){
   await tap('.leaf-next');await done(2);
   await tap('.folio-head .aa');
   const settings=p.locator('.settings');
-  await expect(settings.getByRole('switch',{checked:true})).toHaveCount(4);
+  await expect(settings.getByRole('switch',{checked:true})).toHaveCount(3);
   await settings.getByRole('switch',{name:'Sayfa sesi'}).tap();
   await tap('.settings button.paper');
   await tap('[aria-label="Kapat"]');

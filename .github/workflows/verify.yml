@@ -25,7 +25,7 @@ jobs:
         working-directory: database
         run: |
           g++ -std=c++17 -O2 indexer.cpp -lsqlite3 -o "$RUNNER_TEMP/indexer"
-          python3 -B -m unittest -v test_api
+          INDEXER="$RUNNER_TEMP/indexer" python3 -B -m unittest -v test_extend test_api
           node --check static/app.js
           node --check static/game.js
       - name: Check media, narration timing and original score
@@ -73,3 +73,37 @@ jobs:
           pnpm exec playwright install --with-deps --only-shell chromium
           node tests/reading-preferences.mjs
           node tests/settings.mjs
+      - name: Verify signed download and offline edition
+        working-directory: .
+        run: |
+          sha256sum -c downloads/SHA256SUMS.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify downloads/Satranc-Okur-0.8.0-Public.apk
+          python3 -B reader/tests/check_native.py "$RUNNER_TEMP/android-json.jar" "$GITHUB_WORKSPACE/downloads/Satranc-Okur-0.8.0-Public.apk"
+          FULL_CATALOG=1 node reader/web/tests/portable.mjs web-export/Satranc-Okur-Web.html
+
+  publish-080:
+    name: Publish the two verified 0.8.0 reader files
+    needs: [archive, reader]
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'talha252/satranc-okur' &&
+      startsWith(github.event.head_commit.message, 'Publish Satranç Okur 0.8.0 public reader')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Attach signed APK and standalone HTML to a new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create v0.8.0
+          downloads/Satranc-Okur-0.8.0-Public.apk
+          web-export/Satranc-Okur-Web.html
+          --target "$GITHUB_SHA"
+          --title "Satranç Okur 0.8.0 · Android ve çevrimdışı okuyucu"
+          --notes-file downloads/NOTES.md
+          --latest

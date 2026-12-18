@@ -1,4 +1,4 @@
-import { portable, asset } from './portable';
+import { portable, archiveEnabled, asset } from './portable';
 import Palavan from './Palavan';
 import Magazine,{ModeControls,turnPreferences,forgetVisit,type Mode} from './Magazine';
 import QuickContents,{ContentsPull} from './QuickContents';
@@ -300,7 +300,7 @@ function Cover({ shelf, settings, number,mode,layoutId,resumeInline,openContents
           {issueLabel(id)} {date && <><span /> {date}</>} <ChevronRight size={13}/>
         </Link>
         <Resume compact />
-        {portable && <Palavan />}
+        {id===1 && articles.has('/1944-yilindan-selim-palavan-kimdir/') && <Palavan />}
         <div className="feature">
           <div className="eyebrow"><span />Kapak yazısı</div>
           <h2 id="headline" className={cover.title.length > 70 ? 'long-title' : ''}>
@@ -540,7 +540,7 @@ function References({ a, shelf }: { a: Article; shelf: Shelf }) {
   const list = new URLSearchParams(useLocation().search).get('liste');
   const games = gamesFor(a);
   const links = sourcesFor(a);
-  const count = portable ? 0 : mentionsFor(a).length;
+  const count = archiveEnabled ? mentionsFor(a).length : 0;
   const external = !games.length || list === 'kaynaklar';
   return (
     <div className="pad references">
@@ -563,7 +563,7 @@ function References({ a, shelf }: { a: Article; shelf: Shelf }) {
             : [['kaynaklar', 'Kaynaklar', links.length],['arsiv','Arşiv', count]]
         }
       />
-      {!portable && list === 'arsiv' ? <ArchiveList a={a}/> : external ? (
+      {archiveEnabled && list === 'arsiv' ? <ArchiveList a={a}/> : external ? (
         links.map(([title, url], i) => (
           <a key={url} href={url} className="source-row">
             <span className="source-glyph">
@@ -614,7 +614,7 @@ function ArticleLinks({ a }: { a: Article }) {
         <Link2 size={17} />
         Kaynaklar
       </Link>
-      {!portable && !!mentionsFor(a).length && <Link to={path + '?liste=arsiv'}><Database size={16}/>Arşiv</Link>}
+      {archiveEnabled && !!mentionsFor(a).length && <Link to={path + '?liste=arsiv'}><Database size={16}/>Arşiv</Link>}
       {a.unlisted && (
         <Link to="/satranca-ilk-adim/" aria-label="İçindekiler">
           <Rows3 size={17} />
@@ -636,7 +636,7 @@ function PlayerLink({ name }: { name: string }) {
 }
 function GameHeader({ m }: { m: Match }) {
   const { article: a, game: g } = m;
-  const query = !portable && !m.reference && queryForGame(a.chunks,g);
+  const query = archiveEnabled && !m.reference && queryForGame(a.chunks,g);
   return (
     <header className="match-head">
       <div className="small-label">
@@ -789,7 +789,7 @@ function Browse({
               </button>
             )}
           </label>
-          {!portable && <Link className="database-entry" to="/veritabani/">
+          {archiveEnabled && <Link className="database-entry" to="/veritabani/">
             <Database size={18}/>Oyun arşivi<ChevronRight size={17}/>
           </Link>}
           {!games && !q.trim() ? (
@@ -956,13 +956,13 @@ function About() {
     <div className="pad about-page">
       <Knight size={40} />
       <h1>Satranç Okur</h1>
-      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.7.0</p>
-      {portable ? <p>Dergi ve oyunlar bu dosyada çevrimdışı açılır. Tarayıcın izin verirse kayıtların ve okuma konumun bu cihazda saklanır. Dış bağlantılar için internet gerekir.</p> : <><p>
+      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.8.0</p>
+      {portable ? <p>Dergi ve oyunlar çevrimdışı açılır. Tarayıcın izin verirse kayıtların ve okuma konumun bu cihazda saklanır. Dış bağlantılar için internet gerekir.</p> : <><p>
         Yazılar ve oyunlar çevrimdışı çalışır. Kayıtların ve okuma konumun bu cihazda kalır. Dış bağlantılar
         başka bir uygulamada açılır.
       </p>
-      <p>Yeni içerik için satrancvs.com ve GitHub denetlenir. Uygulama güncellemeleri isteğe bağlıdır.</p>
-      <p><Link to="/guncellemeler/">Güncellemeler →</Link></p></>}
+      <p>Yeni sayılar için satrancvs.com ve GitHub denetlenir.</p>
+      <p><Link to="/guncellemeler/">Dergiyi yenile →</Link></p></>}
       <a href="https://satrancvs.com/">satrancvs.com ↗</a>
       <details>
         <summary>Eserler ve lisanslar</summary>
@@ -980,7 +980,7 @@ export default function App() {
   const { pathname, search,key:currentKey } = route;
   const [mode,setMode]=useState(()=>read<Mode>('mode','magazine'));
   const [feedback,setFeedback]=useState(turnPreferences);
-  const [autoGames,setAutoGames]=useState(()=>read('autoGames',true));
+  const [autoGames,setAutoGames]=useState(()=>archiveEnabled && read('autoGames',true));
   const [quick,setQuick]=useState(false);
   const openContents=useCallback(()=>setQuick(true),[]);
   const number = Number(new URLSearchParams(search).get("sayi"));
@@ -1017,16 +1017,16 @@ export default function App() {
   const author = authors.find((a) => a.path === page);
   const player = players.find((p) => p.path === page);
   const directory = page.startsWith('/dizin/') ? articles.get(page.slice('/dizin'.length)) : undefined;
-  const archive = !portable && page.startsWith('/arsiv/') ? articles.get(page.slice('/arsiv'.length)) : undefined;
+  const archive = archiveEnabled && page.startsWith('/arsiv/') ? articles.get(page.slice('/arsiv'.length)) : undefined;
   const databaseId=page.match(/^\/veritabani\/([1-9]\d{0,9})\/$/)?.[1];
-  const database=!portable && (!!databaseId || page==='/veritabani/');
+  const database=archiveEnabled && (!!databaseId || page==='/veritabani/');
   const updates = !portable && page === '/guncellemeler/';
   const contents = page === '/sayilar/';
   const detail = !!a || !!author || !!player || !!directory || !!archive || database || updates || contents || page === '/hakkinda/';
   const paged=mode==='magazine' && (page==='/'|| (!!a && !m));
   const currentStory=page==='/'?edition(number).cover:!m?a:undefined;
   const redirecting = opening && !opening.inline;
-  useArticleGames(redirecting || portable ? undefined : currentStory,autoGames,page==='/',paged);
+  useArticleGames(redirecting || !archiveEnabled ? undefined : currentStory,autoGames,page==='/',paged);
   const progress = usePosition(!!a && !m, page === '/' ? articlePath(edition(number).cover) : undefined,
     paged, mode, layoutId, resumeInline);
   function chooseMode(value:Mode){
@@ -1051,6 +1051,11 @@ export default function App() {
     },
   };
   function back() {
+    const puzzle = document.querySelector<HTMLDialogElement>('dialog.pal-dialog[open]');
+    if (puzzle) {
+      puzzle.dispatchEvent(new Event('cancel'));
+      return true;
+    }
     if (quick) {
       setQuick(false);
       return true;
@@ -1331,15 +1336,15 @@ export default function App() {
                 }}><Icon size={18} aria-hidden/>{label}</button>
               ))}
             </div>
-            {!portable && <><div className="turn-options db-setting">
+            {archiveEnabled && <div className="turn-options db-setting">
               <button className="turn-motion" role="switch" aria-label="Oyunları otomatik getir" aria-checked={autoGames}
                 onClick={()=>{save('autoGames',!autoGames);setAutoGames(!autoGames);}}>
                 <Database size={18}/><span>Oyunları otomatik getir</span><i/>
               </button>
-            </div>
-            <Link className="sync-settings" to="/guncellemeler/" onClick={() => showSettings(false)}>
-              <Settings2 size={19} aria-hidden/><span>Güncellemeler ve depolama</span><ChevronRight size={17} aria-hidden/>
-            </Link></>}
+            </div>}
+            {!portable && <Link className="sync-settings" to="/guncellemeler/" onClick={() => showSettings(false)}>
+              <Settings2 size={19} aria-hidden/><span>Dergiyi yenile</span><ChevronRight size={17} aria-hidden/>
+            </Link>}
           </div>
         </dialog>
       )}

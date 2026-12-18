@@ -1,4 +1,4 @@
-// Single-file browser build. This mode never reads a private update feed or an Android package.
+// Single-file browser build. No Android package or network access is required.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { parseArgs } from 'node:util';
@@ -36,37 +36,8 @@ for(const folder of ['images','chesspublica/pieces']) {
   }
 }
 assets['/images/Tokatliyan.jpg'] = data(card,'image/jpeg');
-const cardNote = 'Tokatlıyan Oteli · Tarihsiz kartpostal · Kamu malı · Wikimedia Commons';
-const raw = file => 'export default '+JSON.stringify(file)+';';
 const pkg = await build({
   mode:'portable', envFile:false, publicDir:'public', logLevel:'error',
-  plugins:[{
-    name:'offline-reader', enforce:'pre',
-    load(id){
-      // Omit the portrait and its preview from the browser edition.
-      if(id.endsWith('/src/content/selim-palavan.md?raw')) {
-        const source = read('src/content/selim-palavan.md');
-        if(!source.startsWith('![Prof.') || !source.split('\n')[0].includes('selim-palavan.jpg')) throw Error('Check cover credit');
-        return raw('![Tokatlıyan Oteli](images/Tokatliyan.jpg "'+cardNote+'")\n'+source.slice(source.indexOf('\n')));
-      }
-      if(id.endsWith('/src/notices.txt?raw')) {
-        const notices=read('src/notices.txt').split('Özel oyun arşivi ·')[0]
-          .replace('Android okuyucusu','web okuyucusu')
-          .replace(/selim-palavan\.jpg\r?\n[^\n]*/,cardNote+'\nhttps://commons.wikimedia.org/wiki/File:Tokatliyan.jpg');
-        return raw(notices);
-      }
-      if(id.endsWith('/src/data/image-meta.json')){
-        const meta=JSON.parse(read(id));
-        delete meta['images/selim-palavan.jpg'];
-        return JSON.stringify(meta);
-      }
-      // Android-only network modules are not compiled into the offline reader.
-      if(/\/src\/(Archive|DatabaseSearch|Updates)\.tsx$/.test(id)) return `
-        const none=()=>null;
-        export {none as default, none as Updates, none as SyncIcon, none as DatabaseBoard, none as ArchiveList, none as useArticleGames};
-      `;
-    }
-  }],
   build:{
     write:false, cssCodeSplit:false, modulePreload:false, target:'chrome105',
     rollupOptions:{input:resolve('src/main.tsx'),output:{format:'iife',inlineDynamicImports:true}},
@@ -81,7 +52,7 @@ const code = [
   'if(!Object.hasOwn(assets,key))throw Error("Missing reader asset: "+key);return assets[key]}})('+JSON.stringify(assets)+');',
   chess, chunks[0].code
 ].join('\n;\n').replace(/\r\n?/g,'\n').replace(/<\/script/gi,'<\\/script');
-for (const text of ['satrancokur://','/archive-data/','reader-status.json','reader-catalog.json','Tailscale','.ts.net','page-turn?haptic=']) {
+for (const text of ['satrancokur://','/archive-data/','reader-status.json','reader-catalog.json','.ts.net','page-turn?haptic=']) {
   if(code.includes(text)) throw Error('Unexpected native service in browser build: '+text);
 }
 const fonts = new Map();
@@ -94,7 +65,7 @@ function inlineCss(css) {
     return 'url("'+fonts.get(path)+'")';
   });
 }
-const css = inlineCss([read('public/type/fonts.css'),...pkg.output.filter(o=>o.type==='asset').map(o=>o.source),read('src/portable.css')].join('\n'));
+const css = inlineCss([read('public/type/fonts.css'),...pkg.output.filter(o=>o.type==='asset').map(o=>o.source)].join('\n'));
 const hash = createHash('sha256').update(code).digest('base64');
 const html=`<!doctype html>
 <html lang="tr">

@@ -97,7 +97,6 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        Updates.resumed(this);
         ReaderJob.activate(this, false);
         wakeReader();
     }
@@ -293,35 +292,11 @@ public final class MainActivity extends Activity {
             String page = view.getUrl();
             if (page == null || !isLocal(Uri.parse(page))) return true;
             String scheme = url.getScheme();
-            if ("/guncellemeler/".equals(Uri.parse(page).getPath()) && "satrancokur".equals(scheme)) {
-                switch (url.toString()) {
-                    case "satrancokur://auto-on":
-                    case "satrancokur://auto-off":
-                        Updates.automatic(MainActivity.this, "auto-on".equals(url.getHost()));
-                        ReaderJob.activate(MainActivity.this, false);
-                        wakeReader();
-                        return true;
-                    case "satrancokur://unmetered-on":
-                    case "satrancokur://unmetered-off":
-                        Updates.unmetered(MainActivity.this, "unmetered-on".equals(url.getHost()));
-                        ReaderJob.activate(MainActivity.this, false);
-                        wakeReader();
-                        return true;
-                    case "satrancokur://sync":
-                        ReaderJob.activate(MainActivity.this, true);
-                        wakeReader();
-                        return true;
-                    case "satrancokur://configure":
-                        Updates.configure(MainActivity.this, () -> {
-                            ReaderJob.activate(MainActivity.this, false);
-                            wakeReader();
-                        });
-                        return true;
-                    case "satrancokur://install":
-                        Updates.install(MainActivity.this);
-                        return true;
-                    default: return true;
-                }
+            if ("/guncellemeler/".equals(Uri.parse(page).getPath())
+                    && "satrancokur://sync".equals(url.toString())) {
+                ReaderJob.activate(MainActivity.this, true);
+                wakeReader();
+                return true;
             }
             Intent action;
             if ("satrancokur".equals(scheme) && "pgn".equals(url.getEncodedAuthority())) {
@@ -369,7 +344,7 @@ public final class MainActivity extends Activity {
                 return new WebResourceResponse("text/plain", "UTF-8", 204, "No Content",
                         Collections.singletonMap("Cache-Control", "no-store"), new ByteArrayInputStream(new byte[0]));
             }
-            if (path.startsWith("/archive-data/")) return ArchiveRequests.handle(MainActivity.this, request);
+            if (path.startsWith("/archive-data/")) return missing();
             String file = path.substring(1);
             // SPA routes use the root document. Missing scripts and images must still return 404.
             if (file.isEmpty() || request.isForMainFrame() &&
@@ -387,7 +362,7 @@ public final class MainActivity extends Activity {
                             .getBytes(StandardCharsets.UTF_8));
                 } else if ("reader-catalog.json".equals(file) && new File(root, "catalog.json").isFile()) {
                     data = new FileInputStream(new File(root, "catalog.json"));
-                } else if (file.startsWith("images/") && MagazineFeed.isImage(file)
+                } else if (file.startsWith("images/") && MagazineFeed.allowImage(file)
                         && new File(root, file).isFile()) {
                     data = new FileInputStream(new File(root, file));
                 } else {

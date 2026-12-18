@@ -39,11 +39,12 @@ public final class MagazineFeedTest {
                     + "\"author\":\"Editör\",\"issue\":2,\"thumb\":\"images/local.jpg\"}]");
             pages.put(BASE + "src/data/articles.ts", "import md from '@/content/new.md?raw';\n"
                     + "const CHUNKS = {new:splitArticle(md).chunks};");
-            pages.put(BODY, "Yazı ![](/images/new.png)");
+            pages.put(BODY, "Yazı ![](/images/new.png) ![](/images/selim-palavan.jpg)");
         }
 
         @Override public byte[] get(String url, int limit) throws IOException {
             count++;
+            check(!url.endsWith("images/selim-palavan.jpg"));
             check(!url.endsWith("images/local.jpg") && limit > 0 && limit <= 4 * 1024 * 1024);
             String data = pages.get(url);
             if (data == null) throw new IOException("Missing file");

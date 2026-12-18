@@ -7,8 +7,9 @@ ConditionPathExists=/var/lib/okurdb/games.db
 User=okurdb
 Group=okurdb
 WorkingDirectory=/opt/okurdb
+Environment=OKUR_DB=/var/lib/okurdb/games.db
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=/usr/bin/python3 -m uvicorn app:app --host 127.0.0.1 --port 18796 --workers 1 --no-proxy-headers --no-server-header --no-access-log --limit-concurrency 32 --timeout-keep-alive 4 --lifespan off --ws none
+ExecStart=/usr/bin/python3 -m uvicorn app:app --host 127.0.0.1 --port 8000 --workers 1 --no-proxy-headers --no-server-header --no-access-log --limit-concurrency 32 --timeout-keep-alive 4 --lifespan off --ws none
 Restart=on-failure
 RestartSec=5
 UMask=0077

@@ -1,4 +1,4 @@
-import { portable, asset, fragment as currentFragment } from '../portable';
+import { portable, archiveEnabled, asset, fragment as currentFragment } from '../portable';
 import PrintScore,{PrintBoard} from '../PrintScore';
 import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
@@ -723,7 +723,7 @@ export default function ArticleBody({ chunks: source, slug, analysis, print=fals
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(()=>{
     const a=slug && articles.get('/'+slug+'/');
-    if(!portable && a && rootRef.current)return watchMentions(rootRef.current,a);
+    if(archiveEnabled && a && rootRef.current)return watchMentions(rootRef.current,a);
   },[slug,chunks]);
   useEffect(() => {
     const el = rootRef.current;

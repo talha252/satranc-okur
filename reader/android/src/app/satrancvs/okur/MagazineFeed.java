@@ -35,6 +35,12 @@ final class MagazineFeed {
         return path != null && IMAGE.matcher(path).matches();
     }
 
+    static boolean allowImage(String path) {
+        // The public reader uses a postcard in place of the original portrait.
+        // Keep the publisher's catalog valid while skipping that download.
+        return isImage(path) && !"images/selim-palavan.jpg".equalsIgnoreCase(path);
+    }
+
     static String revision(File directory) {
         JSONObject catalog = cached(new File(directory, "catalog.json"));
         return catalog == null ? "" : catalog.optString("revision");
@@ -105,7 +111,7 @@ final class MagazineFeed {
         for (int i = 0; i < paths.length() && remaining > 0; i++) {
             if (Thread.currentThread().isInterrupted() || System.nanoTime() >= deadline) break;
             String path = paths.optString(i);
-            if (!isImage(path) || bundled.test(path)) continue;
+            if (!allowImage(path) || bundled.test(path)) continue;
             File destination = new File(root, path);
             try {
                 Files.createDirectories(folder.toPath());

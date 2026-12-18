@@ -97,11 +97,11 @@ async function automatic() {
   await exact(page);
   assert.ok(await page.evaluate(() => window.svsBack()));
   await mention(page,'Taimanov').tap();
+  await expect(page.locator('.archive-status')).toContainText('konum doğrulanamadı');
   await expect(page.locator('.archive-study')).toHaveCount(0);
-  await expect(page.locator('.archive-note')).toContainText('konum doğrulanamadı');
-  await page.locator('.candidate').filter({hasText:'Larsen'}).tap();
-  await expect(page.locator('.archive-study pgn-study.cp-ready')).toHaveCount(1);
-  await expect(page.locator('.archive-outcome')).not.toContainText('Konum eşleşti');
+  await expect(page.locator('.candidate')).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Arşivde elle ara'})).toHaveAttribute('href',
+    '/veritabani/?player=Taimanov&opponent=Larsen&year=1967');
   assert.equal(calls.length,2,'Taps must reuse prefetched scores');
 
   // A fresh document removes the JS memory cache. Only WebView storage remains.
@@ -110,8 +110,13 @@ async function automatic() {
   assert.equal(await page.evaluate(() => navigator.onLine),false);
   await exact(page);
   assert.equal(calls.length,2,'The offline board must use the saved score');
+  assert.ok(await page.evaluate(() => window.svsBack()));
+  await mention(page,'Taimanov').tap();
+  await expect(page.locator('.archive-status')).toContainText('Uyuşmayan oyunlar gizlendi');
+  await expect(page.locator('.candidate,.archive-study')).toHaveCount(0);
+  assert.equal(calls.length,2,'Cached mismatched games must stay hidden without repeated downloads');
   await page.close();
-  console.log('Article prefetch, anonymous skip, position match, deliberate choice and offline replay passed');
+  console.log('Article prefetch, anonymous skip, position match, hidden mismatch, manual search and offline replay passed');
 }
 async function manual() {
   const {page,calls} = await article(false);

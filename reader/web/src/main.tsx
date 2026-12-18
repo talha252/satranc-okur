@@ -8,6 +8,7 @@ import './reader.css';
 import './navigation.css';
 import './edition.css';
 import './archive.css';
+import './portable.css';
 
 history.scrollRestoration = 'manual';
 async function openReader() {

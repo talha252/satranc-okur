@@ -21,7 +21,8 @@ const ready = async p => {
 async function verifyScores(){
   const server=await createServer({configFile:false,optimizeDeps:{noDiscovery:true,include:[]},server:{middlewareMode:true,watch:null},appType:'custom'});
   try {
-    const {parseScore,shortlist,fromPlayer,mentionsFor,resolveMention,queryForGame,bundled}=await server.ssrLoadModule('/src/lib/game-archive.ts');
+    const {parseScore,shortlist,fromPlayer,mentionsFor,resolveMention,queryForGame,bundled,lookupNames,
+      samePlayers,autoOpen,hiddenConflict}=await server.ssrLoadModule('/src/lib/game-archive.ts');
     const records=JSON.parse(fs.readFileSync(new URL('../src/data/archive-scores.json',import.meta.url)));
     assert.equal(records.length,56);
     const unique=new Set();
@@ -42,7 +43,14 @@ async function verifyScores(){
     const refs=pages.flatMap(a=>mentionsFor(a)).map(resolveMention);
     assert.equal(refs.length,44);
     const forWhite=name=>shortlist(bundled(refs.find(q=>q.white===name)));
-    assert.equal(refs.filter(q=>shortlist(bundled(q)).length).length,30);
+    assert.equal(refs.filter(q=>shortlist(bundled(q)).length).length,28);
+    for(const name of ['Cooper','Gelfand']){
+      const ref=refs.find(q=>q.white===name);
+      assert.deepEqual(bundled(ref),[],'Diagram has the wrong active side');
+      assert.equal(hiddenConflict(ref),'position');
+      const corrected={...ref,fen:ref.fen.replace(' w ',' b ')};
+      assert.ok(bundled(corrected)[0].ply);
+    }
     assert.equal(forWhite('Kasparov')[0].ply,23);
     assert.equal(forWhite('Karpov')[0].ply,30);
     assert.equal(forWhite('Carlsen')[0].site,'Bilbao ESP');
@@ -56,9 +64,42 @@ async function verifyScores(){
     const sample='[Event "Test"]\n[White "Alpha"]\n[Black "Beta"]\n[Date "2025.01.01"]\n[Result "1-0"]\n\n1.e4 {<img onerror=alert(1)>} e5 (1... c5) 2.Nf3 1-0';
     assert.equal(parseScore(q,sample,'').chunks[1],'1. e4 e5 2. Nf3 1-0');
     for(const bad of ['Qxg8','<script>','e9','{','(','Nf3 1-0 0-1'])assert.equal(parseScore(q,sample.replace('Nf3',bad),''),null);
-    assert.equal(shortlist([parseScore({...q,date:'2025.03.01'},sample,'')]).length,0);
+    assert.equal(parseScore({...q,date:'2025.03.01'},sample,''),null);
+    assert.equal(parseScore(q,sample.replace('[White "Alpha"]','[White "Alpha"]\n[White "Other"]'),''),null);
+    const board='rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2';
+    const lookup=fen=>parseScore({...q,fen},sample,'');
+    assert.equal(lookup(board).ply,3);
+    assert.equal(lookup(board.replace(' b ',' w ')),null);
+    assert.equal(lookup(board.replace('KQkq','Kq')),null);
+    assert.equal(lookup(board.replace('KQkq','-')),null);
+    assert.equal(parseScore({...q,fen:board.replace('KQkq','-'),diagram:true},sample,'').ply,3);
+    assert.equal(lookup(board.replace(' - ',' e3 ')),null);
+    assert.equal(lookup(board.replace('1 2','0 1')).ply,3);
+    assert.deepEqual(lookupNames('Grünfeld'),['Grünfeld','Gruenfeld']);
+    assert.deepEqual(lookupNames('Li Chao2'),['Li Chao2','Li Chao']);
+    assert.deepEqual(lookupNames('Anderssen'),['Anderssen']);
+    assert.ok(samePlayers({white:'Jussupow',black:'Grünfeld'},'Artur Yusupov','Gruenfeld, Ernst'));
+    assert.ok(samePlayers({white:'Doğan',black:'Koç'},'Dogan, Nazmi Can','Koc, Derya'));
+    assert.equal(samePlayers({white:'Anderssen',black:'Grünfeld'},'Andersson, Ulf','Gruenfeld, Ernst'),false);
+    assert.equal(samePlayers({white:'Lasker',whiteGiven:'Emanuel',black:'Thomas'},'Lasker, Edward','Thomas'),false);
+    assert.ok(samePlayers({white:'Lasker',whiteGiven:'Emanuel',black:'Thomas'},'Lasker, E.','Thomas'));
+    const bare=parseScore(q,sample,'');
+    assert.equal(autoOpen(q,[bare]),false);
+    for(const event of ['Open','World Championship','Chess Masters 2025']){
+      const query={...q,event};
+      const game=parseScore(query,sample.replace('Test',event),'');
+      assert.equal(autoOpen(query,[game]),false);
+    }
+    const uk={...q,event:'Londra'};
+    const localized=parseScore(uk,sample.replace('Test','London'),'');
+    assert.equal(autoOpen(uk,[localized]),true);
+    assert.equal(autoOpen(uk,[{...localized,database:{partial:true}}]),false);
+    assert.equal(autoOpen({...uk,unordered:true},[localized]),false);
+    const extra=parseScore(q,sample.replace('Alpha','Alpha, Anna').replace('Beta','Beta, Bela'),'');
+    assert.equal(shortlist([bare,extra]).length,1);
+    assert.equal(shortlist([bare,parseScore(q,sample.replace('01.01','01.02'),'')]).length,2);
     assert.equal((await fromPlayer(q,sample,'../path',new AbortController().signal)).length,0);
-    console.log('56 archive scores replayed, 30 citations and all 13 cover games matched. Invalid moves, wrong year, duplicates and markup checked.');
+    console.log('56 scores replayed, 28 citations and all 13 cover games matched. Two incorrect turns hidden. Aliases, names, duplicate records and precise positions checked.');
   } finally {await server.close();}
 }
 async function reader(width){
@@ -150,6 +191,24 @@ async function simulatedMasters(){
   await p.close();
   console.log('Position and year lookup, player name filter, move validation and board passed.');
 }
+async function datedMeetings(){
+  const p=await phone(320,680);
+  const source='**Kasparov – Karpov**, *Seville 12.10.1987*; **Kasparov – Karpov**, *Seville 14.10.1987*.';
+  await fixture(p,article,source);
+  await p.evaluate(()=>localStorage.setItem('svs1.autoGames','false'));
+  await p.goto(origin+'/'+article+'/');
+  const links=p.locator('a.game-mention');
+  await expect(links).toHaveCount(2);
+  const refs=await links.evaluateAll(nodes=>nodes.map(n=>n.href));
+  assert.notEqual(refs[0],refs[1]);
+  await p.goto(archive(article));
+  for(const [i,date] of ['12.10.1987','14.10.1987'].entries()){
+    const item=row(p,date);
+    assert.equal(await item.evaluate(n=>n.href),refs[i]);
+  }
+  await p.close();
+  console.log('Two same-year meetings linked to distinct dated entries across Markdown formatting.');
+}
 async function simulatedArchive(){
   const p=await phone(360,800);
   await fixture(p,article,'Kasparov – Smyslov, 1-0, Test 1984.\n\nLasker – Chigorin, Test 1894.');
@@ -190,6 +249,7 @@ try{
   for(const width of [390,320])await reader(width);
   await simulatedArchive();
   await simulatedMasters();
+  await datedMeetings();
   assert.deepEqual([...errors],[]);
 }finally{
   if(errors.size)console.log([...errors].slice(0,5));

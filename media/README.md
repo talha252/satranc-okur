@@ -1,6 +1,6 @@
 # Satranç vs. historical stories
 
-Private editorial archive for the 1982 Jan Timman and 1934 Selim Palavan stories. The source tree contains the individual slides, original captions, alternative text, references, subtitles and production files. The release carries the finished PDFs and MP4s separately.
+Editorial source archive for the 1982 Jan Timman and 1934 Selim Palavan stories. The source tree contains the individual slides, original captions, alternative text, references, subtitles and production files. These materials are separate from the reader downloads. Refer to the credits and permission notes before reuse.
 
 | Story | Files | Review before publication |
 | --- | --- | --- |

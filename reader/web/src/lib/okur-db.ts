@@ -1,4 +1,4 @@
-import {parseScore, type Query, type Score} from './game-archive';
+import {lookupNames, parseScore, type Query, type Score} from './game-archive';
 
 export type DatabaseFilters = {
   player?:string; opponent?:string; year?:string; event?:string; eco?:string;
@@ -8,7 +8,7 @@ type Row = {
   id:number; white:string; black:string; event:string; site:string; date:string;
   year:number; round:string; eco:string; result:string; source:string;
 };
-type Detail = Row & {pgn:string; source_url:string; license:string; license_url:string};
+type Detail = Row & {pgn:string; source_url:string; original_source?:string; license:string; license_url:string};
 const prefix='svs1.db6.';
 const limitKey='svs1.archiveLimit';
 // Decimal bytes, estimated as two bytes per UTF-16 code unit (including keys).
@@ -160,18 +160,33 @@ function json(body:string){
   try{return JSON.parse(body);}catch{throw failure(422);}
 }
 export function databaseStats(signal:AbortSignal){
-  return request('stats',signal,hour,false,(body,cached)=>{
+  // The first visit after upgrading must ask for the larger edition, even if
+  // 0.7 just cached a successful check. Keep offline fallback available.
+  let upgrade=false;
+  const entry=readEntry('stats');
+  if(entry)try{upgrade=!json(entry.body).first_new;}catch{upgrade=true;}
+  return request('stats',signal,hour,upgrade,(body,cached)=>{
     const data=json(body);
     if(!Number.isSafeInteger(data?.count)||data.count<0)throw failure(422);
     const previous=readEntry('stats');
     if(!cached && previous && data.updated){
       try {
-        if(json(previous.body).updated!==data.updated){
-          for(const k of cacheKeys())localStorage.removeItem(k);
+        const old=json(previous.body);
+        if(old.updated!==data.updated){
+          const stable=!!old.updated && old.updated===data.parent &&
+            Number.isSafeInteger(data.first_new) && data.first_new===old.count+1;
+          for(const k of cacheKeys()){
+            const id=k.slice(prefix.length).match(/^games\/([1-9]\d*)$/);
+            if(stable && id && Number(id[1])<data.first_new)continue;
+            localStorage.removeItem(k);
+          }
+          notify('okur-db-cleared');
         }
       }catch{/* The next successful refresh replaces this entry. */}
     }
-    return {count:Number(data.count),cached};
+    const added=Array.isArray(data.sources)?data.sources.reduce((n,s)=>
+      n+((s?.url===gaby || s?.url===championship) && Number.isSafeInteger(s.count) && s.count>0?s.count:0),0):0;
+    return {count:Number(data.count),cached,added:Number.isSafeInteger(added)&&added>0?Number(added):0};
   });
 }
 function row(value:Row){
@@ -194,15 +209,23 @@ export function searchDatabase(filters:DatabaseFilters,signal:AbortSignal,refres
 
 const historic='https://doi.org/10.6084/m9.figshare.4276523';
 const lichess='https://database.lichess.org/#broadcasts';
+const gaby='https://gaby.tribychess.org/';
+const championship='https://gaby.tribychess.org/methods/';
 function parseRecord(pgn:string,cached:boolean,q?:Query,detail?:Detail):Score|null {
   const header=pgn.split(/\r?\n\s*\r?\n/,1)[0];
   const tags=Object.fromEntries(Array.from(header.matchAll(/^\[(\w+) "([^"\r\n]*)"\]\r?$/gm),m=>[m[1],m[2]]));
   const {White,Black,SourceURL:url,Source:credit,License:licenseUrl}=tags;
-  const old=url===historic;
-  if(!White || !Black || !(old || url===lichess || /^https:\/\/lichess\.org\/broadcast\/[a-zA-Z0-9_./%-]+$/.test(url)))return null;
-  if(credit!==(old?'Ana Schaigorodsky · Chess Database (2016)':'© Lichess · Broadcasts'))return null;
-  const license=old?'CC BY 4.0':'CC BY-SA 4.0';
-  if(licenseUrl!=='https://creativecommons.org/licenses/'+(old?'by':'by-sa')+'/4.0/')return null;
+  const old=url===historic, title=url===championship, otb=url===gaby || title;
+  if(!White || !Black || !(old || otb || url===lichess || /^https:\/\/lichess\.org\/broadcast\/[a-zA-Z0-9_./%-]+$/.test(url)))return null;
+  const expected=otb?'Based on Gaby © Yosha Iglesias, gaby.tribychess.org'+(title?' · Lichess':''):
+    old?'Ana Schaigorodsky · Chess Database (2016)':'© Lichess · Broadcasts';
+  if(credit!==expected)return null;
+  const license=url===gaby?'CC BY-NC 4.0':old?'CC BY 4.0':'CC BY-SA 4.0';
+  if(licenseUrl!=='https://creativecommons.org/licenses/'+(url===gaby?'by-nc':old?'by':'by-sa')+'/4.0/')return null;
+  const originalSource=otb?tags.OriginalSource:undefined;
+  if(title && originalSource!=='Lichess')return null;
+  if(otb && (!originalSource || originalSource.length>600 || /[\x00-\x1f"\\<>\[\]]/.test(originalSource)
+      || (detail && detail.original_source!==originalSource)))return null;
   if(detail && (detail.source_url!==url || detail.license_url!==licenseUrl || detail.license!==license ||
       detail.white!==White || detail.black!==Black || detail.date!==tags.Date || detail.result!==tags.Result ||
       detail.source!==credit || detail.year!==Number(tags.Date.slice(0,4))))return null;
@@ -210,10 +233,11 @@ function parseRecord(pgn:string,cached:boolean,q?:Query,detail?:Detail):Score|nu
   if(!score)return null;
   // Both Android's PGN link and the board's own save action keep attribution.
   tags.Changes='Mainline only. Headers and notation normalized. Comments, clock data and variations removed.';
-  score.chunks[0]+='\n'+['Source','SourceURL','License','Changes'].map(name=>'['+name+' "'+tags[name]+'"]').join('\n');
-  const exported=['Event','Site','Date','Round','White','Black','Result','ECO','Source','SourceURL','License','Changes']
+  const provenance=['Source','SourceURL','License','Changes',...(otb?['OriginalSource']:[])];
+  score.chunks[0]+='\n'+provenance.map(name=>'['+name+' "'+tags[name]+'"]').join('\n');
+  const exported=['Event','Site','Date','Round','White','Black','Result','ECO',...provenance]
     .filter(name=>tags[name]).map(name=>'['+name+' "'+tags[name].replace(/[\x00-\x1f"\\]/g,'')+'"]').join('\n');
-  score.database={credit,license,licenseUrl,cached,pgn:exported+'\n\n'+score.chunks[1]+'\n'};
+  score.database={credit,license,licenseUrl,cached,originalSource,pgn:exported+'\n\n'+score.chunks[1]+'\n'};
   return score;
 }
 export function databaseGame(id:number,signal:AbortSignal,refresh=false,offline=false){
@@ -234,9 +258,25 @@ export const databasePath=(q:Query)=>'/veritabani/?'+params(mentionFilters(q));
 export async function databaseScores(q:Query,signal:AbortSignal,refresh=false):Promise<Score[]>{
   const filters=mentionFilters(q);
   if(!filters.player || !filters.opponent)return [];
+  const a=lookupNames(filters.player), b=lookupNames(filters.opponent);
+  const pairs=[[a[0],b[0]],[a[1],b[0]],[a[0],b[1]],[a[2],b[0]],[a[0],b[2]]];
+  const started=generation;
+  let attempts=0;
+  for(const [player,opponent] of pairs){
+    if(!player || !opponent)continue;
+    if(++attempts>3)break;
+    check(signal,started);
+    const result=await scoresForPair(q,{...filters,player,opponent},signal,refresh);
+    // Only an empty search warrants another spelling. Never relax the query
+    // to override a conflicting position or an illegal score.
+    if(result!==null)return result;
+  }
+  return [];
+}
+async function scoresForPair(q:Query,filters:DatabaseFilters,signal:AbortSignal,refresh:boolean){
   const path='export.pgn?'+params({...filters,limit:24});
   return request(path,signal,week,refresh,async(body,cached)=>{
-    if(!body.trim())return [];
+    if(!body.trim())return null;
     const parts=body.trim().split(/(?=^\[Event ")/m);
     if(!body.trim().startsWith('[Event "') || parts.length>24)throw failure(422);
     const records:Score[]=[];

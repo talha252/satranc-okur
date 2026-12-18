@@ -1,19 +1,22 @@
-# Satranç Okur in a browser
+# Tek dosyayla çevrimdışı okuma
 
-The standalone HTML opens from disk or a static HTTPS host. No Android package, sign-in or build tools are needed to read it. On Android, save the HTML and open it with a browser that runs JavaScript. Some file preview apps suppress scripts.
+[**Satranç Okur 0.8.0’ı indir**](https://github.com/talha252/satranc-okur/raw/refs/heads/main/web-export/Satranc-Okur-Web.html) · [Android sürümü](../../README.md) · [Okuma kılavuzu](../README.md)
 
-On the cover, choose **Hamleyi bul** to play Palavan–Euwe, Odessa 1934. Pick a marked destination for the black rook. **İpucu** gives a hint, and **Çözümü göster** starts the eight-ply replay. **Söyleşiyi oku** opens Behiç Besler’s interview. In an edition with an embedded movie, choose **Kısa film** and then **Hamleyi bul** to switch from the film to the puzzle.
+1. HTML dosyasını bilgisayarına veya telefonuna kaydet.
+2. Dosyayı **İndirilenler** klasöründen tarayıcıyla aç. Bilgisayarda dosyayı Chrome veya Edge penceresine sürükleyebilirsin.
+3. Kapaktan **Oku**’yu seç veya **Hamleyi bul**’a dokun. İlk kullanımda dahi internet gerekmez.
 
-The HTML contains the articles, book, chess players, diagrams, photos and fonts. It uses the historic Tokatlıyan postcard in place of the Palavan portrait. Native updates, vibration, page sounds and private archive queries are disabled. Only external links such as Lichess need internet access. The browser stores reading progress and bookmarks locally when allowed. It may treat a renamed or moved file as a different document. The file cannot read Android app data.
+Dosyayı açtığında kapakta Jan Timman’ı görmelisin. GitHub’da dosya boyutu uyarısı çıkıyorsa **Download raw file** düğmesini kullan. Kod görüyorsan önizleme yerine indirdiğin dosyayı tarayıcıda aç. Bazı telefonlarda dosya önizleyicisi JavaScript çalıştırmaz.
 
-## Rebuild
+## İki seçenek arasındaki fark
 
-Work in this directory with the dependencies from the lockfile installed. Use Node 20 or newer. The default build only needs files already in the public checkout.
+| Özellik | HTML | Android |
+| --- | --- | --- |
+| Dergi, kitap bölümleri ve 57 oyun | Var | Var |
+| Okuma ayarları, arama ve yer imleri | Tarayıcı izin verirse saklanır | Uygulamada saklanır |
+| Dergi içeriğini yenileme | Yeni dosyayı indir | **Aa → Dergiyi yenile** |
+| Sayfa sesi ve titreşim | Yok | Destekleyen cihazlarda var |
 
-1. Run `pnpm install --frozen-lockfile` to install the pinned reader tools.
-2. Run `node export.mjs` to generate `build/Satranc-Okur-Web.html`. Use `--out path.html` for another destination.
-3. With a Playwright Chromium browser installed, run `node tests/portable.mjs` to check the offline export. Pass a file path after the command to check another output. Set `FULL_CATALOG=1` to also open each game and chapter. Set `CHROMIUM_PATH` to use a system Chromium executable.
+Yer imleri tarayıcıda dosyanın konumuna bağlı olabilir. Taşıdığında, adını değiştirdiğinde veya başka bir tarayıcıda açtığında eski yer imlerin görünmeyebilir. İnternet bağlantısı isteyen dış siteler ayrıca açılır.
 
-For a **private** movie edition, add `--video path.mp4` and optionally `--poster cover.jpg` to the export command. Use browser-compatible H.264 video and AAC audio. The file contains a complete copy of the media. Keep it outside any public publishing directory and check the image, music and voice permissions before sharing.
-
-The export has its own build mode and does not overwrite the Android build directory. Hash routing keeps article and position links inside the file. The content security policy allows only the generated, hashed script and blocks network fetches. Rebuild after editing the source, since directly editing inline code invalidates the hash.
+[Dosyayı kaynaktan üretmek için geliştirici kılavuzu](../DEVELOPMENT.md)

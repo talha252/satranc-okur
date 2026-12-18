@@ -1,4 +1,4 @@
-/* Exclusive to the browser edition. Keep the original cover and its focal point. */
+/* Keep the original cover and its focal point. */
 .reader .pal-action {
   display:inline-flex; align-items:center; align-self:flex-start; gap:8px;
   background:#161719d9; color:#fffaf0; border:1px solid #fffbec4f; border-radius:8px;

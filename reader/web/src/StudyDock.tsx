@@ -1,4 +1,4 @@
-import { asset, portable } from './portable';
+import { asset, archiveEnabled } from './portable';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, FlipVertical2, Pin, PinOff, Scan, Grid2X2, ArrowUpRight } from 'lucide-react';
@@ -245,7 +245,7 @@ function Dock({a,games}:{a:Article;games:GameTarget[]}){
 export default function StudyDock({a}:{a:Article}){
   const games=useMemo(()=>gameTargets(a.chunks),[a]);
   if(games.length)return <Dock key={a.slug} a={a} games={games}/>;
-  const archive=!portable && mentionsFor(a).length>0;
+  const archive=archiveEnabled && mentionsFor(a).length>0;
   return <Link className="sd-empty" to={archive? referencesPath(a)+'?liste=arsiv':'/oyunlar/'}>
     <Grid2X2 size={17}/>{archive?'Yazıda anılan oyunlar':'Derginin oyunları'}<ChevronRight size={17}/>
   </Link>;

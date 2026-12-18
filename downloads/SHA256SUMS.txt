@@ -1,0 +1,2 @@
+e155897ec67d549d69727bae8b5202a047b3de68c694e2bca68b980b31b80b17  downloads/Satranc-Okur-0.8.0-Public.apk
+1a4063cf70053a5a1a05e73c8126899665ffe5aaa4abd8d048e2fcc6870b9416  web-export/Satranc-Okur-Web.html

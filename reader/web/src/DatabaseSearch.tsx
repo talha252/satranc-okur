@@ -15,6 +15,7 @@ const fields = [
   ['eco', 'ECO', 'E56', BookOpen],
 ] as const;
 const examples = [
+  ['Carlsen – Anand', '2013', '?player=Carlsen&opponent=Anand&year=2013&event=Chennai'],
   ['Karpov – Timman', '1993', '?player=Karpov&opponent=Timman&year=1993&event=FIDE-Wch'],
   ['Timman · Mar del Plata', '1982', '?player=Timman&event=Mar+del+Plata&year=1982'],
 ];
@@ -76,7 +77,7 @@ function ResultsList({search,returnTo,onPage}:{search:string;returnTo:string;onP
   const count = data?.items.length || 0;
   const problem = error===429 ? 'Çok sık arama yapıldı. Biraz bekleyip tekrar dene.'
     : error===400 ? 'Arama alanlarını kontrol et. Oyuncu soyadıyla aramayı deneyebilirsin.'
-    : 'Arşive ulaşılamadı. Tailscale bağlantını kontrol et.';
+    : 'Arşive ulaşılamadı. İnternet bağlantını kontrol et.';
   return <section className="database-results" aria-label="Arama sonuçları" aria-busy={busy}>
     <div className="database-summary">
       <h2>Sonuçlar</h2>
@@ -167,7 +168,7 @@ export default function DatabaseSearch() {
     <div className="database-info">
       {offline ? <CloudOff size={16}/> : <Database size={16}/>}
       {stats ? stats.count.toLocaleString('tr-TR')+' oyun'+(stats.cached?' · Önbellekten':'')
-        : offline ? 'Tailscale bağlantını kontrol et' : 'Satranç Okur'}
+        : offline ? 'İnternet bağlantını kontrol et' : 'Satranç Okur'}
     </div>
     <form key={search} role="search" ref={form} onSubmit={send} onInput={()=>setEmpty(false)} autoComplete="off">
       {fields.map(([key,title,placeholder,Icon])=><label key={key} className={'database-'+key}>
@@ -193,6 +194,7 @@ export default function DatabaseSearch() {
           {title}<span>{year}</span><ArrowUpRight size={17} aria-hidden/>
         </Link>)}
       </nav>}
-    <p className="database-tip">Yeni aramalar için Tailscale bağlantısı gerekir. 2008–2019 döneminde kayıtlar sınırlı.</p>
+    <p className="database-tip">Yeni aramalar için internet bağlantısı gerekir.
+      {stats?.added>0 && <> 2008–2019 arşivine {stats.added.toLocaleString('tr-TR')} oyun eklendi.</>}</p>
   </div>;
 }

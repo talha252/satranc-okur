@@ -110,8 +110,8 @@
 .reader[data-spacing=compact] .reading .print-moves,
 .reader[data-spacing=relaxed] .reading .print-moves{line-height:var(--leading);}
 .reader .folio .reading .art-prose>p{margin-bottom:.65em}
-.reader .folio .reading :is(h1,h2,h3,h4,.small-label,.print-names,.diagram-label,.cp-heading){break-after:avoid;break-inside:avoid}
-.reader .folio .reading :is(h3,h4,.cp-heading){text-wrap:balance;margin-block:.74em .42em}
+.reader .folio .reading :is(h1,h2,h3,h4,h5,.small-label,.print-names,.diagram-label,.cp-heading){break-after:avoid;break-inside:avoid}
+.reader .folio .reading :is(h3,h4,h5,.cp-heading){text-wrap:balance;margin-block:.74em .42em}
 .folio .reading :is(tr,.article-actions,.next-story,.print-board,.print-position,.art-fen-row,.writer,.game-index,figure img,.print-photo){break-inside:avoid}
 .reader .folio .reading :is(li,blockquote,.print-moves,.print-quote,.art-prose p){orphans:2;widows:2}
 .reader .folio .reading :is(.art-prose,.quote,.art-prose p,.art-prose ul,blockquote){max-width:100%}
@@ -122,6 +122,7 @@
   width:min(220px,72vw,clamp(164px,29dvh,220px),var(--fit-size,100%));
 }
 .reader .folio .reading .print-position {margin-block:6px}
+.reader .folio .reading .print-board[data-folio-large]{width:var(--fit-size)}
 /* Chromium can otherwise push an entire quote or heading to the next
    column when a block is nested inside an inline annotation. */
 .reader .folio .print-moves .pgn-comment {display:contents}
@@ -144,13 +145,23 @@
   max-height:min(29dvh,var(--fit-size,100dvh));object-fit:contain;width:auto;margin:0 auto 6px;
 }
 .reader .folio .reading figure figcaption {font:460 12px/1.35 var(--ui);letter-spacing:normal;text-transform:none;margin-top:7px}
+/* Let only the move label sit beside a diagram when the pair misses a page
+   by one line. The whole card is still a single link. */
+.reader .folio .reading .print-position[data-folio-side] {
+  display:flex;align-items:center;gap:10px;justify-content:center;width:100%;
+}
+.reader .folio .reading .print-position[data-folio-side] .print-board {flex:none;margin:0}
+.reader .folio .reading .print-position[data-folio-side]>span {
+  min-width:0;margin:0;display:block;max-width:7.5em;overflow-wrap:anywhere;
+}
+.reader .folio .reading .print-position[data-folio-side]>span svg{display:inline}
 .folio .reading nav {margin-block:16px}
 .folio .reading pre,.folio .reading .art-table{max-width:100%;max-height:46dvh;overflow:auto;touch-action:pan-x pan-y;break-inside:avoid;margin-block:14px}
 .reader .folio .reading .art-table :is(th,td){padding:.36rem .58rem}
 .reader .folio .reading>footer {break-inside:avoid;display:flow-root}
-.reader .folio .reading .chapter-nav {break-inside:avoid;gap:12px;padding-top:14px;margin-bottom:0}
+.reader .folio .reading .chapter-nav {break-inside:avoid;gap:8px;padding-top:10px;margin-block:10px 0}
 .reader .folio .reading .chapter-nav-title {font-size:20px}
-.reader .folio .reading .endnote{margin-top:12px;padding-block:12px;break-inside:avoid}
+.reader .folio .reading .endnote{margin-top:8px;padding-block:10px;break-inside:avoid}
 .reader .folio .reading .endnote button{top:9px}
 .folio .reading .next-story{padding-bottom:10px}
 .folio .article-actions {flex-wrap:wrap}

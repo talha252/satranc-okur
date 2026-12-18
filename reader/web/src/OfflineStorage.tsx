@@ -31,7 +31,7 @@ export default function OfflineStorage(){
       if(action==='clear'){
         clearDatabaseCache();
         show(3);
-        setNotice('Özel arşivin önbelleği temizlendi.');
+        setNotice('Oyun arşivin önbelleği temizlendi.');
       } else {
         setDatabaseCacheLimit(action);
         setNotice('');
@@ -44,13 +44,13 @@ export default function OfflineStorage(){
   }
   return <section className="offline-storage">
     <h2><HardDrive size={22} aria-hidden/>Çevrimdışı arşiv</h2>
-    {!cache?<small>Özel arşivin önbelleğine erişilemiyor.</small>:<>
+    {!cache?<small>Oyun arşivin önbelleğine erişilemiyor.</small>:<>
       <div className="offline-usage">
         <span>{cache.games.length} oyun · {cache.searches} arama</span>
         <span>{size(cache.used)} / {size(cache.limit)}</span>
       </div>
       <progress value={Math.min(cache.used,cache.limit)} max={cache.limit}
-        aria-label="Özel arşivde kullanılan alan" aria-valuetext={size(cache.used)}/>
+        aria-label="Oyun arşivde kullanılan alan" aria-valuetext={size(cache.used)}/>
       <div className="offline-limits" role="group" aria-label="Önbellek sınırı">
         {databaseCacheLimits.map(limit=><button key={limit} type="button"
           aria-pressed={cache.limit===limit} disabled={pending!==null}
@@ -58,9 +58,9 @@ export default function OfflineStorage(){
           {cache.limit===limit&&<Check size={15} aria-hidden/>}{size(limit)}
         </button>)}
       </div>
-      <small>Özel arşivde açtığın oyunlar ve arama sonuçları burada saklanır. Alan dolunca en eski kayıtlar silinir.</small>
+      <small>Oyun arşivde açtığın oyunlar ve arama sonuçları burada saklanır. Alan dolunca en eski kayıtlar silinir.</small>
       {typeof pending==='number'&&<small role="alert">Sınır {size(pending)} olursa en eski kayıtlar silinecek. Devam edilsin mi?</small>}
-      {pending==='clear'&&<small role="alert">Özel arşivdeki oyun ve aramaların cihazdaki kopyaları silinsin mi? Dergi, yer imleri ve okuma konumun korunur.</small>}
+      {pending==='clear'&&<small role="alert">Oyun arşivdeki oyun ve aramaların cihazdaki kopyaları silinsin mi? Dergi, yer imleri ve okuma konumun korunur.</small>}
       {pending!==null&&<div className="offline-actions">
         <button type="button" autoFocus className="offline-cancel" onClick={()=>ask(null)}>Vazgeç</button>
         <button type="button" className="offline-confirm" onClick={()=>apply(pending)}>

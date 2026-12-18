@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <ctime>
 using namespace std;
 static sqlite3 *db;
@@ -87,9 +88,49 @@ static string lineOfPlay(const string &s,const string &outcome){
     if(!done||!ply||depth||brace)return {};
     return answer+" "+outcome;
 }
+// Retain only a hash and id in RAM. Always compare the complete tuple on a
+// hash hit, so collisions and short games played by different people survive.
+struct GapDuplicates {
+    unordered_multimap<size_t,sqlite3_int64> seen;
+    sqlite3_stmt* verify=nullptr;
+    static size_t key(const string& w,const string& b,const string& date,const string& score){
+        return hash<string>{}(w+"\n"+b+"\n"+date+"\n"+score);
+    }
+    static string field(sqlite3_stmt* q,int i){
+        auto p=sqlite3_column_text(q,i);
+        return p ? reinterpret_cast<const char*>(p) : "";
+    }
+    void start(){
+        sql("CREATE TABLE edition(parent TEXT NOT NULL,first_new INTEGER NOT NULL);"
+            "INSERT INTO edition SELECT updated,(SELECT MAX(id)+1 FROM games) FROM build;");
+        seen.reserve(4200000);
+        auto q=prepare("SELECT id,white,black,date,moves FROM games WHERE id IN (SELECT rowid FROM idx WHERE idx MATCH ?)");
+        for(int year=2008;year<=2019;year++){
+            bindstr(q,1,"yr:"+to_string(year));
+            int rc;
+            while((rc=sqlite3_step(q))==SQLITE_ROW){
+                seen.emplace(key(field(q,1),field(q,2),field(q,3),field(q,4)),sqlite3_column_int64(q,0));
+            }
+            check(rc);check(sqlite3_reset(q));
+        }
+        sqlite3_finalize(q);
+        verify=prepare("SELECT white,black,date,moves FROM games WHERE id=?");
+    }
+    bool exists(size_t k,const string& w,const string& b,const string& d,const string& score){
+        auto range=seen.equal_range(k);
+        for(auto i=range.first;i!=range.second;++i){
+            check(sqlite3_bind_int64(verify,1,i->second));
+            if(sqlite3_step(verify)!=SQLITE_ROW)throw runtime_error("invalid duplicate index");
+            bool same=field(verify,0)==w&&field(verify,1)==b&&field(verify,2)==d&&field(verify,3)==score;
+            check(sqlite3_reset(verify));
+            if(same)return true;
+        }
+        return false;
+    }
+};
 int main(int argc,char**argv) try{
-    if(argc!=3) throw runtime_error("usage: indexer NEW_FILE 1|2 < input.pgn");
-    int src=stoi(argv[2]);if(src!=1&&src!=2)return 2;
+    if(argc!=3) throw runtime_error("usage: indexer STAGING_FILE 1|2|3|4 < input.pgn");
+    int src=stoi(argv[2]);if(src<1||src>4)return 2;
     ios::sync_with_stdio(false);cin.tie(nullptr);
     check(sqlite3_open(argv[1],&db));
     sql("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA locking_mode=EXCLUSIVE;"
@@ -101,11 +142,20 @@ int main(int argc,char**argv) try{
     auto insert=prepare("INSERT INTO games(white,black,event,site,date,round,result,eco,source,url,moves) VALUES(?,?,?,?,?,?,?,?,?,?,?)");
     auto index=prepare("INSERT INTO idx(rowid,w,b,ev,yr,eco) VALUES(?,?,?,?,?,?)");
     sql("BEGIN");
-    long n=0,skipped=0;int minyear=9999,maxyear=0;
-    enum {W,B,E,S,D,R,RESULT,ECO,URL,VAR,FEN,UTC,NAME,LENGTH};
+    GapDuplicates duplicates;
+    if(src==3)duplicates.start();
+    if(src==4){
+        auto state=prepare("SELECT COUNT(*) FROM counts WHERE source IN (3,4)");
+        if(sqlite3_step(state)!=SQLITE_ROW||sqlite3_column_int(state,0)!=1)
+            throw runtime_error("append championships once, after part B");
+        sqlite3_finalize(state);
+        sql("SELECT parent,first_new FROM edition");
+    }
+    long n=0,skipped=0,matched=0;int minyear=9999,maxyear=0;
+    enum {W,B,E,S,D,R,RESULT,ECO,URL,VAR,FEN,UTC,NAME,SOURCE,PART,LENGTH};
     const map<string_view,int> keys={{"White",W},{"Black",B},{"Event",E},{"Site",S},{"Date",D},
         {"Round",R},{"Result",RESULT},{"ECO",ECO},{"GameURL",URL},{"Variant",VAR},{"FEN",FEN},
-        {"UTCDate",UTC},{"BroadcastName",NAME}};
+        {"UTCDate",UTC},{"BroadcastName",NAME},{"Source",SOURCE},{"GabyPart",PART}};
     string line,moves;array<string,LENGTH> h;
     bool oversize=false;
     auto save=[&](){
@@ -119,9 +169,25 @@ int main(int argc,char**argv) try{
         if(h[E].empty()||h[E]=="?")h[E]=h[NAME];
         if(h[D].size()!=10)h[D]=year+".??.??";
         if(h[URL].find("https://lichess.org/broadcast/")!=0 || src!=2)h[URL].clear();
+        size_t fingerprint=0;
+        if(src==3){
+            if(year<"2008" || year>"2019" || h[PART]!="B" || h[SOURCE].empty() ||
+               h[W]=="?" || h[B]=="?")return false;
+            h[URL]=h[SOURCE];
+            fingerprint=GapDuplicates::key(h[W],h[B],h[D],san);
+            if(duplicates.exists(fingerprint,h[W],h[B],h[D],san)){++matched;return false;}
+        }else if(src==4){
+            // Gaby A contains 283 old broadcasts already indexed in source 2.
+            // The disjoint title matches carry their own share-alike license.
+            if(year<"2008" || year>"2019" || h[PART]!="A" || h[SOURCE]!="Lichess" ||
+               h[E].find("World Championship")==string::npos || h[W]=="?" || h[B]=="?")return false;
+            h[URL]=h[SOURCE];
+        }
         for(int i=0;i<8;i++)bindstr(insert,i+1,h[i]);
         check(sqlite3_bind_int(insert,9,src));bindstr(insert,10,h[URL]);bindstr(insert,11,san);run(insert);
-        check(sqlite3_bind_int64(index,1,sqlite3_last_insert_rowid(db)));
+        auto id=sqlite3_last_insert_rowid(db);
+        if(src==3)duplicates.seen.emplace(fingerprint,id);
+        check(sqlite3_bind_int64(index,1,id));
         bindstr(index,2,folded(h[W]));bindstr(index,3,folded(h[B]));
         bindstr(index,4,folded(h[E]+" "+h[S]+" "+h[NAME]));bindstr(index,5,year);bindstr(index,6,h[ECO]);run(index);
         int y=stoi(year);minyear=min(minyear,y);maxyear=max(maxyear,y);
@@ -156,5 +222,6 @@ int main(int argc,char**argv) try{
     run(stats);
     sql("DELETE FROM build;INSERT INTO build VALUES(strftime('%Y-%m-%dT%H:%M:%SZ','now')); COMMIT;");
     cerr<<"done "<<src<<" indexed "<<n<<" skipped "<<skipped<<" years "<<minyear<<"-"<<maxyear<<endl;
+    if(src==3){cerr<<"exact duplicates excluded "<<matched<<endl;sqlite3_finalize(duplicates.verify);}
     sqlite3_finalize(insert);sqlite3_finalize(index);sqlite3_finalize(stats);check(sqlite3_close(db));return 0;
 }catch(const exception&e){cerr<<e.what()<<endl;return 1;}

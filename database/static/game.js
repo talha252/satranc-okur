@@ -53,7 +53,7 @@ function metadata(g) {
   text(el('result'), Object.hasOwn(results, g.result) ? results[g.result] : '–');
   text(el('eco'), clean(g.eco));
   document.title = white + ' – ' + black + ' · Satranç Okur';
-  text(el('credit'), clean(g.source));
+  text(el('credit'), [clean(g.source),clean(g.original_source)].filter(Boolean).join(' · '));
   text(el('license'), clean(g.license));
   external('license', g.license_url);
   external('source', g.source_url);

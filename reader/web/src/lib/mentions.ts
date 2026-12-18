@@ -3,7 +3,10 @@ export type Mention = {
   label: string;
   white: string;
   black: string;
+  whiteGiven?: string;
+  blackGiven?: string;
   year?: number;
+  date?: string;
   result?: string;
   event?: string;
   unordered?: boolean;
@@ -21,7 +24,7 @@ const first = String.raw`(?:${token}|\p{Lu}\.?)`;
 const given = String.raw`,${space}*${first}(?:${space}+${first}){0,2}`;
 const dash = String.raw`${space}*[-‐‑‒–—−]${space}*`;
 const pair = new RegExp(
-  String.raw`(?<![\p{L}\p{M}\d])(?:(${surname})${given}${dash}(${surname})${given}|(${surname})${dash}(${surname}))(?![\p{L}\p{M}\d])`, 'gu'
+  String.raw`(?<![\p{L}\p{M}\d])(?:(${surname})(${given})${dash}(${surname})(${given})|(${surname})${dash}(${surname}))(?![\p{L}\p{M}\d])`, 'gu'
 );
 const versus = new RegExp(
   String.raw`(?<![\p{L}\p{M}])(${token})${space}+ile${space}+(?:Dr\.${space}*)?(${token})(?=(?:[’'](?:ın|in|un|ün))?${space}+((?:1[5-9]|20)\d{2})(?!\d))`, 'gu'
@@ -31,7 +34,7 @@ const rightGiven = new RegExp('^' + given + '(?=,\\s*(?:1|0|½)\\s*(?:[-–—�
 const year = /(?:^|[\s,(])((?:1[5-9]|20)\d{2})(?!\d)/;
 const reject = /^(?:Beyaz|Siyah|White|Black|Satranç|Caro|Nimzo|Şah|Vezir|At|Fil|Kale|Piyon|Diyagram|Elo|Örnek|Oyun|[A-Z]{2,})$/;
 
-function details(source: string): Partial<Mention> {
+export function citationDetails(source: string): Partial<Mention> {
   // Read one short citation, never a following sentence, PGN tag or variation.
   let tail = source.replace(/^[\t (*_,:]+/, '').split(/[\r\n{}()[\];\0]|[.!?](?=\s|$)/, 1)[0]
     .replace(/[–—−]/g, '-').replace(/[*_]/g, '').trim();
@@ -41,6 +44,16 @@ function details(source: string): Partial<Mention> {
     info.result = outcome[1].replace(/\s/g, '').replace(/½/g, '1/2');
     tail = tail.slice(outcome[0].length).replace(/^[\s,]+/, '');
   }
+  const fullDate=tail.match(/(?:^|[\s,])((?:1[5-9]|20)\d\d|\d{1,2})[./-](\d{1,2})[./-]((?:1[5-9]|20)\d\d|\d{1,2})(?!\d)/);
+  if(fullDate){
+    const [,a,m,b]=fullDate;
+    const [y,d]=a.length===4?[a,b]:[b,a];
+    if(y.length===4 && +m>0 && +m<=12 && +d>0 && +d<=new Date(Date.UTC(+y,+m,0)).getUTCDate()){
+      info.date=[y,m.padStart(2,'0'),d.padStart(2,'0')].join('.');
+      tail=tail.replace(fullDate[0],' '+y);
+    }
+  }
+  tail=tail.trim();
   const date = tail.match(year);
   if (date) {
     info.year = Number(date[1]);
@@ -65,27 +78,31 @@ export function detectMentions(text: string): Mention[] {
   for (const hit of scan.matchAll(pair)) {
     const index = hit.index!;
     let end = index + hit[0].length;
-    let white = hit[1] || hit[3];
-    let black = hit[2] || hit[4];
+    let white = hit[1] || hit[5];
+    let black = hit[3] || hit[6];
+    let whiteGiven=hit[2]?.slice(1).trim(), blackGiven=hit[4]?.slice(1).trim();
     // In symmetric first-last notation retain the surnames. Do not shorten a
     // lone compound surname or remove a surname particle.
     if (!hit[1] && [white, black].every(name => /^\p{Lu}\p{L}+\s+\p{Lu}\p{L}+$/u.test(name))) {
-      white = white.split(/\s+/)[1];
-      black = black.split(/\s+/)[1];
+      [whiteGiven,white]=white.split(/\s+/);
+      [blackGiven,black]=black.split(/\s+/);
     }
     if (reject.test(white) || reject.test(black) || white === black) continue;
     if (!/\s[-‐‑‒–—−]\s/u.test(hit[0]) && (hit[0].match(/-/g)?.length ?? 0) > 1) continue;
     // Sometimes only the second name is comma-formatted. A following result
     // distinguishes "Li Chao2 - Flores, Di, 1-0" from an event name.
-    if (!hit[1]) end += scan.slice(end, end + 100).match(rightGiven)?.[0].length ?? 0;
+    if (!hit[1]) {
+      const extra=scan.slice(end, end + 100).match(rightGiven)?.[0];
+      if(extra){end+=extra.length;blackGiven=extra.slice(1).trim();}
+    }
     const after = scan.slice(end, end + 120);
-    const info = details(after);
+    const info = citationDetails(after);
     // A standalone label may be the entire <strong> node before an <em> date.
     // In running text require a citation cue, not just two capitalized words.
     if (!info.year && !info.result && !info.event && !hit[1] &&
         !(/(?:^|\n)[\s*_]*$/.test(scan.slice(Math.max(0, index - 16), index)) &&
           /^[\s*_.,]*(?:\n|$)/.test(after))) continue;
-    found.push({label: text.slice(index, end), white, black, index, end, ...info});
+    found.push({label: text.slice(index, end), white, black, whiteGiven, blackGiven, index, end, ...info});
   }
   // "ile" states the opponents, never their colors. Only mark a dated game
   // reference so general comparisons or biographies cannot create a game.

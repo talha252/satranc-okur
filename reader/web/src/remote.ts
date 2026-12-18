@@ -58,7 +58,13 @@ function markup(value: string, limit = 8192) {
 export function normalizeArticle(row: any): Article {
   check(row && !row.draft && !row.unlisted && /^[A-Za-z0-9_-]+$/.test(text(row.id, 96)) &&
     !(row.id in Object.prototype) && slug.test(text(row.slug)) && Number.isSafeInteger(row.issue) && row.issue > 0);
-  const md = markup(row.markdown, 2 * 1024 * 1024);
+  let md = markup(row.markdown, 2 * 1024 * 1024);
+  // A legacy magazine snapshot may reference the original portrait.
+  const portrait = /images\/selim-palavan\.jpg\b/i;
+  if (row.id === 'palavan') {
+    md = md.split('\n').map(line => line.startsWith('![') && portrait.test(line)
+      ? '![Tokatlıyan Oteli](images/Tokatliyan.jpg "Tokatlıyan Oteli · Tarihsiz kartpostal · Kamu malı · Wikimedia Commons")' : line).join('\n');
+  }
   check((md.match(/\n[ \t]*\n/g) || []).length <= 4096);
   const chunks: string[] = splitChunks(md);
   // Retain the reader's existing cross-reference when fetching the original source.
@@ -90,7 +96,7 @@ export function normalizeArticle(row: any): Article {
     a.credit = { text: text(row.credit.text), href: row.credit.href };
   }
   if (row.photo === true) a.photo = true;
-  if (row.thumb != null) { check(safeImage(row.thumb)); a.thumb = row.thumb; }
+  if (row.thumb != null) { check(safeImage(row.thumb)); a.thumb = portrait.test(row.thumb) ? 'images/Tokatliyan.jpg' : row.thumb; }
   if (row.diagram != null) a.diagram = fen(row.diagram);
   if (row.diagramOrientation === 'white' || row.diagramOrientation === 'black') a.diagramOrientation = row.diagramOrientation;
   const square = (s: string) => { check(/^[a-h][1-8]$/.test(text(s, 2))); return s; };

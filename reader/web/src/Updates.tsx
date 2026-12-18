@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Settings2, RefreshCw, Download, BookOpen, ArrowRight, Smartphone } from 'lucide-react';
+import { RefreshCw, BookOpen, ArrowRight } from 'lucide-react';
+import {archiveEnabled} from './portable';
 import OfflineStorage from './OfflineStorage';
 import { cached, rejected } from './cache';
 
 type Check = { state: string; checkedAt: number };
 type Status = {
   magazine: Check & {revision: string};
-  app: Check & {configured: boolean; version: string; unmetered?:boolean; privateFeed?:boolean};
 };
 const blank: Status = {
   magazine: { state: 'bundled', checkedAt: 0, revision: '' },
-  app: { state: 'disabled', checkedAt: 0, configured: false, version: '' },
 };
 const pending = (s: Status) => s.magazine.state !== 'checking' &&
   !!s.magazine.revision && s.magazine.revision !== cached.revision;
@@ -27,9 +26,9 @@ function useStatus(onCover: boolean) {
       let wait = onCover ? 60000 : 3000;
       try {
         const state: Status = await fetch('/reader-status.json', { cache: 'no-store' }).then(r => r.json());
-        if (stopped || !state?.magazine || !state?.app) return;
+        if (stopped || !state?.magazine) return;
         setStatus(state);
-        if (state.magazine.state === 'checking' || state.app.state === 'checking') wait = 1600;
+        if (state.magazine.state === 'checking') wait = 1600;
         // Never replace a page under a reader or open dialog. A bad cache must not loop.
         if (onCover && pending(state) && scrollY === 0 && !location.hash && !location.search &&
             !document.querySelector('dialog[open],.folio[data-open="true"],.folio.turning') && !document.hidden &&
@@ -58,10 +57,9 @@ function useStatus(onCover: boolean) {
 }
 export function SyncIcon() {
   const state = useStatus(true);
-  const dot = pending(state) || state.app.state === 'ready';
+  const dot = pending(state);
   return <Link to="/guncellemeler/" className={'icon sync-button' + (dot ? ' available' : '')}
-    aria-label={dot ? 'Yeni güncelleme var' : 'Güncellemeler'}><RefreshCw size={18}/>
-    {state.app.state === 'ready' && <span className="ready-tag">v{state.app.version} hazır</span>}
+    aria-label={dot ? 'Yeni sayı hazır' : 'Dergiyi yenile'}><RefreshCw size={18}/>
   </Link>;
 }
 function checked(time: number) {
@@ -70,42 +68,16 @@ function checked(time: number) {
     day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'
   }).format(time)}</time>;
 }
-function Toggle({option,label,value}:{option:'auto'|'unmetered';label:string;value:boolean}) {
-  return <a className="update-switch" role="switch" aria-checked={value}
-    href={'satrancokur://'+option+'-'+(value?'off':'on')}
-    onClick={()=>window.setTimeout(()=>window.dispatchEvent(new Event('reader-status')),240)}
-    onKeyDown={e=>{if(e.key===' '){e.preventDefault(); e.currentTarget.click();}}}>
-    {label}<span aria-hidden/>
-  </a>;
-}
 export function Updates() {
   const state = useStatus(false);
-  const {magazine, app} = state;
+  const {magazine} = state;
   const [asking, ask] = useState(false);
-  const busy = asking || magazine.state === 'checking' || app.state === 'checking';
-  const privateFeed=app.privateFeed!==false;
+  const busy = asking || magazine.state === 'checking';
   return <div className="pad update-page">
-    <h1>Güncellemeler</h1>
+    <h1>Dergiyi yenile</h1>
     <section>
-      <h2><Smartphone size={22}/> Satranç Okur <span>0.7.0</span>
-        <a className="icon" aria-label="Güncelleme kaynağı" href="satrancokur://configure"><Settings2 size={21}/></a>
-      </h2>
-      <p role="status">{!app.configured ? 'Otomatik güncelleme kapalı.' : app.state === 'ready' ?
-        'Sürüm ' + app.version + ' hazır.' : app.state === 'checking' ? 'Sürüm denetleniyor…' :
-        app.state === 'error' ? (privateFeed?'Güncelleme doğrulanamadı. Tailscale bağlantını kontrol et.':'Kaynağa ulaşılamadı veya paket doğrulanamadı.') :
-        app.checkedAt ? 'Uygulama güncel.' : 'İlk kontrol bekleniyor.'}</p>
-      {app.configured && <div className="update-meta"><span>{privateFeed ? 'Özel sunucu · Tailscale' : 'Özel kaynak'}</span>{checked(app.checkedAt)}</div>}
-      {app.configured && app.state === 'ready' && <a className="cta" href="satrancokur://install"><Download size={18}/> Güncellemeyi yükle</a>}
-      <div className="update-options">
-        <Toggle option="auto" label="Otomatik güncelleme" value={app.configured}/>
-        {app.configured && <Toggle option="unmetered" label="Yalnızca kotasız ağda" value={app.unmetered!==false}/>}
-      </div>
-      <small>{app.configured ? 'Yaklaşık dört saatte bir kontrol edilir. Yeni sürüm otomatik iner, kurulumu sen onaylarsın.' :
-        'Dergi eşitlemesi devam eder.'}</small>
-    </section>
-    <section>
-      <h2><BookOpen size={22}/> Dergi</h2>
-      <p>{pending(state) ? 'Yeni içerik hazır.' : rejected || magazine.state === 'error' ?
+      <h2><BookOpen size={22}/> Satranç vs.</h2>
+      <p role="status">{pending(state) ? 'Yeni içerik hazır.' : rejected || magazine.state === 'error' ?
         'Yenileme başarısız. Cihazdaki kopyayı okuyabilirsin.' :
         magazine.state === 'checking' ? 'Yeni yazılar aranıyor…' : magazine.checkedAt ?
         'Dergi güncel.' : 'Cihazdaki sayı açık.'}</p>
@@ -118,9 +90,9 @@ export function Updates() {
         if (busy) return e.preventDefault();
         ask(true);
         window.setTimeout(() => { ask(false); window.dispatchEvent(new Event('reader-status')); }, 1200);
-      }}><RefreshCw size={18} className={busy ? 'rotating' : ''}/>{busy ? 'Denetleniyor…' : app.configured ? 'Şimdi denetle' : 'Dergiyi yenile'}</a>
+      }}><RefreshCw size={18} className={busy ? 'rotating' : ''}/>{busy ? 'Denetleniyor…' : 'Dergiyi yenile'}</a>
       <small>Mobil veri kullanabilir.</small>
     </div>
-    <OfflineStorage/>
+    {archiveEnabled && <OfflineStorage/>}
   </div>;
 }

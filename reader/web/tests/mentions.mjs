@@ -77,6 +77,10 @@ assert.equal(check('Karpov – Timman, Plovdiv 1983; Adams–Jones, 2015.').leng
 assert.equal(check('Al-Khatib - Doğan, 2023')[0].white, 'Al-Khatib');
 assert.equal(check('Alekhine ile Dr. Lasker’in 1924’te oynadığı oyun')[0].unordered,true);
 assert.equal(check('Kasparov, Garry – de la Villa, Jesús, 1993')[0].black,'de la Villa');
+const [dated]=check('Garry Kasparov – Anatoly Karpov, Moskova 01.07.1985.');
+assert.deepEqual([dated.whiteGiven,dated.blackGiven,dated.date,dated.event],['Garry','Anatoly','1985.07.01','Moskova']);
+assert.equal(check('Karpov - Timman, 1982-02-13')[0].date,'1982.02.13');
+assert.equal(check('Karpov - Timman, 1982-02-31')[0].date,undefined);
 for (const noise of [
   '[Event "Lasker – Chigorin 1895"]\n[White "Emanuel Lasker"]\n[Black "Mikhail Chigorin"]',
   '[Tal - Geller, 1979](https://example.org/game)',

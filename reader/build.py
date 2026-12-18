@@ -72,7 +72,11 @@ with tempfile.TemporaryDirectory(prefix='okur-') as work:
     run('aapt2','compile','--dir',APP/'res','-o','res.zip')
     run('aapt2','link','-o','unsigned.apk','--manifest',APP/'AndroidManifest.xml','--java','gen',
         '-I',android,'-A',dist,'--min-sdk-version','26','--target-sdk-version','35','res.zip')
-    java_files = sorted((APP/'src').rglob('*.java')) + sorted((tmp/'gen').rglob('*.java'))
+    # The public reader syncs the magazine. It has no bridge to external game providers.
+    # Keep the standalone PGN and explorer adapters available for their JVM tests.
+    providers = {'GameArchive.java', 'MasterLookup.java'}
+    java_files = sorted(p for p in (APP/'src').rglob('*.java') if p.name not in providers)
+    java_files.extend(sorted((tmp/'gen').rglob('*.java')))
     cp = str(android) + os.pathsep + str(tools/'core-lambda-stubs.jar')
     run('java','-m','jdk.compiler/com.sun.tools.javac.Main','-encoding','UTF-8','-source','8',
         '-target','8','-Xlint:-options','-bootclasspath',cp,'-d','classes',*java_files)
@@ -89,7 +93,7 @@ with tempfile.TemporaryDirectory(prefix='okur-') as work:
     info = run('aapt','dump','badging','signed.apk',capture=True)
     assert "package: name='app.satrancvs.okur'" in info and 'launchable-activity:' in info
     allowed = {'android.permission.' + name for name in
-               ('INTERNET','ACCESS_NETWORK_STATE','RECEIVE_BOOT_COMPLETED','REQUEST_INSTALL_PACKAGES')}
+               ('INTERNET','ACCESS_NETWORK_STATE','RECEIVE_BOOT_COMPLETED')}
     assert set(re.findall(r"uses-permission: name='([^']+)'", info)) == allowed
     assert f"versionCode='{code}'" in info and f"versionName='{version}'" in info
     print('\n'.join(info.splitlines()[:7]))

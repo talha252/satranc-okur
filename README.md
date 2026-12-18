@@ -1,46 +1,59 @@
+<div align="center">
+
 # Satranç Okur
 
-[![Verification](https://github.com/talha252/satranc-okur/actions/workflows/verify.yml/badge.svg)](https://github.com/talha252/satranc-okur/actions/workflows/verify.yml)
+**Yazıyı oku, hamleye dokun, oyunu tahtada takip et.**
 
-A browser and Android reader for [Satranç vs.](https://satrancvs.com). Read a magazine page, open a game at the move being discussed and return to the same passage.
+[**Android için indir · APK**](https://github.com/talha252/satranc-okur/raw/refs/heads/main/downloads/Satranc-Okur-0.8.0-Public.apk)　·　[**Kurulumsuz indir · HTML**](https://github.com/talha252/satranc-okur/raw/refs/heads/main/web-export/Satranc-Okur-Web.html)
 
-**[Download the standalone web reader](https://github.com/talha252/satranc-okur/raw/refs/heads/main/web-export/Satranc-Okur-Web.html)** · [Browser guide](reader/web/PORTABLE.md) · [Palavan Reel source](media/palavan-reel/)
+0.8.0 · Türkçe · 9 yazı · 13 kitap bölümü · 57 oyun
 
-Open the downloaded HTML in a browser. This edition is based on v0.7.0 and includes 57 games, the articles and book chapters, local bookmarks and a playable puzzle. Choose **Hamleyi bul** on the cover to try Max Euwe’s move, then **Söyleşiyi oku** to read the 1944 interview. The public file contains no movie. The live archive and update services remain Android features.
+</div>
 
-**[Install v0.7.0](https://github.com/talha252/satranc-okur/releases/download/v0.7.0/Satranc-Okur-0.7.0.apk)** · [Release downloads](https://github.com/talha252/satranc-okur/releases/tag/v0.7.0) · [Reading guide](reader/README.md) · [Reader changes since v0.6.1](https://github.com/talha252/satranc-okur/compare/v0.6.1...reader/v0.7.0)
+[Satranç vs.](https://satrancvs.com/) için bağımsız bir okuma uygulaması. Dergiyi ve oyunları internet olmadan açabilirsin. Hesap açman veya kaynak kodunu indirmen gerekmez.
 
-![The Timman cover, Turkish reading preferences and private update controls](docs/reader.png)
+<p align="center">
+  <img alt="Satranç Okur kapağında Oku ve Hamleyi bul düğmeleri" src="docs/reader.png" width="30%">
+  <img alt="Selim Palavan ile 1944’te yapılan söyleşinin ilk sayfası" src="docs/article.png" width="30%">
+  <img alt="Palavan ile Euwe’nin oyununda kalenin gideceği kareyi seç" src="docs/puzzle.png" width="30%">
+</p>
 
-## Android installation
+## Nasıl başlarım?
 
-1. Install the signed APK from the release over your existing copy. Choose **Update** to keep bookmarks and reading progress. Keep the previous app installed.
-2. Open **Aa** on the cover. Choose **Dergi** to turn pages, **Akış** to scroll, or **Analiz** for the board. Switch **Açılış** to **Kaldığım yer** to resume your last passage.
-3. Connect Tailscale. Open **Aa → Güncellemeler ve depolama** to check the app and inspect offline games. The private Hetzner feed handles new signed versions. The app defaults to unmetered downloads and asks for Android approval before installing. Magazine articles sync independently.
-4. Search **Timman** and **Karpov** in 1993. The board can open the source, export PGN and send the current position to Lichess. An ambiguous reference gives you a shortlist.
+### Android telefon veya tablet
 
-## Project map
+1. [**Android uygulamasını indir**](https://github.com/talha252/satranc-okur/raw/refs/heads/main/downloads/Satranc-Okur-0.8.0-Public.apk). Android 8 veya üzeri gerekir.
+2. **İndirilenler**’de APK dosyasına dokun ve **Yükle**’yi seç. İzin sorulursa [kurulum yardımına](reader/README.md#android-kurulumu) bak.
+3. **Aç → Oku** ile ilk yazıya başla. Daha önce kurduysan mevcut uygulamayı silmeden **Güncelle**’yi seç.
 
-| Directory | Contents |
+### Bilgisayar veya kurulum istemeyenler
+
+[**Tek dosyalık okuyucuyu indir**](https://github.com/talha252/satranc-okur/raw/refs/heads/main/web-export/Satranc-Okur-Web.html). İndirilen HTML dosyasını Chrome veya Edge ile aç. Telefonun dosya önizleyicisi boş bir ekran gösterirse **Birlikte aç** menüsünden tarayıcıyı seç. [Tarayıcı yardımı](reader/web/PORTABLE.md)
+
+## İlk hamleni dene
+
+Kapakta **Hamleyi bul**’a dokun. Beyaz fil siyah kaleye saldırıyor. Euwe’nin yerinde olsan kaleyi nereye oynardın? Bir kare seç, istersen **İpucu** al. **Söyleşiyi oku** ile Palavan’ın o günü nasıl anlattığını keşfet.
+
+| İstediğin şey | Nereye dokunacaksın? |
 | --- | --- |
-| [reader](reader/) | Android package, React reader, 57 bundled boards, article sync, matching, page animation, updater, build tools and tests |
-| [database](database/) | C++ indexer, SQLite FTS5, Python API, Turkish search client and service definition for the 4,670,255-record archive snapshot |
-| [website](website/) | Owner-review patch for 42 discoverable URLs, Turkish archive search, linked analysis pages and editor support. The magazine repository is unchanged. |
-| [media](media/) | Jan Timman and Selim Palavan carousels, alternative cover, editable layouts, Turkish narration, subtitles, original score and source credits |
-| [docs](docs/) | [Illustrated offline guide](docs/guide.html) and [release preview](docs/reader.png) |
+| Daha büyük yazı veya kaydırarak okuma | **Aa → Akış** ve yazı boyutu |
+| Bir oyunu hamle hamle izlemek | **Oyunlar** veya yazıdaki diyagram |
+| Son okuduğun yerden başlamak | **Aa → Açılış → Kaldığım yer** |
+| Bir yazıya daha sonra dönmek | Yer imi simgesi, sonra **Kayıtlı** |
 
-## Build and verify
+**Yardıma mı ihtiyacın var?** [Okuma ve kurulum kılavuzu](reader/README.md) · [Sürüm notları](CHANGELOG.md) · [Gizlilik](PRIVACY.md) · [Sorun bildir](https://github.com/talha252/satranc-okur/issues/new)
 
-Follow the [Android build guide](reader/README.md#rebuild-on-linux) and [database guide](database/README.md). The [verification workflow](.github/workflows/verify.yml) builds a temporary test APK, checks Android behavior and mobile layouts, compiles the indexer and tests the database, media and website patch. It cannot sign a production release, deploy the website or modify the live update feed.
+<details>
+<summary>Geliştiriciler ve katkıda bulunmak isteyenler</summary>
 
-The Git history imports the original reader source archives as snapshots. Tags v0.1.0 through v0.6.1 and [reader/v0.7.0](https://github.com/talha252/satranc-okur/tree/reader/v0.7.0) identify those exact reader trees. The **v0.7.0** release includes the complete project. Commit times reflect the import.
+[Derleme ve testler](reader/DEVELOPMENT.md) · [İndirme doğrulaması](downloads/SHA256SUMS.txt) · [Otomatik kontroller](https://github.com/talha252/satranc-okur/actions/workflows/verify.yml)
 
-## Next work
+- [Okuyucu](reader/) Android ve tarayıcı kodunu içerir.
+- [Oyun arşivi](database/) kendi verilerinle çalıştırabileceğin ayrı bir araçtır.
+- [Dergi sitesi önerileri](website/) ve [editoryal çalışmalar](media/) okuyucunun dışında tutulur.
 
-- Confirm background delivery and Android approval on the Honor and retest layouts on narrow screens.
-- Improve coverage for 2008–2019 and schedule duplicate-aware imports after reviewing each source license.
-- Review the site patch with the magazine owner before publication and confirm media permissions.
+Önceki sürümlerin indirmeleri korunuyor. Yeni kurulumlar için yukarıdaki 0.8.0 dosyalarını seç.
 
-## Private distribution
+</details>
 
-Signing keys, credentials, speech models and raw game databases stay outside Git. The app source includes private service routing information. Keep the repository private. The original database code has its own [MIT license](database/LICENSE). Magazine content, photographs, board art, fonts, speech and game data retain their individual terms. See the [editorial notes](media/README.md) before sharing either story.
+Derginin resmî uygulaması değildir. Yazı, çeviri, fotoğraf ve diğer içeriklerin hakları sahiplerine aittir. [Kaynaklar ve lisanslar](reader/web/src/notices.txt)

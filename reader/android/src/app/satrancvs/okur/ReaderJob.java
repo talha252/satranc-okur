@@ -7,7 +7,6 @@ import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.net.ConnectivityManager;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -17,22 +16,19 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
-/** The two schedules and their network constraints are intentionally independent. */
+/** Refresh public magazine content only, including after an upgrade from an older build. */
 public final class ReaderJob extends JobService {
-    private static final int MAGAZINE = 3001, APK = 3002;
-    private static final long UPDATES = TimeUnit.HOURS.toMillis(4);
+    private static final int MAGAZINE = 3001, LEGACY_APK = 3002;
+    private static final long PERIOD = TimeUnit.HOURS.toMillis(4);
     private static final ExecutorService content = Executors.newSingleThreadExecutor();
-    private static final ExecutorService packages = Executors.newSingleThreadExecutor();
     private static volatile boolean checking;
     private static final Handler main = new Handler(Looper.getMainLooper());
-    private final Map<Integer, Future<?>> tasks = new HashMap<>();
+    private Future<?> active;
 
     static File folder(Context c) { return new File(c.getFilesDir(), "magazine"); }
 
@@ -45,40 +41,26 @@ public final class ReaderJob extends JobService {
         return last == 0 || elapsed < 0 || elapsed >= period;
     }
 
-    private static void schedule(Context c, int id, int network, long period) {
+    private static void schedule(Context c) {
         JobScheduler scheduler = c.getSystemService(JobScheduler.class);
-        JobInfo existing = scheduler.getPendingJob(id);
-        if (existing != null && existing.getIntervalMillis() == period
-                && existing.getNetworkType() == network) return;
-        scheduler.schedule(new JobInfo.Builder(id, new ComponentName(c, ReaderJob.class))
-                .setRequiredNetworkType(network).setPeriodic(period).setPersisted(true).build());
+        // Persisted package-update jobs can survive an in-place upgrade.
+        if (scheduler.getPendingJob(LEGACY_APK) != null) scheduler.cancel(LEGACY_APK);
+        JobInfo existing = scheduler.getPendingJob(MAGAZINE);
+        if (existing != null && existing.getIntervalMillis() == PERIOD
+                && existing.getNetworkType() == JobInfo.NETWORK_TYPE_ANY) return;
+        scheduler.schedule(new JobInfo.Builder(MAGAZINE, new ComponentName(c, ReaderJob.class))
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(PERIOD)
+                .setPersisted(true).build());
     }
 
-    // A disabled update channel creates no periodic APK job and makes no requests.
     static void activate(Context c, boolean manual) {
         Context app = c.getApplicationContext();
         if (!checking) content.execute(() -> {
             try {
-                schedule(app, MAGAZINE, JobInfo.NETWORK_TYPE_ANY, TimeUnit.HOURS.toMillis(4));
+                schedule(app);
             } catch (RuntimeException ignored) { /* Foreground sync is still available. */ }
             if (manual || due(prefs(app).getLong("checked", 0), TimeUnit.MINUTES.toMillis(15)))
                 refresh(app);
-        });
-        packages.execute(() -> {
-            JSONObject state = Updates.status(app);
-            if (!state.optBoolean("configured")) {
-                app.getSystemService(JobScheduler.class).cancel(APK);
-                return;
-            }
-            boolean unmetered = state.optBoolean("unmetered", true);
-            try {
-                schedule(app, APK, unmetered ? JobInfo.NETWORK_TYPE_UNMETERED
-                        : JobInfo.NETWORK_TYPE_ANY, UPDATES);
-            } catch (RuntimeException ignored) { /* Check on subsequent resumes. */ }
-            ConnectivityManager cm = app.getSystemService(ConnectivityManager.class);
-            long delay = state.optBoolean("lastCheckFailed") ? TimeUnit.MINUTES.toMillis(15) : UPDATES;
-            if (manual || (due(state.optLong("checkedAt"), delay)
-                    && cm.getActiveNetwork() != null && (!unmetered || !cm.isActiveNetworkMetered()))) Updates.check(app);
         });
     }
 
@@ -107,34 +89,41 @@ public final class ReaderJob extends JobService {
                     .put("revision", MagazineFeed.revision(folder(c)))
                     .put("state", checking ? "checking" : p.getBoolean("failed", false) ? "error"
                             : p.contains("checked") ? "current" : "bundled");
-            return new JSONObject().put("magazine", magazine).put("app", Updates.status(c));
+            JSONObject app = new JSONObject().put("configured", false).put("state", "disabled")
+                    .put("checkedAt", 0).put("version", "");
+            return new JSONObject().put("magazine", magazine).put("app", app);
         } catch (JSONException impossible) { throw new AssertionError(impossible); }
     }
 
     @Override public boolean onStartJob(JobParameters params) {
-        int id = params.getJobId();
-        ExecutorService worker = id == MAGAZINE ? content : packages;
+        // Do not retry a job from an older installation, even before the first launch.
+        if (params.getJobId() != MAGAZINE) {
+            if (params.getJobId() == LEGACY_APK)
+                getSystemService(JobScheduler.class).cancel(LEGACY_APK);
+            return false;
+        }
         Context c = getApplicationContext();
         java.util.concurrent.FutureTask<Boolean> task = new java.util.concurrent.FutureTask<Boolean>(
-                () -> id == MAGAZINE ? refresh(c) : Updates.check(c)) {
+                () -> refresh(c)) {
             @Override protected void done() {
                 main.post(() -> {
-                    if (tasks.get(id) != this || isCancelled()) return;
-                    tasks.remove(id);
+                    if (active != this || isCancelled()) return;
+                    active = null;
                     boolean ok;
                     try { ok = get(); } catch (Exception e) { ok = false; }
                     jobFinished(params, !ok);
                 });
             }
         };
-        tasks.put(id, task);
-        worker.execute(task);
+        active = task;
+        content.execute(task);
         return true;
     }
 
     @Override public boolean onStopJob(JobParameters params) {
-        Future<?> task = tasks.remove(params.getJobId());
-        if (task != null) task.cancel(true);
+        if (params.getJobId() != MAGAZINE) return false;
+        if (active != null) active.cancel(true);
+        active = null;
         return true;
     }
 }

@@ -109,9 +109,57 @@ try {
   finishNew(json({...row,pgn})());
   await Promise.all([fresh,joined]);
   assert.equal(databaseStorage().games.length,1);
+  // Appending a verified edition keeps old game IDs and invalidates previous misses.
+  reply=json({count:42,updated:'base'});
+  await databaseStats(signal);
+  reply=empty(404);
+  await databaseScores({...q,year:2013},signal);
+  assert.equal(databaseStorage().searches,1);
+  const added={...row,id:43,source:'Based on Gaby © Yosha Iglesias, gaby.tribychess.org',
+    source_url:'https://gaby.tribychess.org/',original_source:'Lumbra/Independent Collection',
+    date:'2013.11.13', year:2013,license:'CC BY-NC 4.0',
+    license_url:'https://creativecommons.org/licenses/by-nc/4.0/'};
+  reply=json({count:44,updated:'extended',parent:'base',first_new:43,sources:[{url:added.source_url,count:2}]});
+  assert.equal((await databaseStats(signal)).added,2);
+  assert.equal(databaseStorage().games.length,1);
+  assert.equal(databaseStorage().searches,0);
+  const updated=pgn.replace(row.source_url,added.source_url).replace(row.source,added.source)
+    .replace(row.date,added.date).replace(row.license_url,added.license_url)
+    .replace('\n\n','\n[OriginalSource "'+added.original_source+'"]\n\n');
+  reply=json({...added,pgn:updated,original_source:'Wrong'});
+  await assert.rejects(databaseGame(43,signal),{status:422});
+  reply=json({...added,pgn:updated.replace('by-nc/','by-sa/')});
+  await assert.rejects(databaseGame(43,signal),{status:422});
+  reply=json({...added,pgn:updated});
+  const otb=await databaseGame(43,signal);
+  for(const text of [otb.chunks[0],otb.database.pgn]){
+    assert.ok([added.original_source,added.source,added.source_url,added.license_url].every(v=>text.includes(v)));
+  }
+  let tries=0;
+  const alt=updated.replace('Test, A','Gruenfeld, A');
+  reply=()=>++tries===1?empty(404)():new Response(alt);
+  const pairing={...q,white:'Grünfeld',year:2013};
+  assert.equal((await databaseScores(pairing,signal)).length,1);
+  assert.equal(tries,2);
+  const conflict={...pairing,fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1',diagram:true};
+  tries=0;
+  reply=()=>{tries++;return new Response(alt);};
+  assert.deepEqual(await databaseScores(conflict,signal,true),[]);
+  assert.equal(tries,1,'never retry an alias to work around a diagram conflict');
+  const title={...added,id:44,source:added.source+' · Lichess',source_url:added.source_url+'methods/',
+    license:row.license,license_url:row.license_url,original_source:'Lichess'};
+  const entitled=updated.replace(added.source,title.source).replace(added.source_url,title.source_url)
+    .replace(added.original_source,title.original_source).replace(added.license_url,title.license_url);
+  reply=json({...title,pgn:entitled.replace('/by-sa/','/by-nc/')});
+  await assert.rejects(databaseGame(44,signal),{status:422});
+  reply=json({...title,pgn:entitled});
+  const championship=await databaseGame(44,signal);
+  assert.equal(championship.database.license,'CC BY-SA 4.0');
+  assert.ok(championship.database.pgn.includes('[OriginalSource "Lichess"]'));
+  assert.ok(championship.database.pgn.includes(title.source_url));
   clearDatabaseCache();
   for(const [key,value] of Object.entries(keep))assert.equal(data[key],value);
-  console.log('Shared requests, cancellation, attribution, offline access, storage limits and safe clearing passed');
+  console.log('Shared requests, cancellation, source validation, stable IDs, spelling fallback, conflicts, offline access and cache limits passed');
 } finally {
   delete globalThis.window;
   globalThis.fetch=realFetch;

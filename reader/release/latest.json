@@ -1,8 +1,8 @@
 {
   "packageName": "app.satrancvs.okur",
-  "versionCode": 9,
-  "versionName": "0.7.0",
-  "url": "Satranc-Okur-9.apk",
-  "sha256": "1ad4be5c1432c981edb878ea6ddbb75667c863b0baa22ee21e40d3313651bc44",
-  "size": 4856693
+  "versionCode": 11,
+  "versionName": "0.8.0",
+  "url": "https://github.com/talha252/satranc-okur/raw/refs/heads/main/downloads/Satranc-Okur-0.8.0-Public.apk",
+  "sha256": "e155897ec67d549d69727bae8b5202a047b3de68c694e2bca68b980b31b80b17",
+  "size": 4827945
 }

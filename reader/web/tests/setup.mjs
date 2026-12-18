@@ -3,7 +3,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 export const origin = 'https://appassets.androidplatform.net';
-export const root = fileURLToPath(new URL('../dist/', import.meta.url));
+export const root = fileURLToPath(new URL(process.argv.includes('--archive') ? '../build/archive/' : '../dist/', import.meta.url));
 export const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
   args: ['--disable-dev-shm-usage', '--font-render-hinting=none'],

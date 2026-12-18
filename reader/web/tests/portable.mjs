@@ -11,7 +11,8 @@ const movie = text.includes('id="okur-film"');
 assert(!text.includes('selim-palavan.jpg'));
 assert(!text.includes('satrancokur://'));
 assert(!text.includes('reader-status.json'));
-assert(!text.includes('Tailscale'));
+assert(!text.includes('/archive-data/'));
+assert(text.includes('Sürüm 0.8.0'));
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
 const errors = new Set();
 try {
