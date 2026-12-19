@@ -65,3 +65,9 @@ Sunucu veritabanını salt okunur açar. Çalışırken dosyayı değiştirmeyin
 Dizinleyici standart başlangıç konumundan oynanmış ve sonucu belirlenmiş oyunların ana hamlelerini saklar. Başlıkları düzenler, açıklamaları ve yan varyantları çıkarır. Bir oyunun farklı kayıtları veya eksik tarih bilgileri olabilir. PGN paylaşırken `Source`, `SourceURL`, `License`, `Changes` ve varsa `OriginalSource` alanlarını koruyun. Gaby B yalnızca ticari olmayan kullanım içindir.
 
 Bu klasördeki özgün kod [MIT](LICENSE), chess.js [BSD-2-Clause](static/vendor/LICENSE.txt), Colin M. L. Burnett’ın [taş görselleri](static/pieces/CREDITS.txt) ise CC BY-SA 3.0 lisanslıdır.
+
+## Okur ve Studio ile ilişkisi
+
+Herkese açık Okur’da bu sayıya ekli 57 oyun aranabilir. Bu dizindeki içe aktarma araçları kendi arşiviniz içindir. Studio’nun hesap ve not kayıtları ayrı tutulur. Merkezi oyun arşivi [çalışma planında](../ROADMAP.md) yer alır.
+
+[2008–2019 kapsamını genişletme](EXTEND.md) · [Okur kılavuzu](../reader/README.md)

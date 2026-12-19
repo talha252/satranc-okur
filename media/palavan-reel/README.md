@@ -19,3 +19,7 @@ Use Node 22 or 24, Python 3.11 or 3.12, NumPy, SciPy and FFmpeg with libx264 and
 Each row of `script.json` contains a start time, end time, Turkish subtitle and optional spoken text for pronunciation. Times are in seconds. After changing a line, use `--retry 2 13` on the voice command to regenerate just cues 2 and 13, counting from zero. Regenerate every clip after reordering the lines. Rebuild the picture and sound after editing and copy the generated SRT here when updating the source.
 
 The photographs are stills. The book jacket is illustrative. The opening board uses the same pieces as the reader. Keep the attribution with the diagrams. Check voice permissions before public distribution. The repository contains the new film’s source, without its rendered film, voice model or generated audio.
+
+## İnceleme için
+
+Bu dizindeki 60 saniyelik arşiv filmi, Studio’da farklı süre ve metinle hazırlanabilen çalışma sürümlerinden ayrıdır. Geri bildirim verirken izlediğin sürümü ve saniyeyi belirt. İzin durumunu [medya kaynaklarından](../README.md) kontrol et. [Editör rehberi](../../docs/EDITOR.md)

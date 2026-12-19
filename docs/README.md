@@ -1,0 +1,36 @@
+# Satranç belgeleri
+
+[Proje ana sayfası](../README.md) · [Dergi](https://satrancvs.com/) · [Sürümler](../CHANGELOG.md) · [Çalışma planı](../ROADMAP.md)
+
+## Bir işi seç
+
+| İhtiyacın | Başlangıç |
+| --- | --- |
+| Telefonda okumak | [Android 8 ve üzeri](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) · [Kurulum ve yardım](../reader/README.md) |
+| Tarayıcıda okumak | [Tek dosyalık Okur](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-Web.html) · [Çevrimdışı kullanım](../reader/web/PORTABLE.md) |
+| Bir sayfayı veya videoyu incelemek | [İlk notum](../EKIP.md) · [Telefona kaydet · PDF](Satranc-Ilk-Adim.pdf) |
+| Kaynak, düzeltme veya fikir paylaşmak | [Örnek katkılar](../CONTRIBUTING.md) · [Davranış kuralları](../CODE_OF_CONDUCT.md) |
+| İçerik hazırlamak, atamak veya onaylamak | [Editör rehberi](EDITOR.md) · [Medya kaynakları](../media/README.md) |
+| Gizlilik ve yardım | [Bilgi paylaşımı](../PRIVACY.md) · [Özel bildirim](../SECURITY.md) |
+| Geliştirme | [Okur](../reader/DEVELOPMENT.md) · [Studio](../studio/README.md) · [Veri araçları](../database/README.md) · [Site önerisi](../website/README.md) |
+
+Giriş adresi kişisel davette yer alır. Buradan bir PDF indirmen hesap açmaz. Okur’u indirip okumak için davet gerekmez.
+
+## Hangi dosya ne işe yarar?
+
+| Uzantı | Ne yapabilirsin? |
+| --- | --- |
+| `.apk` | Android’e kurulur. [Yayın sayfasındaki](https://github.com/talha252/satranc-okur/releases/tag/v0.8.0) imzalı Okur 0.8.0 paketinin sürüm kodu 11’dir. |
+| `.html` | Okur dosyasını tarayıcıda aç. Ekibin özel inceleme dosyası farklıdır, içindeki notlar sekmede kalır. |
+| `.pdf` ve `.md` | PDF telefona kaydedilebilir. Markdown kılavuzları doğrudan GitHub’da okunabilir. |
+| `.pgn` | Oyunu hamleleriyle birlikte başka bir satranç aracına taşır. |
+| `.mp4` ve `.srt` | Videoyu ve zaman kodlu altyazıları birlikte kontrol et. |
+| `.jpg`, `.png`, `.webp` | Görsel girdileri. Çevrimdışı inceleme notu JPG olarak indirilebilir. |
+| `.flac` | Kayıpsız müzik kaynağı. Sesin kullanım koşullarını kontrol et. |
+| `.json`, `.sqlite` | Örnek içerik ve yerel veri. Canlı veritabanı ekip dışında paylaşılmaz. |
+| `.py`, `.js`, `.css` | Sunucu ve üretim araçları, tarayıcı davranışı ve görünüm. |
+| `.zip` | Kaynak arşivi. Okumak için APK veya HTML yeterli. Özel yedeği dağıtma. |
+
+## Belgeleri güncel tutma
+
+Bir işlem değiştiğinde ilgili rehberi, [başlangıç sayfasını](guide.html) ve [sürüm notlarını](../CHANGELOG.md) birlikte gözden geçir. Telefon kartını yeniden üretmek için Open Sans ve Noto Serif Display yazı tipleri ile ReportLab gerekir. Depo kökünde `python3 docs/card.py` komutu iki sayfalık PDF’yi yeniler. Her iki sayfayı küçük ekranda kontrol et. Kişisel davet bağlantılarını, parolaları ve özel örnekleri dokümana ekleme.

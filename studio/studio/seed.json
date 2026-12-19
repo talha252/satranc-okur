@@ -1,0 +1,37 @@
+[
+  {
+    "title": "Bir hamle önce",
+    "format": "reel",
+    "caption": "İlk bakışta hangisini gördün?",
+    "scenes": [
+      {
+        "image": "club.jpg",
+        "text": "Saat ilerliyor. Tahtada bir hamle kaldı.",
+        "duration": 4
+      },
+      {
+        "image": "club.jpg",
+        "text": "Önce rakibinin tehdidini mi, kendi planını mı düşünürsün?",
+        "duration": 5
+      }
+    ],
+    "music": true,
+    "source": "Satranç Studio · Örnek çalışma",
+    "credits": "Arşiv fotoğrafı · Koen Suyk, Amsterdam 1978, Anefo / Hollanda Ulusal Arşivi, Wikimedia Commons, CC0 1.0. Müzik · Satranç Okur."
+  },
+  {
+    "title": "Fotoğrafa bak",
+    "format": "post",
+    "caption": "Bu kare için üç kelimelik bir başlık öner.",
+    "scenes": [
+      {
+        "image": "club.jpg",
+        "text": "Bu kare sana ne anlatıyor?",
+        "duration": 5
+      }
+    ],
+    "music": false,
+    "source": "Satranç Studio · Başlık alıştırması",
+    "credits": "Arşiv fotoğrafı · Koen Suyk, Amsterdam 1978, Anefo / Hollanda Ulusal Arşivi, Wikimedia Commons, CC0 1.0."
+  }
+]

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Satranç Okur · İlk adımlar</title>
+<title>Satranç Okur ve Studio · Başlangıç</title>
 <style>
 *{box-sizing:border-box}
 body{background:#111314;color:#faf6ed;margin:auto;padding:28px clamp(18px,5vw,56px) 48px;max-width:1060px;font:16px/1.55 system-ui,sans-serif}
@@ -21,18 +21,38 @@ section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;paddin
 img{width:100%;border-radius:16px;border:1px solid #424441;aspect-ratio:390/844;margin-bottom:12px}
 footer{border-top:1px solid #413e39;padding-top:14px}
 @media(max-width:640px){section{display:block}article{display:flow-root;margin:0 0 28px}img{float:right;width:39%;margin:0 0 8px 16px}h2{font-size:24px}nav a{width:100%;text-align:center}}
+
+body{background:#101917;max-width:1100px}header{gap:12px}header span{color:#98e5c2}h1{font-size:clamp(36px,6vw,64px);margin:30px 0 20px}h2{font-size:clamp(25px,4vw,32px)}a{color:#9fe5c8}a:focus-visible,summary:focus-visible{outline:3px solid #ffbe74;outline-offset:4px}
+nav{padding-bottom:22px}nav a:first-child{background:#a3eacb}nav a+a{background:#253a32}
+aside{background:#18332b;padding:clamp(18px,4vw,34px);border-radius:18px;margin:12px 0 28px}aside p{color:#e2eee8}aside small{color:#9de7c7}
+ol{padding-left:22px}li{margin:9px 0;max-width:69ch}summary{cursor:pointer;font-weight:600;padding:12px 0}details{border-top:1px solid #ffffff30}details p{margin:0 0 16px}
+section{gap:24px;border-color:#345245}article{min-width:0}img{display:block;height:auto;object-fit:cover}footer{border-color:#345245}footer p{max-width:none}footer a{display:inline-block;padding-block:7px}
+@media(max-width:640px){header span{font-size:10px;letter-spacing:.08em}img{margin-left:10px}body{padding-top:17px}nav a{padding:11px 13px}h1{margin-top:24px}article{margin-bottom:14px}}
 </style>
-<header><span>Satranç Okur &nbsp; 0.8.0</span><a href="https://github.com/talha252/satranc-okur">GitHub</a></header>
+<header><span>Satranç Okur 0.8.0  ·  Studio 0.1.1</span><a href="https://github.com/talha252/satranc-okur">GitHub</a></header>
 <main>
-<h1>Bir yazı seç. <em>Hamleleri tahtada izle.</em></h1>
-<p>Android 8 ve üzeri için APK’yı indirip <strong>Yükle</strong>’ye dokun. Kurulum istemiyorsan tek HTML dosyasını indir ve bir tarayıcıda aç. Her iki dosya da dergiyi, kitabı ve 57 oyunu içerir.</p>
-<nav><a href="https://github.com/talha252/satranc-okur/raw/refs/heads/main/downloads/Satranc-Okur-0.8.0-Public.apk">Android için indir</a>
-<a href="https://github.com/talha252/satranc-okur/raw/refs/heads/main/web-export/Satranc-Okur-Web.html">Çevrimdışı HTML’yi indir</a></nav>
+<h1>Bir yazı seç.<br><em>Hamleleri tahtada izle.</em></h1>
+<p>9 yazı, 13 kitap bölümü ve 57 oyun. Android 8 ve üzeri için APK’yı indir. Bilgisayarda HTML dosyasını tarayıcıda aç. Okumak için hesap gerekmez.</p>
+<nav aria-label="Okur indirmeleri"><a href="https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk">Android için indir</a>
+<a href="https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-Web.html">Çevrimdışı HTML’yi indir</a>
+<a href="#studio">İncelemeye davet edildim</a></nav>
+<aside id="studio">
+<small>Studio · İki dakikalık ilk görev</small>
+<h2>Bir sayfa, bir not</h2>
+<ol>
+<li>Kişisel davetindeki bağlantıyı aç. Geçici parolanla giriş yap. İlk 24 saat içinde en az 12 karakterlik yeni parolanı iki kez yaz.</li>
+<li><strong>Okuyucuyu aç</strong> ile ilk paragrafı oku veya sana açılan videonun ilk beş saniyesini izle. Yazıyı rahatça okuyabildin mi?</li>
+<li><strong>Not bırak</strong>’a dokun. Bir cümle yaz, istersen işaretle. Ekran görüntüsü de iletilir. Özel bilgi olmadığını kontrol edip <strong>Gönder</strong>’e dokun.</li></ol>
+<p>“İlk cümleyi bitiremeden görüntü değişti.”</p>
+<details><summary>Yanıtı nasıl bulurum?</summary><p>Telefonda <strong>Notlar</strong>, bilgisayarda <strong>Notlarım</strong> bölümünü yeniden aç ve notuna dokun. Otomatik bildirim gelmez.</p></details>
+<details><summary>Davetim yok veya taslağı göremiyorum.</summary><p>Hesap, yeni geçici parola veya güncel taslağa erişim için seni davet eden kişiye özelden yaz. Dilersen bir cümle ya da sesli mesajla yanıt verebilirsin. Giriş adresini ve parolanı paylaşma.</p></details>
+<details><summary>Gönder yerine Kaydet görüyorum.</summary><p>Çevrimdışı dosyadasın. Kapatmadan önce metni kopyala veya notu indir. Ekibe ulaşması için özel mesajına ekleyip ilet.</p></details>
+<p><a href="Satranc-Ilk-Adim.pdf">İlk Adım PDF’si</a> · <a href="https://github.com/talha252/satranc-okur/blob/main/EKIP.md">Ekip rehberi</a> · <a href="https://github.com/talha252/satranc-okur/blob/main/docs/EDITOR.md">Editör rehberi</a></p>
+</aside>
 <section>
 <article><img src="reader.png" alt="Dergi kapağındaki Oku düğmesi"><small>01 &nbsp; Kapak</small><h2>Okumaya başla</h2><p><strong>Oku</strong>’ya dokun. Yazıyı büyütmek veya kaydırarak okumak için <strong>Aa</strong> menüsünü aç. Yer imiyle kaydettiğin yazıları <strong>Kayıtlı</strong> sekmesinde bulabilirsin.</p></article>
 <article><img src="puzzle.png" alt="Siyah kalenin hedef kareleri"><small>02 &nbsp; Bulmaca</small><h2>Kaleyi nereye oynarsın?</h2><p>Kapaktan <strong>Hamleyi bul</strong>’u seç. Siyah kalenin gideceği kareye dokun. Çözümden sonra <strong>Söyleşiyi oku</strong> ile Palavan’ın anısına dön.</p></article>
 <article><img src="game.png" alt="Aronian ve Keymer oyununun etkileşimli tahtası"><small>03 &nbsp; Tahta</small><h2>Oyunu incele</h2><p><strong>Ara</strong>’ya Aronian Keymer yaz ve oyunu aç. Bir hamleyi seçtiğinde tahta o konuma gelir. Oklarla ileri veya geri git.</p></article>
 </section>
 </main>
-<footer><p>Satranç vs. için bağımsız okuyucu · <a href="https://github.com/talha252/satranc-okur/blob/main/PRIVACY.md">Gizlilik</a> · <a href="https://github.com/talha252/satranc-okur/issues/new">Sorun bildir</a></p></footer>
-</html>
+<footer><p>Satranç vs. için bağımsız proje · <a href="https://github.com/talha252/satranc-okur/blob/main/docs/README.md">Tüm belgeler</a> · <a href="https://github.com/talha252/satranc-okur/blob/main/PRIVACY.md">Gizlilik</a> · <a href="https://github.com/talha252/satranc-okur/blob/main/CONTRIBUTING.md">Katkıda bulun</a></p></footer></html>

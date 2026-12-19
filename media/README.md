@@ -1,4 +1,12 @@
-# Satranç vs. historical stories
+# Editoryal arşiv ve üretim kaynakları
+
+[Studio’da içerik hazırlama](../docs/EDITOR.md) · [İlk inceleme](../EKIP.md) · [Palavan filmi](palavan-reel/README.md)
+
+Bu dizin daha önce paylaşılan hikâyeleri, görsel ve ses kaynaklarını, altyazıları ve ayrı üretim araçlarını içerir. Özel Studio taslaklarına kişisel davetle erişilir. Buradaki seslendirme ve tahta araçları Studio editöründen bağımsız çalışır. Bir çalışmayı yeniden kullanmadan önce aşağıdaki künye ve izin notlarını kontrol et.
+
+Özellikle Palavan hikâyesinde portre izni doğrulanana kadar [kartpostallı alternatif kapak ile ona ait açıklamayı](palavan/story/Alternatif/) birlikte kullan.
+
+## Production archive
 
 Editorial source archive for the 1982 Jan Timman and 1934 Selim Palavan stories. The source tree contains the individual slides, original captions, alternative text, references, subtitles and production files. These materials are separate from the reader downloads. Refer to the credits and permission notes before reuse.
 

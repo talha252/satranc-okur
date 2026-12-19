@@ -1,16 +1,16 @@
 <div align="center">
 
-# Satranç Okur
+# Satranç Okur ve Studio
 
-**Yazıyı oku, hamleye dokun, oyunu tahtada takip et.**
+**Dergiyi oku, hamleyi tahtada dene, ekibe bir not bırak.**
 
-[**Android için indir · APK**](https://github.com/talha252/satranc-okur/raw/refs/heads/main/downloads/Satranc-Okur-0.8.0-Public.apk)　·　[**Kurulumsuz indir · HTML**](https://github.com/talha252/satranc-okur/raw/refs/heads/main/web-export/Satranc-Okur-Web.html)
+[**Android için indir**](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk)　·　[**Çevrimdışı HTML’yi indir**](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-Web.html)　·　[**Studio’da ilk notum**](EKIP.md)
 
-0.8.0 · Türkçe · 9 yazı · 13 kitap bölümü · 57 oyun
+Okur 0.8.0　·　Studio 0.1.1　·　Türkçe
 
 </div>
 
-[Satranç vs.](https://satrancvs.com/) için bağımsız bir okuma uygulaması. Dergiyi ve oyunları internet olmadan açabilirsin. Hesap açman veya kaynak kodunu indirmen gerekmez.
+[Satranç vs.](https://satrancvs.com/) yazılarını ve oyunlarını **Okur** ile çevrimdışı okuyabilirsin. **Studio** ise yazı ve videoları birlikte incelemek için kullandığımız davetli çalışma alanı. Proje bağımsız olarak geliştiriliyor. Derginin resmî uygulaması değildir.
 
 <p align="center">
   <img alt="Satranç Okur kapağında Oku ve Hamleyi bul düğmeleri" src="docs/reader.png" width="30%">
@@ -18,17 +18,17 @@
   <img alt="Palavan ile Euwe’nin oyununda kalenin gideceği kareyi seç" src="docs/puzzle.png" width="30%">
 </p>
 
-## Nasıl başlarım?
+## Nereden başlayayım?
 
-### Android telefon veya tablet
+| Yapmak istediğin | İlk adım |
+| --- | --- |
+| Android telefonda okumak | [APK’yı indir](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) ve **Yükle → Aç → Oku** adımlarını izle. Android 8 veya üzeri gerekir. [Kurulum yardımı](reader/README.md#android-kurulumu) |
+| Tarayıcıda okumak | [HTML dosyasını indir](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-Web.html) ve Chrome veya Edge ile aç. [Dosya açılmazsa](reader/web/PORTABLE.md) |
+| Davet geldi, görüş bildireceğim | Kişisel bağlantını tarayıcıda aç. Bir bölüm seç ve **Not bırak → Gönder** adımlarını izle. [Telefonda ilk adımlar · PDF](docs/Satranc-Ilk-Adim.pdf) |
+| Yazı, kaynak veya düzeltme önermek | [Katkı seçenekleri ve örnek mesajlar](CONTRIBUTING.md) |
+| Bir inceleme düzenlemek | [Hesap, taslak, yanıt ve yayın kontrolü](docs/EDITOR.md) |
 
-1. [**Android uygulamasını indir**](https://github.com/talha252/satranc-okur/raw/refs/heads/main/downloads/Satranc-Okur-0.8.0-Public.apk). Android 8 veya üzeri gerekir.
-2. **İndirilenler**’de APK dosyasına dokun ve **Yükle**’yi seç. İzin sorulursa [kurulum yardımına](reader/README.md#android-kurulumu) bak.
-3. **Aç → Oku** ile ilk yazıya başla. Daha önce kurduysan mevcut uygulamayı silmeden **Güncelle**’yi seç.
-
-### Bilgisayar veya kurulum istemeyenler
-
-[**Tek dosyalık okuyucuyu indir**](https://github.com/talha252/satranc-okur/raw/refs/heads/main/web-export/Satranc-Okur-Web.html). İndirilen HTML dosyasını Chrome veya Edge ile aç. Telefonun dosya önizleyicisi boş bir ekran gösterirse **Birlikte aç** menüsünden tarayıcıyı seç. [Tarayıcı yardımı](reader/web/PORTABLE.md)
+Okur’da hesabın olmadan **9 yazı, 13 kitap bölümü ve 57 oyun** açabilirsin. Studio’da kendi hesabını kullanırsın. Giriş adresi kişisel davetle iletilir. Parolanı ve özel ekran görüntülerini GitHub’a koyma.
 
 ## İlk hamleni dene
 
@@ -41,19 +41,22 @@ Kapakta **Hamleyi bul**’a dokun. Beyaz fil siyah kaleye saldırıyor. Euwe’n
 | Son okuduğun yerden başlamak | **Aa → Açılış → Kaldığım yer** |
 | Bir yazıya daha sonra dönmek | Yer imi simgesi, sonra **Kayıtlı** |
 
-**Yardıma mı ihtiyacın var?** [Okuma ve kurulum kılavuzu](reader/README.md) · [Sürüm notları](CHANGELOG.md) · [Gizlilik](PRIVACY.md) · [Sorun bildir](https://github.com/talha252/satranc-okur/issues/new)
+## Rehberler
 
-<details>
-<summary>Geliştiriciler ve katkıda bulunmak isteyenler</summary>
+- [Okuma ve kurulum](reader/README.md) · [Studio’da yardım ve ekip çalışması](EKIP.md) · [Davranış kuralları](CODE_OF_CONDUCT.md)
+- [Neler hazır, sırada ne var?](ROADMAP.md) · [Sürüm notları](CHANGELOG.md) · [Dosya türleri ve bağlantılar](docs/README.md)
+- [Gizlilik](PRIVACY.md) · [Güvenli bildirim](SECURITY.md) · [Herkese açık bir sorunu bildir](https://github.com/talha252/satranc-okur/issues/new/choose)
 
-[Derleme ve testler](reader/DEVELOPMENT.md) · [İndirme doğrulaması](downloads/SHA256SUMS.txt) · [Otomatik kontroller](https://github.com/talha252/satranc-okur/actions/workflows/verify.yml)
+## Geliştiriciler için
 
-- [Okuyucu](reader/) Android ve tarayıcı kodunu içerir.
-- [Oyun arşivi](database/) kendi verilerinle çalıştırabileceğin ayrı bir araçtır.
-- [Dergi sitesi önerileri](website/) ve [editoryal çalışmalar](media/) okuyucunun dışında tutulur.
+| Bileşen | Kaynak ve kullanım |
+| --- | --- |
+| Okur | [Android, web ve testler](reader/DEVELOPMENT.md) · [İndirme doğrulaması](downloads/SHA256SUMS.txt) |
+| Studio | [Örneklerle yerel kurulum ve testler](studio/README.md) |
+| Satranç verisi | [Kendi oyun arşivini kur](database/README.md) |
+| Editoryal çalışmalar | [Kaynaklar, film ve görsel üretimi](media/README.md) |
+| Dergi sitesi | [Yayın öncesi değişiklik önerisi](website/README.md) |
 
-Önceki sürümlerin indirmeleri korunuyor. Yeni kurulumlar için yukarıdaki 0.8.0 dosyalarını seç.
+[Doğrulama çalıştırmaları](https://github.com/talha252/satranc-okur/actions) · [Okur 0.8.0 paketleri](https://github.com/talha252/satranc-okur/releases/tag/v0.8.0)
 
-</details>
-
-Derginin resmî uygulaması değildir. Yazı, çeviri, fotoğraf ve diğer içeriklerin hakları sahiplerine aittir. [Kaynaklar ve lisanslar](reader/web/src/notices.txt)
+Metinler, çeviriler, fotoğraflar ve diğer içeriklerin hakları sahiplerine aittir. Yeniden kullanmadan önce [kaynak ve lisans kayıtlarını](reader/web/src/notices.txt) incele.

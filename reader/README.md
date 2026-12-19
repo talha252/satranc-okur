@@ -17,7 +17,7 @@ Yazı boyutunu veya satır aralığını değiştirince sayfa numaraları deği�
 
 ## Android kurulumu
 
-Android 8 ve üzeri için [imzalı APK’yı indir](https://github.com/talha252/satranc-okur/raw/refs/heads/main/downloads/Satranc-Okur-0.8.0-Public.apk). İndirilenler’den dosyaya dokun. Telefon izin isterse yalnızca dosyayı açtığın uygulamaya bu kurulum için izin ver. Kurulumdan sonra bu izni kapatabilirsin.
+Android 8 ve üzeri için [imzalı APK’yı indir](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk). İndirilenler’den dosyaya dokun. Telefon izin isterse yalnızca dosyayı açtığın uygulamaya bu kurulum için izin ver. Kurulumdan sonra bu izni kapatabilirsin.
 
 Önceki Satranç Okur paketinin üzerine kuruyorsan **Güncelle**’yi seç. Kayıtların için mevcut uygulamayı önce kaldırma. Aynı adla başka bir imza kullanan bir geliştirici sürümünün üzerine kurulum yapılamayabilir.
 
@@ -33,4 +33,8 @@ Android’de yeni yazıları kontrol etmek için **Aa → Dergiyi yenile** yolun
 | Bir oyun aramada çıkmıyor | **Oyunlar** yalnızca bu sayıda yer alan oyunları arar. Oyuncunun soyadını tek başına dene. |
 | Yer imlerimi göremiyorum | Kayıtlar kullandığın tarayıcıya, dosyaya veya Android uygulamasına ait. Aralarında aktarım yapılmaz. |
 
-[Hata bildir](https://github.com/talha252/satranc-okur/issues/new). Cihaz türü, tarayıcı adı, sürüm ve sorun yaşadığın adım yeterli. Ekran görüntüsünde kişisel bilgileri gizle.
+[Hata bildir](https://github.com/talha252/satranc-okur/issues/new/choose). Cihaz türü, tarayıcı adı, sürüm ve sorun yaşadığın adım yeterli. Ekran görüntüsünde kişisel bilgileri gizle.
+
+## Davetle not bırakma
+
+Okur 0.8.0’ın herkese açık Android paketi sürüm kodu 11’dir. APK ve tek dosyalık HTML kendi başlarına çalışır. Arkadaşın senden çizimli geri bildirim istediyse kişisel Studio davetini tarayıcıda aç. **Okuyucuyu aç → Not bırak → Gönder** yolunu izle. Notla birlikte görüntü de kaydedilir. [İlk notum](../EKIP.md) · [Gizlilik](../PRIVACY.md)

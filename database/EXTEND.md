@@ -43,3 +43,7 @@ Araç yalnızca beklenen `.si4`, `.sg4` ve `.sn4` dosyalarını çıkarır. Kayn
 **Gaby A** · Based on Gaby © Yosha Iglesias, gaby.tribychess.org · Lichess · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 [Derleme yöntemleri](https://gaby.tribychess.org/methods/) ve [temel kaynakların lisansları](README.md#kaynaklar) her koleksiyonun kapsamını açıklar. PGN dosyalarında kaynağı, lisansı, değişiklik açıklamasını ve `OriginalSource` alanını koruyun.
+
+## Devir kaydı
+
+Denemenin tarihini, hangi koleksiyonu kullandığınızı, eklenen oyun sayısını ve doğrulama sonucunu yerel kayıtlarınıza ekleyin. Ham arşivi veya veritabanını kod deposuna eklemeyin. Kaynak ve lisans bilgilerini her aktarımda koruyun. [Yerel arşiv kılavuzu](README.md) · [Proje durumu](../ROADMAP.md)

@@ -1,6 +1,19 @@
 # Sürüm notları
 
-## 0.8.0 · 18 Aralık 2026
+## Studio 0.1.1 · 20 Aralık 2026
+
+- Davetli tarayıcı girişi etkin. İlk girişte kişisel parola belirleniyor. Sonundaki eğik çizgi eksik olsa da giriş bağlantısı açılıyor.
+- Okuyucu sayfasında ve ön izlemede kalem, ok, dikdörtgen ve metinle not bırakma, durum takibi ve yönetici yanıtları.
+- İlk görev rehberi, kişisel davet hazırlama, fikir ve yayın kontrolü için kopyalanabilir mesajlar.
+- Yerel geliştirme sürümünde örnek video ve Instagram kartı. [Studio kaynakları ve testleri](studio/README.md).
+- [İlk adımlar](EKIP.md), [telefon rehberi](docs/Satranc-Ilk-Adim.pdf), [editör kontrol listesi](docs/EDITOR.md) ve [ekip ilkeleri](CODE_OF_CONDUCT.md) güncellendi.
+
+## Studio 0.1.0 · İlk çalışma sürümü
+
+- Özel yayın masası, kişisel hesaplar, taslak atama, sürüme bağlı inceleme ve yanıt kaydı.
+- Reels, Instagram ve X için hazırlık, video, görsel ve altyazı üretimi. Takvim planlamayı destekliyor. Paylaşımı yetkili kişi yapıyor.
+
+## Okur 0.8.0 · 18 Aralık 2026
 
 - Android’de doğrudan kurulum ve bilgisayarda tek bir HTML dosyasıyla çevrimdışı okuma.
 - Palavan – Euwe oyunsonunda hedef kareyi seçme, ipucu alma ve sekiz yarım hamleyi izleme.
@@ -10,3 +23,5 @@
 - Geliştiriciler için konum ve hamle sırasını dikkate alan oyun eşleştirme, yerel arşiv içe aktarma ve kaynak bilgileri.
 
 [Kurulum ve ilk adımlar](README.md) · [Gizlilik](PRIVACY.md)
+
+Studio güncellemesi, Okur 0.8.0 indirmelerini veya imzasını değiştirmedi. [Okur paketleri](https://github.com/talha252/satranc-okur/releases/tag/v0.8.0) · [Plan](ROADMAP.md)

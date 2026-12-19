@@ -59,3 +59,7 @@ Uzun PGN satırının tamamını pakete kopyalamamak için tek metin değişikli
 Yayından sonra [Google Search Console](https://search.google.com/search-console/) üzerinden [site haritasını](https://satrancvs.com/sitemap.xml) kontrol edin. Ana sayfayı, Aronian yazısını ve oyun sayfasını ayrı ayrı URL Denetimi ile inceleyin. Oyun sayfasını denetlerken adresin sonundaki `#hamle-7` bölümünü çıkarın. Yerel testler Google dizin durumunu veya sıralamayı doğrulamaz.
 
 [Google’ın yeniden tarama rehberi](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl?hl=tr)
+
+## İnceleme sınırı
+
+Bu klasör dergi sitesi için hazırlanan öneriyi içerir. Studio giriş adresi, hesap kayıtları veya özel taslaklar bu yamaya eklenmez. Site sahibiyle ayrıca kararlaştırılmadan öneriyi yayımlanmış bir özellik olarak duyurmayın. [Katkı ve bildirim yolları](../CONTRIBUTING.md)

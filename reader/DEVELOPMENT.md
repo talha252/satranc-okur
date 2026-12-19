@@ -26,3 +26,9 @@ JDK 17, Python 3, Android SDK Platform 35 ve Build Tools 35.0.0 gerekir. `ANDROI
 - [Mobil kaynak](android/src/app/satrancvs/okur/) dergi yenileme, sayfa geri bildirimi ve PGN kaydını yürütür. Yeni sürüm dağıtımı GitHub üzerinden yapılır.
 - [Arşiv aracı](../database/) kendi verileriyle çalışanlar içindir. Okumak için kurulması gerekmez. `pnpm run test:archive` ayrı bir deneysel derlemeyi örnek verilerle sınar.
 - [Yayın denetimleri](../.github/workflows/verify.yml) her değişiklikte geçici anahtarla Android derlemesi yapar. İmzalı indirmeyi üretmez.
+
+## Okur ve Studio birlikte nasıl sınanır?
+
+[Studio kurulumu](../studio/README.md) depodaki imzalı Android paketini kullanmaz. `studio/prepare.py` herkese açık çevrimdışı HTML, müzik ve örnek fotoğrafın dosya özetlerini denetler. Okur değiştiğinde önce tek dosyalık sürümü sınayın. Sonra Studio’nun onaylı dosya özetlerini ve gömülü okuyucu betiğinin içerik güvenlik ilkesini birlikte gözden geçirin. Kapak, yazı, oyun listesi ve tahta görüntülerini yeniden doğrulayın.
+
+[Katkı kılavuzu](../CONTRIBUTING.md) · [Özel bildirim](../SECURITY.md)
