@@ -6,6 +6,10 @@ Kendi bilgisayarında satranç oyunları aramak isteyen geliştiriciler bu araç
 
 ![İki kaynaklı örnek arşivde arama ekranı ve bir partinin hamleleri](preview.png)
 
+## Kurulum yapmadan bir konum deneyin
+
+[Sayı 01 koleksiyonunda](../docs/issue-01/README.md) **Hisarlar.html** dosyasını indirin. **7.Qf5+** sonrasında siyahın yanıtlarını karşılaştırın. [Açıklamalar ve testler](hisarlar/README.md) 44 konumda 749 yasal seçeneği kapsıyor. Bu örnek, bir beraberlik konumunun hisar sayılıp sayılmayacağını incelemek için başlangıç noktası. Arşivde otomatik hisar araması henüz yok.
+
 ## Önce küçük bir deneme yapın
 
 Aşağıdaki adımları Linux’ta `database` klasöründe uygulayın. Python 3.11 veya üzeri, C++17 derleyicisi ve FTS5 destekli SQLite geliştirme dosyaları gerekir. Ubuntu’da SQLite paketinin adı `libsqlite3-dev`.

@@ -6,6 +6,12 @@ Bu dizin daha önce paylaşılan hikâyeleri, görsel ve ses kaynaklarını, alt
 
 Özellikle Palavan hikâyesinde portre izni doğrulanana kadar [kartpostallı alternatif kapak ile ona ait açıklamayı](palavan/story/Alternatif/) birlikte kullan.
 
+## Sayı 01 · Dergi tanıtımı
+
+[Video ve künye](https://github.com/talha252/satranc-okur/releases/tag/issue-01) · [Kaynaktan üretim ve doğrulama](issue-01/README.md) · [Koleksiyon rehberi](../docs/issue-01/README.md)
+
+Bu tanıtımda sekiz yazı ile kitap ekinin özgün başlıklarını, yazar adlarını ve kısa alıntıları kullanıyoruz. Ses kanalında yalnızca müzik var. Aşağıdaki tek yazıya odaklanan filmlerin üretim adımları ayrı.
+
 ## Production archive
 
 Editorial source archive for the 1982 Jan Timman and 1934 Selim Palavan stories. The source tree contains the individual slides, original captions, alternative text, references, subtitles and production files. These materials are separate from the reader downloads. Refer to the credits and permission notes before reuse.

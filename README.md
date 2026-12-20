@@ -18,6 +18,12 @@ Okur 0.8.0　·　Studio 0.2.0　·　Türkçe
   <img alt="Palavan ile Euwe’nin oyununda kalenin gideceği kareyi seç" src="docs/puzzle.png" width="30%">
 </p>
 
+## Sayı 01 · İzle ve tahtada dene
+
+[**Dört dosyayı indir**](https://github.com/talha252/satranc-okur/releases/tag/issue-01)　·　[Hangisini açayım?](docs/issue-01/README.md)
+
+İlk sayının dokuz başlığını 44 saniyede gör. Videoda özgün başlıklar, yazar adları, kısa alıntılar ve müzik var. Ardından **Hisarlar** çalışmasında vezire karşı kale ve piyonla beraberliği korumayı dene.
+
 ## Nereden başlayayım?
 
 | Yapmak istediğin | İlk adım |

@@ -1,0 +1,85 @@
+[
+  {
+    "id": "kapak",
+    "slug": "mar-del-plata-1982-jan-timman-ve-bir-zaferin-anatomisi",
+    "cat": "Satranç tarihi",
+    "title": "Mar del Plata, 1982: Jan Timman ve bir zaferin anatomisi",
+    "excerpt": "İlk turda Larsen’e yenilen Jan Timman, Karpov’un da aralarında bulunduğu rakiplerini geride bırakarak 1982 Mar del Plata turnuvasını nasıl kazandı?",
+    "author": "FM Nazmi Can Doğan",
+    "date": "Ekim–Kasım–Aralık 2026"
+  },
+  {
+    "id": "giris",
+    "slug": "ilk-sayi-ilk-hamle",
+    "listLabel": "Yayın ekibinden",
+    "title": "İlk sayı, ilk hamle",
+    "dek": "Satranç vs.’nin ilk sayısına hoş geldiniz.",
+    "author": "Yayın ekibi",
+    "date": "Ekim–Kasım–Aralık 2026"
+  },
+  {
+    "id": "karlsruhe",
+    "slug": "karlsruhe-ve-yol-ayrimlari",
+    "cat": "Turnuva günlüğü",
+    "title": "Karlsruhe ve yol ayrımları",
+    "author": "FM Tarık Selbes",
+    "date": "Ekim–Kasım–Aralık 2026",
+    "dek": "Geçen yıl üç uluslararası usta (IM) normunu tamamladım. Geriye yalnızca 2400 Elo barajını aşmak kaldı. Bu hedefe giden yolun ilk durağı: Karlsruhe’deki GRENKE Açık Satranç Turnuvası 2026, A kategorisi."
+  },
+  {
+    "id": "atfil",
+    "slug": "at-ve-fil-satrancta-at-mi-daha-degerli-yoksa-fil-mi",
+    "cat": "Özel dosya",
+    "title": "At ve fil: Satrançta at mı daha değerli yoksa fil mi?",
+    "dek": "Dünya şampiyonlarının oyunlarıyla, satrancın en eski tartışmalarından birine bakış.",
+    "author": "Oğul Köseoğlu",
+    "date": "Ekim–Kasım–Aralık 2026"
+  },
+  {
+    "id": "aronian",
+    "slug": "aronian-degismeli-caro-kann-dersi",
+    "cat": "Açılış dosyası",
+    "title": "Aronian’dan Değişmeli Caro-Kann dersi",
+    "dek": "Değişmeli Caro-Kann yeniden diriliyor. Peki Aronian’ın yaklaşımını özel kılan ne?",
+    "author": "FM Nazmi Can Doğan",
+    "date": "Ekim–Kasım–Aralık 2026"
+  },
+  {
+    "id": "mugla",
+    "slug": "ammandan-muglaya-turkiyede-reytingler-aldatici-mi",
+    "cat": "Analizli oyun",
+    "title": "Amman’dan Muğla’ya: Türkiye’de reytingler aldatıcı mı?",
+    "dek": "Satranç tahtasında 1653 reytingli bir oyuncunun ünvanlı bir ustaya karşı şansı var mı? Ürdünlü Büyük Usta Al-Khatib’den Türkiye’ye kısa bir bakış.",
+    "author": "GM Ahmad Al-Khatib",
+    "translator": "Oğul Köseoğlu",
+    "date": "Ekim–Kasım–Aralık 2026"
+  },
+  {
+    "id": "zebra",
+    "slug": "zebralar-icin-satranc",
+    "cat": "Literatür inceleme",
+    "title": "“Zebralar için Satranç”",
+    "dek": "Masamızın üzerinde, dünyanın bir numarası Magnus Carlsen’in de çok ilgi çekici bulduğu kitaplardan biri var: Büyük Usta Jonathan Rowson’ın “Chess for Zebras” kitabı.",
+    "author": "FM Nazmi Can Doğan",
+    "date": "Ekim–Kasım–Aralık 2026"
+  },
+  {
+    "id": "palavan",
+    "slug": "1944-yilindan-selim-palavan-kimdir",
+    "cat": "Satranç tarihi",
+    "title": "1944 yılından: Selim Palavan kimdir?",
+    "dek": "Türkiye Şatranç Mecmuası’nın ilk sayısında basılan bu söyleşiyi, dönemin özgün yazımına (şatranç, dolayisile vb.) dokunmadan, Palavan’ın Euwe ile oyunundan bir diyagramla sunuyoruz.",
+    "author": "Behiç Besler",
+    "date": "Ekim–Kasım–Aralık 2026",
+    "note": "İlk yayın: Türkiye Şatranç Mecmuası, sayı 1, 1944"
+  },
+  {
+    "id": "ilk-adim",
+    "slug": "satranca-ilk-adim",
+    "cat": "Satranç dersleri",
+    "title": "Satranca ilk adım",
+    "dek": "Derginin ilk sayı eki",
+    "author": "Görkem Sivri",
+    "date": "Ekim–Kasım–Aralık 2026"
+  }
+]

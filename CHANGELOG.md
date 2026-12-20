@@ -1,5 +1,12 @@
 # Sürüm notları
 
+## Sayı 01 koleksiyonu · 20 Aralık 2026
+
+- [Tek sayfadan indir](https://github.com/talha252/satranc-okur/releases/tag/issue-01) · [Dosya rehberi](docs/issue-01/README.md) · [SHA-256](docs/issue-01/SHA256SUMS.txt)
+- [Dergi tanıtımı](media/issue-01/README.md) dokuz başlığı özgün sırasıyla, müzik eşliğinde ve seslendirmesiz gösteriyor. Kaynaklar ve katkılar ayrı bir künyede.
+- [Hisarlar](database/hisarlar/README.md) adlı bağımsız çalışma çevrimdışı bir tahta, taşınabilir PGN ve hamle testleri içeriyor.
+- Okur 0.8.0 ve Studio 0.2.0 sürümleri değişmedi.
+
 ## Studio 0.2.0 · 20 Aralık 2026
 
 - Ana sayfa bekleyen incelemeleri, ilerlemeyi ve son işlemleri bir arada gösteriyor.

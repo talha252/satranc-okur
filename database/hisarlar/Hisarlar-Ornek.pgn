@@ -1,0 +1,15 @@
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "?"]
+[Black "?"]
+[Result "*"]
+[FEN "8/2Q1pk2/3r4/4K3/8/8/8/8 b - - 0 1"]
+[SetUp "1"]
+
+1... Re6+ 2. Kd4 Rd6+ 3. Kc5 Ke6 4. Qb8 Kd7 5. Qb7+ Ke6 6. Qb1 Kd7 7. Qf5+ Ke8
+8. Qf4 Kd7 9. Qf3 Kc7 10. Qh5 Kd7 11. Qg4+ Ke8 12. Qa4+ Kf7 13. Qf4+ Ke8 14.
+Qa4+ Kf7 15. Qf4+ Ke8 16. Qg4 Kd8 17. Qg8+ Kd7 18. Kb5 Rf6 19. Qc4 Rd6 20.
+Qg4+ Ke8 21. Qg8+ Kd7 22. Qg4+ Kd8 *
+

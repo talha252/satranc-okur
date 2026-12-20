@@ -11,6 +11,8 @@
 | Ekip çalışması | Dört rol, inceleme özeti, görev panosu, sorumlu ve son tarih takibi | [Roller ve görevler](docs/EDITOR.md) |
 | Sunucu | İşlem geçmişi, günlük yedekleme ve ayrı dizinde geri yükleme | [Kurtarma rehberi](studio/RECOVERY.md) |
 | İçerik üretimi | Reels, Instagram ve X taslakları, MP4, SRT ve görsel çıktıları | [Yayın kontrolü](docs/EDITOR.md) |
+| Sayı 01 | Dokuz başlıklı, müzikli ve seslendirmesiz tanıtım ile künye | [Koleksiyon](docs/issue-01/README.md) → videoyu telefonda izle |
+| Hisarlar | Tek bir oyunsonunda 44 konum ve 749 yasal seçenek, çevrimdışı tahta ve PGN | [Çalışmayı aç](database/hisarlar/README.md) → **Ke8** ile **e6** hamlelerini karşılaştır |
 | Geliştirme | İki örnek içerikle yerel Studio kurulumu | [Bilgisayarda dene](studio/README.md) |
 | Oyun arşivi | Kendi verinle çalıştırabileceğin ayrı araç | [Arşiv rehberi](database/README.md) |
 | Dergi sitesi | İncelenebilen değişiklik önerisi | [Site önerisi](website/README.md) |
@@ -25,15 +27,32 @@ Sıralama öneridir. Tarihler ve sonraki sürüm numaraları kesinleşmedi.
 | --- | --- | --- |
 | 1 · İlk gerçek inceleme | İçerik sorumlusu | Yeni biri telefondan tek not gönderir ve yanıtını bulur. Takıldığı ilk adımı kendi sözleriyle kaydederiz. |
 | 2 · Görevden sonuca | Editör ve katkıcı | Bir not için sorumlu ve son tarih belirlenir. İlk düzeltme yeni sürümde yeniden incelenir. İnceleyici sonucu aynı konuşmada doğrular. |
-| 3 · Merkezi oyun arşivi | Veri ekibi | İzinli bir koleksiyonda hamle ve oyuncu araması sınanır. Belirsiz eşleşmeleri insan kontrol eder. Çevrimdışı okuma korunur. |
-| 4 · Video üretimi | Editör ve medya ekibi | İzinli materyalle seslendirme ve tahta hareketleri zamanlanır. Altyazı, kaynak ve son onay birlikte kontrol edilir. |
-| 5 · Dağıtım | Yayın sorumlusu | Onaylı bir deneme gönderisi hedef hesapta doğrulanır. Hata ve iptal akışı test edilir. |
+| 3 · Sayı 01 incelemesi | Editör ve medya ekibi | Dokuz başlık, yazarlar ve sıralama dergiyle karşılaştırılır. Telefon ekranında okunabilirlik ve ses düzeyi kontrol edilir. Kaynaklar ve izinler doğrulanır. |
+| 4 · Merkezi oyun arşivi | Veri ekibi | Kullanım koşulları uygun bir koleksiyonla aşağıdaki arama ve dışa aktarma denemesi tamamlanır. |
+| 5 · Yeni sayıdan tanıtım üretme | Studio ekibi | Yeni bir sayıdan elle kod değiştirmeden, aşağıdaki denetimlerle ikinci bir video ve künye üretilir. |
+| 6 · Tarayıcıdan erişim | Okur ekibi | Barındırma kararı verildiğinde iPhone ve Android’de tek bağlantıdan açma, ana ekrana ekleme ve çevrimdışı yeniden açma sınanır. |
+| 7 · Dağıtım | Yayın sorumlusu | Editör onayından sonra yetkili kişi paylaşımı gerçekleştirir. Hatalı sürümü geri çekme adımları sınanır. |
+
+### Oyun arşivinden hisar adaylarına
+
+Bugün [arama aracı](database/README.md) ve [Hisarlar örneği](database/hisarlar/README.md) ayrı çalışıyor. Paylaşılan arşiv için önerilen ilk deneme küçük bir seçkiyle başlar.
+
+1. Kaynağı, kapsamı ve izinleri kaydet. Oyuncu puanına göre süzülebilen bir PGN seçkisini sunucuya aktar. Eksik puanları ve yinelenen oyunları raporla.
+2. Oyunları yasal hamlelerle yeniden oynat. Oyuncu, hamle dizisi veya konumdan oyuna git. Dergiyle belirsiz eşleşmeleri editöre göster. Okur’un çevrimdışı çalışmasını koru.
+3. Vezire karşı kale ve piyon bulunan konumları çıkar. Desteklenen konumlarda oyunsonu tablolarıyla kazanma, beraberlik ve kayıp sonuçlarını doğrula. Kapsam dışındakileri açıkça işaretle.
+4. Beraberlik tek başına hisarı kanıtlamaz. Savunma düzenini editör incelesin. **7.Qf5+** örneğinde **Ke8** ile **e6** ayrımını göster. Onaylanan örneğin kaynak oyunu ve konumu PGN ile birlikte açılabilsin.
+
+### Yeni sayıdan tanıtıma
+
+İlk videonun [üretim aracı](media/issue-01/README.md) komut satırından çalışıyor. Studio’ya ekleyeceğimiz akışta editör sayıyı seçer ve içerik listesini önizler. Başlıklar, yazarlar ve onaylı kısa alıntılar özgün sırada korunur. Varsayılan sürümde yalnızca müzik kullanılır. Yeni anlatı veya seslendirme eklenmez.
+
+Eksik başlık, taşan metin veya künyesiz görsel varsa editöre gösterilir. Video ve künye aynı taslak sürümünde oluşturulur. Ekip bir saniyeye not bırakabilir. Değişiklikten sonra son dosyalar yeniden incelenir. Paylaşım için insan onayı gerekir.
 
 ## Resmî yayın öncesi
 
 - [ ] Marka kullanımı, metinler, çeviriler, görseller, ses ve oyun kaynakları için yetkileri doğrula.
 - [ ] Özel hesaplar, veri saklama ve kaldırma talepleri için sorumluları belirle.
-- [ ] Sunucu kaybına karşı ayrı bir konumda yedek saklamayı planla. Geri yükleme, sürüm geri alma ve imzalı güncelleme denemelerini düzenli olarak yinele.
+- [ ] Sunucu kaybına karşı şifreli bir yedeği ayrı bir konumda sakla ve oradan geri yüklemeyi dene. Geri yükleme, sürüm geri alma ve imzalı güncelleme denemelerini düzenli olarak yinele.
 - [ ] Gerçek cihazlarda yeni kurulum, güncelleme, çevrimdışı okuma ve erişilebilirlik kontrollerini kaydet.
 - [ ] Yeni bir katılımcı rehberden ilk görevini yardım almadan tamamlayabilsin.
 
