@@ -90,6 +90,7 @@ export async function checkCover(page) {
     await page.locator('.toolbar .story-switch').tap();
     await heading('Diğer yazılar');
     await back();
+    await expect(sheet).toBeHidden();
     await swipe(.52);
     await heading('İçindekiler');
     await expect(sheet.locator('a.quick-row[aria-current="page"]')).toHaveAttribute('href', all[1]);
