@@ -78,3 +78,4 @@ auth.json
 *.session
 *.session-*
 *.cookies
+!/studio/studio/satranc-studio-backup.service

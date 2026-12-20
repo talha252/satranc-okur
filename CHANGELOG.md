@@ -1,5 +1,16 @@
 # Sürüm notları
 
+## Studio 0.2.0 · 20 Aralık 2026
+
+- Ana sayfa bekleyen incelemeleri, ilerlemeyi ve son işlemleri bir arada gösteriyor.
+- Bir nota yorum ekleyebilir, belirli bir yorumu yanıtlayabilir ve konuşmaya erişebilen bir kişiyi `@` ile etiketleyebilirsin. **Bildirimler** okunmamış iletileri gösteriyor.
+- [Yönetici, editör, katkıcı ve inceleyici](docs/EDITOR.md) için ayrı yetkiler var. Editörler tüm taslaklara ve okuyucu dahil tüm geri bildirimlere erişir. Mevcut inceleyiciler aynı hesapla devam ediyor.
+- **Görevler** panosunda sorumlu, son tarih ve çalışma aşaması takip edilebiliyor.
+- [İlk notum](EKIP.md) artık Studio içinde de denenebiliyor. Ekip rehberinde arama ve role göre yardım var.
+- Sunucuda işlem kaydı, zamanlanmış yedekler, bütünlük denetimi ve [ayrı bir dizine geri yükleme](studio/RECOVERY.md) eklendi.
+
+Okur 0.8.0’ın Android ve HTML indirmeleri değişmedi.
+
 ## Studio 0.1.1 · 20 Aralık 2026
 
 - Davetli tarayıcı girişi etkin. İlk girişte kişisel parola belirleniyor. Sonundaki eğik çizgi eksik olsa da giriş bağlantısı açılıyor.

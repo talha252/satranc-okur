@@ -2,14 +2,29 @@
 
 [Başlangıç](../README.md) · [İnceleyici rehberi](../EKIP.md) · [İçerik kaynakları](../media/README.md)
 
-Studio 0.1.1’de iki hesap türü var. **Yönetici** hesapları, atamaları, içerikleri ve yanıtları yönetir. **İnceleyici** okuyucuyu ve kendisine açılan sürümleri inceler, yalnızca kendi notlarını ve yanıtlarını görür. İçeriği hazırlama ve sosyal hesapta paylaşma sorumluluklarını ekip içinde ayrı kişilere verebilirsin. Bu görevler yönetici erişimi sağlamaz.
+## Hangi rolü seçmeliyim?
+
+Studio 0.2.0’da bütün roller Okur’u açabilir, erişebildikleri içeriklere çizim ve not ekleyebilir, kendi notlarında konuşmaya devam edebilir ve kendilerine verilen görevlerin durumunu değiştirebilir.
+
+| Rol | Ne zaman seçilir? | Erişim |
+| --- | --- | --- |
+| İnceleyici | Bir sayfayı veya videoyu değerlendirir. | Kendisine açılan sürümler, kendi notları, yanıtları ve görevleri. |
+| Katkıcı | Metin veya görsel hazırlar. | Yeni taslak oluşturur. Erişimi sürdüğü sürece oluşturduğu veya kendisine atanan taslakları düzenler. Kendi notlarını ve görevlerini görür. |
+| Editör | Tüm yayın akışını ve geri bildirimleri yönetir. | Atama beklemeden bütün içerikleri görür, düzenler, çıktı alır, onaylar ve arşivler. Okuyucu dahil tüm notları, görüntüleri, yorumları ve görevleri yönetir. |
+| Yönetici | Proje sahibi özel yönetim alanını kullanır. | Editörün işlemlerine ek olarak hesapları, rolleri ve proje erişimini yönetir. Sunucu ve yedekleme işlemleri proje sahibinde kalır. |
+
+**Bir kişiye tek bir yazı için düzenleme erişimi gerekiyorsa katkıcı rolünü kullan.** Editör rolü diğer projeleri ve eski geri bildirimleri de açar. Bir görevi üstlenmek veya bir yorumda etiketlenmek içeriğe erişim vermez.
 
 ## İlk davet
 
+Telefonda **Ekip**, **Sosyal medya** ve **Yayın takvimi** gibi rolüne açık ek bölümlere sağ üstteki **Menü** düğmesinden ulaşabilirsin.
+
 1. İlk görev için bir sayfa veya kısa bir bölüm seç. Sorumluyu ve dönüş zamanını belirle. Yardım kişisi ile hassas konular için bağımsız ikinci bir kişiden iletişim bilgilerini paylaşma izni al.
-2. Özel panelde **İnceleyiciler** (telefonda **Ekip**) → **Hesap ekle** ile kişisel hesap aç. Geçici parola bir kez gösterilir ve 24 saat geçerlidir. Kişiye ayrı bir özel kanaldan ilet. Yenileme ve hesap kapatma açık oturumları sonlandırır.
-3. İçeriği açıp **İncelemeye gönder** ile bu sürümü görecek **herkesi** işaretle ve **İncelemeye aç**’a dokun. Yeni liste önceki seçimin yerini alır. Yalnız okuyucuyu inceleyen kişiye taslak ataman gerekmez.
+2. Yönetici olarak özel panelde **Ekip → Hesap ekle** ile kişisel hesap aç ve rol seç. Geçici parola bir kez gösterilir ve 24 saat geçerlidir. Kişiye ayrı bir özel kanaldan ilet.
+3. İçeriği açıp **İncelemeye gönder** ile erişim vereceğin inceleyicileri ve katkıcıları seç. Yeni liste eskisinin yerini alır. **İncelemeye aç**’a dokunmadan önce erişimi sürecek herkesin seçili olduğunu kontrol et. Yalnız okuyucuyu inceleyen kişiye taslak ataman gerekmez.
 4. **Ekip → Davet hazırla** ile kişiyi ve görevi seç. Metni kontrol et, kopyala ve bire bir gönder. Studio daveti kendiliğinden iletmez. Kişisel bağlantıyı genel gruba veya GitHub’a koyma.
+
+Mevcut hesapta **Rolü değiştir → Kaydet** açık oturumları kapatır. Parola aynı kalır. Kişi yeniden giriş yapar. Parola yenileme ve hesap kapatma da açık oturumları sonlandırır. Bir içerikteki **Tüm atamaları kaldır** seçeneği inceleyici ve katkıcı atamalarını birlikte kaldırır. Editörlerin genel erişimi sürer.
 
 **Hesapsız deneme** için örnek bir soru ya da [İlk Adım PDF’sini](Satranc-Ilk-Adim.pdf) özelden ilet. Bir yazılı veya sesli yanıt yeterli. Özel çevrimdışı çalışma dosyası bütün örnek taslakları içerir. Yalnız hepsine yetkili kişilere ilet.
 
@@ -25,15 +40,27 @@ Studio 0.1.1’de iki hesap türü var. **Yönetici** hesapları, atamaları, i�
 | İşlemde | Ne denediğini ve ne zaman döneceğini yaz. | “Yazıyı iki satıra böldüm. Çarşamba birlikte deneyelim.” |
 | Çözüldü | Kararı ve gerekçesini kaydet. | “İlk cümleyi kısalttık. Yeni sürümde son kelime de okunuyor.” |
 
-**Yanıtı kaydet**’e dokun. Tek yanıt alanı güncellenir. Gerekçeyi ve varsa sonraki adımı koru. Bildirim gönderilmez. Yeni sürümü tekrar ata ve kişiye özelden haber ver. Dışarıdan gelen görüşlere aynı kanaldan dön.
+Durumu ve kararını **Yanıtı kaydet** ile kaydet. Devam eden konuşmada **Yorum ekle** alanına yaz ve **Gönder**’e dokun. Belirli bir yorum için **Yanıtla**’yı seç. Notun yazarı, yönetici ve editörler konuşmayı görebilir. Etiketlemek istediğin kişinin adına dokun. Örneğin `@admin` ile yöneticiden yeni sürümü incelemeye açmasını isteyebilirsin.
+
+Okunmamış iletiler telefonda **Gelenler**, bilgisayarda **Bildirimler** bölümünde görünür. Uygulama dışına otomatik mesaj gönderilmez. Dışarıdan gelen görüşlere aynı kanaldan dön.
+
+## Bir nottan görev çıkar
+
+1. Ana sayfada **İncelemede**, **Açık görev** ve **Onaylanan** sayılarına bak. **Son hareketler** bölümünden bir notu aç. Örneğin bir kişi son kelimeyi okuyamadığını yazmış olsun.
+2. Editör veya yönetici olarak **Görevler → Yeni görev** adımlarını izle. İlgili çalışmayı seç. **Görev** alanına “İkinci sahneyi telefonda kontrol et ve gerekirse uzat” yaz. Özel notun metnini ve yazarını kopyalama.
+3. **Sorumlu** alanında kişiyi seç. İçeriğe erişimi yoksa önce yöneticiyle görüş. İstersen İstanbul saatine göre bir **Son tarih** belirle. Görevin son tarihi ile yayının planlanan saati farklı olabilir. **Kaydet**’e dokun.
+4. Sorumlu kişi kartın durumunu **Yapılacak → Devam ediyor → Tamamlandı** olarak günceller. Bu son adım içeriği onaylamaz, notu da kapatmaz.
+5. Yeni sürümü telefonda kontrol et. Yönetici gerekirse aynı inceleyiciye tekrar erişim verir. Notu aç, sonucu yaz ve kararı kaydet.
+
+**Bir kart kaybolduysa** projenin hâlâ o kişiye açık olup olmadığını ve görevin kime atandığını kontrol et. Taslağın yeni sürümü inceleyicinin erişimini kapatır. Görev, yönetici ve editörlerin panosunda kalır. Okuyucudaki bir iş için içerik olarak **Satranç Okur** seçilebilir.
 
 ## Bir taslak hazırla
 
 1. **Sosyal medya → Yeni içerik** üzerinden Reels, Instagram veya X seç. Başlık, açıklama ve kaynak bilgilerini hazırla. Sahnenin fotoğrafına dokunarak kendi görselini seç.
 2. Video için **Metni böl** ile paragrafları sahnelere ayır. Kelime sayısına göre önerilen süreleri telefonda okuyarak düzelt. Görsel sırasını ve müziği kontrol et.
-3. **Kaydet** yeni sürüm oluşturur ve eski inceleme erişimini kapatır. Eski notlar korunur. Film hazır olana kadar ön izleme sahne sahne ilerleyebilir.
+3. **Kaydet** yeni sürüm oluşturur ve önceki inceleyici erişimini kapatır. Katkıcılar çalışmaya devam edebilir. Eski notlar korunur. Film hazır olana kadar ön izleme sahne sahne ilerleyebilir.
 4. **Videoyu oluştur** ile dikey MP4, kapak ve SRT hazırla. Reels 1080 × 1920 ve 30 kare/sn, Instagram görseli 1080 × 1350, X görseli 1600 × 900 olarak üretilir. Otomatik seslendirme ve tahta animasyonu Studio’ya henüz bağlı değil.
-5. Son sürümü yeniden incelemeye gönder. Gerekiyorsa [üretim arşivinde](../media/README.md) yer alan ayrı araçları kullan.
+5. Son sürümü yöneticiyle birlikte yeniden incelemeye aç. Gerekiyorsa [üretim arşivinde](../media/README.md) yer alan ayrı araçları kullan.
 
 ## Yayından önce
 

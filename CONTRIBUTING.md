@@ -15,6 +15,12 @@
 
 GitHub bildirimleri herkese açıktır. Özel taslakları, davetleri, kullanıcı adlarını ve ekran görüntülerini ekleme. Güvenlikle ilgili bir konuyu [özel bildirim yoluyla](SECURITY.md) ilet.
 
+## Studio’da bir işi birlikte bitirmek
+
+İlk notunu yazmadan önce **Ekip rehberi**’ndeki örnekle alıştırma yapabilirsin. Gönderdiğin gerçek notun devamı için aynı konuşmayı aç. Örneğin “İkinci sürümde artık başlığın tamamını okuyabildim” yaz. Belirli bir yoruma karşılık verirken **Yanıtla**’yı kullan. Birini etiketlemek ona yeni erişim sağlamaz.
+
+Bir görev üstlendiysen **Görevler** bölümünden beklenen sonucu ve son tarihi kontrol et. Tarih uymuyorsa görevi veren kişiye haber ver. Bir düzeltmenin bittiğini göstermek için ilgili içerik sürümünü ve neyi kontrol ettiğini belirt. [Görev ve onay akışı](docs/EDITOR.md)
+
 ## İçerik önerisi
 
 Konu, ilk cümle, neden önemli olduğu ve varsa kaynak bağlantısını paylaş. Görsel veya ses gönderiyorsan kaynağını ve kullanım iznini de belirt. Ekip arkadaşın sesli önerini yazıya dökerse kayda almadan önce metni sana doğrulatsın. İsminin yazılmasını istemiyorsan bunu söyleyebilirsin.

@@ -17,18 +17,29 @@ Bir kaydı kaldırmak için aynı yer imi simgesine tekrar dokun. Tüm yerel kay
 
 Bu açıklama herkese açık 0.8.0 paketi içindir. Önceki sürümler farklı ağ özellikleri içerebilir.
 
-## Davetli Satranç Studio 0.1.1
+## Davetli Satranç Studio 0.2.0
+
+**Yönetici ve tüm editörler, okuyucuda ve taslaklarda gönderilen eski ve yeni notları, görselleri ve konuşmaları görebilir.** İnceleyiciler ve katkıcılar yalnızca kendi notlarını ve bu notlardaki konuşmaları görür. Özel bir durumu bildirmek için [davetindeki destek kişisine](CODE_OF_CONDUCT.md) doğrudan yaz.
 
 | İşlem | Ne kaydedilir veya iletilir? |
 | --- | --- |
-| Hesap oluşturma ve oturum | Sunucuda kullanıcı adı, parola doğrulama verisi, hesap durumu ve oturum kayıtları bulunur. Tarayıcı oturum bilgisini sekmede tutar. Ortak cihazda işin bitince **Çıkış yap** düğmesini kullan. |
-| İncelemeye açma | Yönetici seçili hesapları bir içerik sürümüyle ilişkilendirir. Hesabını etkinleştirdiğinde okuyucuyu ve yalnızca sana atanan taslakları açabilirsin. |
-| **Not bırak → Gönder** | Kullanıcı adı, not, görüntü, varsa çizim, görüntü boyutu ve zaman kaydedilir. Sayfa, başlık, içerik sürümü veya video saniyesi bağlama göre eklenir. Yönetici bunları görür ve durum ile yanıt ekleyebilir. Diğer inceleyiciler kendi notlarını görür. |
+| Hesap oluşturma ve oturum | Sunucuda kullanıcı adı, rol, parola doğrulama verisi, hesap durumu ve oturum kayıtları bulunur. Tarayıcı oturum bilgisini sekmede tutar. Ortak cihazda işin bitince **Çıkış yap** düğmesini kullan. |
+| İçerik ve atamalar | Okuyucuyu tüm etkin hesaplar açabilir. Yönetici ve editörler bütün içerikleri, katkıcılar oluşturdukları veya kendilerine atanan taslakları erişimleri sürdükçe, inceleyiciler ise kendilerine açılan sürümleri görür. Görev verebilmeleri için yönetici ve editörlere etkin üyelerin kullanıcı adları ve rolleri gösterilir. |
+| **Not bırak → Gönder** | Kullanıcı adı, not, görüntü, varsa çizim, görüntü boyutu ve zaman kaydedilir. Sayfa, başlık, içerik sürümü veya video saniyesi bağlama göre eklenir. |
+| Yorumlar ve etiketler | Yazarın kullanıcı adı, metin, zaman ve hangi yoruma yanıt verildiği saklanır. Konuşmadaki adlar ve etiketlenebilen kişilerin kullanıcı adları o notu görebilenlere gösterilir. |
+| Görevler | İlgili çalışma, başlık, sorumlu, varsa son tarih, durum ve değişiklik zamanları tutulur. Yönetici ve editörler tüm görevleri görebilir. Diğer üyeler yalnızca erişimleri süren ve kendilerine atanan görevleri görür. |
+| Bildirimler | Sunucu, bildirimin kime ait olduğunu, hangi işlemle ilişkili olduğunu ve okunup okunmadığını saklar. Bildirimler yalnızca Studio içinde görünür. |
+| Son hareketler | İşlemi yapan kişi, işlem türü, zaman ve ilgili kayıtlar tutulur. İçeriğe bağlı hareketler erişime göre gösterilir. Yönetici hesap ve oturum işlemlerini de görebilir. |
+| Rehberdeki alıştırma | Örnek üzerinde yazdığın deneme notu sunucuya gönderilmez. |
 | Fikir / kontrol formu | **Mesajı kopyala** metni kopyalamana yardım eder. Özel mesajı kendin gönderirsin. |
 | Özel çevrimdışı inceleme dosyası | **Kaydet** notu açık sekmede tutar. Yenileme veya kapatma ile kaybolur. İndirilen JPG cihazında kalır. Metni veya dosyayı kendin iletirsin. |
 
 **Çizim yapmasan bile gönderilen nota görüntü eklenir.** Görüntü yanlışsa göndermeden kapat. Kendi ekran görüntünü yüklerken bildirimleri, adları ve diğer kişisel bilgileri önce kırp. Yalnız metin göndermek için davet edene özelden yaz.
 
-Oturumun kapatılması, hesabın devre dışı bırakılması veya yeni bir sürüm oluşturulması eski notları silmez. Studio’da notlar için otomatik silme süresi yoktur. Erişimini kapatmak, yanlış paylaşılan bir görseli kaldırmak veya kayıtlarını düzeltmek için davetindeki sorumluya özelden ulaş. İlgili içeriğin adını ve yaklaşık tarihi belirt. Parolanı gönderme.
+## Saklama ve kaldırma
+
+Oturumun kapatılması, hesabın devre dışı bırakılması veya yeni bir sürüm oluşturulması eski notları silmez. Studio’da notlar, yorumlar ve işlem geçmişi için otomatik silme süresi yoktur. Erişimini kapatmak, yanlış paylaşılan bir görseli kaldırmak veya kayıtlarını düzeltmek için davetindeki sorumluya özelden ulaş. İlgili içeriğin adını ve yaklaşık tarihi belirt. Parolanı gönderme.
+
+[Yedekler](studio/RECOVERY.md) veritabanını, yüklenen görselleri ve üretilen dosyaları içerir. Varsayılan düzen aynı sunucuda yedi günlük ve dört haftalık geri yükleme noktası tutar. Canlı kayıttan kaldırılan bilgi, eski yedekler yenilendikçe bu kopyalardan da çıkar. Geri yükleme sırasında silme ve erişim taleplerinin yeniden kontrol edilmesi gerekir.
 
 GitHub’daki bildirimler herkese açıktır. Özel notları, davet bağlantılarını, taslakları ve kişisel iletişim bilgilerini orada paylaşma.

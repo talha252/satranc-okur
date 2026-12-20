@@ -36,3 +36,18 @@
 @media(max-width:820px){.pagehead>.icon[data-do="reload"]{display:none}}
 .teamlink svg{margin-left:5px}
 #invite [hidden]{display:none}
+
+/* Studio 0.2 • keep the main five actions visible at phone widths. */
+aside{overflow-y:auto}
+aside .account{overflow-wrap:anywhere}
+aside .account>div{min-width:0}
+aside .nav{flex-shrink:0}
+.response-form{padding:12px 0;border-top:1px solid var(--line)}
+.response-form label,.response-form button{margin-top:12px}
+@media(max-width:820px){
+  .bottom .nav{flex:1;min-width:0}
+  .mobile .row{gap:3px}
+  .pagehead.split{flex-wrap:wrap}
+}
+@media(max-width:360px){.mobile .brand{font-size:17px;gap:6px}}
+@media(max-width:820px){body > #toast{bottom:calc(86px + env(safe-area-inset-bottom))}.annotator .notice{font-size:12px}}

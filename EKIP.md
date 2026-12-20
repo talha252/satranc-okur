@@ -8,22 +8,34 @@
 
 1. Davet bağlantını telefon veya bilgisayar tarayıcısında aç. Kendi kullanıcı adınla ve ayrıca iletilen geçici parolayla **Giriş yap**. Uygulama veya VPN kurman gerekmez.
 2. Geçici parola oluşturulduktan sonraki **24 saat** içinde en az **12 karakterlik** yeni bir parola seç. İki alana da yaz ve **Kaydet ve devam et** düğmesine dokun.
-3. **Okuyucuyu aç** ile bir yazı seç ya da **İncelemeye açık** altında sana ayrılmış bir taslağa dokun.
+3. **Okuyucuyu aç** ile bir yazı seç ya da sana açılan bir taslağa dokun. Önce denemek istersen **İlk adımlar ve yardım** bölümündeki örnekle alıştırma yap. Denemeni kimseye göndermeyiz.
 4. İncelemek istediğin yerde **Not bırak** düğmesine bas. Görüntü sabitlenir. İstersen kalem, ok veya dikdörtgenle işaretle. **Bir açıklama yazman gerekir. Çizim isteğe bağlı.**
-5. Görüntüde kişisel bilgi olmadığını kontrol et. **Gönder** düğmesine dokun ve gönderim onayını bekle. Yönetici notu görüntüyle birlikte alır.
+5. Görüntüde kişisel bilgi olmadığını kontrol et. **Gönder** düğmesine dokun ve gönderim onayını bekle. **Yönetici ve tüm editörler, okuyucuda ve taslaklarda gönderdiğin notları görüntüleriyle birlikte görür.** Diğer inceleyiciler kendi notlarını görür.
 
 > “Beşinci saniyede başlığı bitiremeden görüntü değişti.”  
 > “Yazıya geri döndüğümde kaldığım paragrafı hemen buldum.”
 
-## Sonucu takip et
+## Yanıt geldiğinde
 
-Telefonda **Notlar**, bilgisayarda **Notlarım** bölümünü aç. Notuna dokun. Yanıt verilince **Yönetici yanıtı** görünür. Yeni not **Yeni → İşlemde → Çözüldü** aşamalarından geçebilir. Bildirim gönderilmez. Durumu öğrenmek için bölümü yeniden aç.
+Telefonda **Gelenler**, bilgisayarda **Bildirimler** bölümünü aç. Buradaki sayı okunmamış bildirimlerini gösterir. Notuna dönmek için bildirime dokun.
+
+**Notlar** (bilgisayarda **Notlarım**) bölümündeki sayı ise henüz çözülmemiş notlarını gösterir. Bir notu açtığında **Yeni → İşlemde → Çözüldü** aşamalarından hangisinde olduğunu görebilirsin.
+
+Ana sayfada **Not bekliyor** sayısına dokunarak henüz not bırakmadığın taslakları bulabilirsin. **Not bıraktığın** sayısı geçerli sürümünde yorum yaptığın taslakları gösterir. Dergiye bıraktığın notları **Notlar** bölümünde bulursun.
+
+Yeni bir ayrıntıyı aynı nottaki **Yorum ekle** alanına yaz. Belirli bir yoruma karşılık vermek için o yorumun altındaki **Yanıtla** düğmesine dokun. Örneğin “Şimdi beşinci saniyede başlığı okuyabildim” yaz. Birinin dikkatini çekmek istersen adını seçerek `@` ile etiketle. **Gönder** düğmesine dokun. Yalnızca bu nota erişebilen kişilere bildirim gider.
+
+## Görev verilmişse
+
+**Görevler** bölümünde sana atanan işi ve varsa son tarihini bul. Kartın altında işe başladığında **Devam ediyor**, bitirdiğinde **Tamamlandı** seçeneğine dokun. Taslakta bir sorun bulursan yine **Not bırak**’ı kullan. Kartı tamamlamak içeriği yayımlamaz. Görevi üstlenemiyorsan davet edene haber ver.
+
+**Bir düğmeyi bulamadın mı?** Ana sayfada **İlk adımlar ve yardım** bölümünü aç. **Rehberde ara** alanına örneğin “görev” yaz. Ekranlar [rolüne](docs/EDITOR.md) göre değişebilir. Telefonda sağ üstteki **Menü** ile yardımı açabilir veya işin bitince **Çıkış yap** seçeneğini kullanabilirsin.
 
 ## Hangi yöntemi kullanıyorum?
 
 | Ekranda ne var? | Son adım |
 | --- | --- |
-| Studio’da **Gönder** | Görüntü ve not yöneticiye iletilir. Kendine ait notları ve yanıtlarını görebilirsin. |
+| Studio’da **Gönder** | Görüntü ve not inceleme için kaydedilir. Notunu ve altındaki konuşmayı açabilirsin. |
 | Ekipten gelen çevrimdışı dosyada **Kaydet** | Sekmeyi yenilemeden veya kapatmadan **Metni kopyala** ya da **Notu indir** ile JPG dosyasını al. Özel mesajına ekleyip ilet. |
 | Fikir veya yayın kontrolü formunda **Mesajı kopyala** | Metni özel mesajına yapıştır ve kendin gönder. Form gönderim yapmaz. |
 | Herkese açık Okur APK’sı ya da HTML’si | Okuma araçlarını kullanabilirsin. Ekrana not bırakmak için Studio davetini aç. |
@@ -32,7 +44,7 @@ Telefonda **Notlar**, bilgisayarda **Notlarım** bölümünü aç. Notuna dokun.
 
 - **Sadece bir mesaj veya PDF geldi.** Davet edene özelden bir cümle ya da sesli mesaj gönder. İstersen kişisel hesap talep et. Parolanı paylaşma.
 - **Parolamın süresi geçti.** Davet edenden yeni geçici parola iste.
-- **Taslağı göremiyorum.** Yeni sürümü kaydetmek veya onaylamak önceki erişimi kapatır. Editörden güncel sürümü hesabına açmasını iste.
+- **Taslağı göremiyorum.** Yeni sürüm veya onay inceleyicinin önceki erişimini kapatır. Yöneticiden güncel sürümü hesabına açmasını iste.
 - **Görüntü yanlış çıktı.** Okuyucuda alt çubuktaki görsel düğmesiyle kendi ekran görüntünü seçebilirsin. Özel bölümleri önce kırp. Alternatif olarak yalnızca yazıyla özelden yanıtla.
 - **Başka bir konuda destek istiyorum.** “Şu adımda kaldım, birlikte bakabilir miyiz?” diye yaz. Görevi değiştirebilir veya ara verebilirsin.
 

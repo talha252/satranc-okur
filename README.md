@@ -6,7 +6,7 @@
 
 [**Android için indir**](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk)　·　[**Çevrimdışı HTML’yi indir**](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-Web.html)　·　[**Studio’da ilk notum**](EKIP.md)
 
-Okur 0.8.0　·　Studio 0.1.1　·　Türkçe
+Okur 0.8.0　·　Studio 0.2.0　·　Türkçe
 
 </div>
 
@@ -26,9 +26,15 @@ Okur 0.8.0　·　Studio 0.1.1　·　Türkçe
 | Tarayıcıda okumak | [HTML dosyasını indir](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-Web.html) ve Chrome veya Edge ile aç. [Dosya açılmazsa](reader/web/PORTABLE.md) |
 | Davet geldi, görüş bildireceğim | Kişisel bağlantını tarayıcıda aç. Bir bölüm seç ve **Not bırak → Gönder** adımlarını izle. [Telefonda ilk adımlar · PDF](docs/Satranc-Ilk-Adim.pdf) |
 | Yazı, kaynak veya düzeltme önermek | [Katkı seçenekleri ve örnek mesajlar](CONTRIBUTING.md) |
-| Bir inceleme düzenlemek | [Hesap, taslak, yanıt ve yayın kontrolü](docs/EDITOR.md) |
+| Bir inceleme düzenlemek | [Ekip rolleri, görev panosu ve yayın kontrolü](docs/EDITOR.md) |
 
 Okur’da hesabın olmadan **9 yazı, 13 kitap bölümü ve 57 oyun** açabilirsin. Studio’da kendi hesabını kullanırsın. Giriş adresi kişisel davetle iletilir. Parolanı ve özel ekran görüntülerini GitHub’a koyma.
+
+## Studio’da ekip çalışması
+
+İlk kez katılıyorsan **İlk adımlar ve yardım** bölümünde örnek bir not yazmayı dene. Gerçek notunu gönderdikten sonra telefonda **Gelenler**, bilgisayarda **Bildirimler** bölümünden yanıtları takip et. Yeni bir ekran görüntüsü göndermeden aynı konuşmaya devam edebilirsin.
+
+Ana sayfada bekleyen incelemeleri, ilerlemeyi ve son işlemleri görebilirsin. **Görevler** panosunda kimin hangi işi ne zamana kadar üstlendiğini takip et. Görebildiğin çalışmalar ve yapabildiğin işlemler [rolüne ve atamalarına](docs/EDITOR.md) bağlı.
 
 ## İlk hamleni dene
 
@@ -52,7 +58,7 @@ Kapakta **Hamleyi bul**’a dokun. Beyaz fil siyah kaleye saldırıyor. Euwe’n
 | Bileşen | Kaynak ve kullanım |
 | --- | --- |
 | Okur | [Android, web ve testler](reader/DEVELOPMENT.md) · [İndirme doğrulaması](downloads/SHA256SUMS.txt) |
-| Studio | [Örneklerle yerel kurulum ve testler](studio/README.md) |
+| Studio | [Örneklerle yerel kurulum ve testler](studio/README.md) · [Yedekleme ve kurtarma](studio/RECOVERY.md) |
 | Satranç verisi | [Kendi oyun arşivini kur](database/README.md) |
 | Editoryal çalışmalar | [Kaynaklar, film ve görsel üretimi](media/README.md) |
 | Dergi sitesi | [Yayın öncesi değişiklik önerisi](website/README.md) |

@@ -1,0 +1,22 @@
+[Unit]
+Description=Satranç Studio verified data snapshot
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=satrancstudio
+Group=satrancstudio
+WorkingDirectory=/opt/satranc-studio
+ExecStart=/opt/satranc-studio/.venv/bin/python -B backup.py create
+UMask=0077
+TimeoutStartSec=45min
+Nice=15
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateNetwork=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/backups/satranc-studio /var/lib/satranc-studio
+ReadOnlyPaths=/var/lib/satranc-studio/assets /var/lib/satranc-studio/output
+RestrictAddressFamilies=AF_UNIX

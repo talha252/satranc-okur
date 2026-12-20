@@ -115,9 +115,9 @@ step('03',519,'Notunu gönder',[
     'Hazırsan *Gönder*’e dokun.'
 ])
 closing('Göndermeden önce',[
-    'Notunla birlikte ekran görüntüsü de',
-    'yöneticiye gider. Görüntüde özel bilgi',
-    'olmadığını kontrol et. Parolanı paylaşma.'
+    'Yönetici ve tüm editörler notunu ve',
+    'ekran görüntüsünü görür. Özel bilgi',
+    'görünmediğini kontrol et.'
 ])
 c.showPage()
 
@@ -130,11 +130,11 @@ text(M+15,204,'bitiremeden görüntü değişti.”', 'Quote', 22, PAPER)
 text(M,234,'Çözüm önermen gerekmiyor.', 'Body', 16, SOFT)
 text(M,294,'Yanıtı nerede bulursun?', 'Strong', 18)
 body(M,322,[
-    'Telefonda *Notlar*, bilgisayarda *Notlarım*',
-    'bölümünü aç. Notuna dokun. Yönetici',
-    'yanıt verdiğinde *Yönetici yanıtı* başlığını',
-    'görürsün. Bildirim gelmez. Daha sonra',
-    'aynı bölümü yeniden açıp kontrol et.'
+    'Telefonda *Gelenler*, bilgisayarda',
+    '*Bildirimler* bölümünü aç. Bildirime',
+    'dokunarak notuna dön. Bir yoruma',
+    'karşılık vermek için altındaki *Yanıtla*',
+    'düğmesine dokun.'
 ])
 rect(M,440,W-2*M,.75,RULE)
 text(M,468,'Hesabın yoksa', 'Strong', 18)

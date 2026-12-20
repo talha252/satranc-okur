@@ -8,11 +8,12 @@
 | --- | --- |
 | Telefonda okumak | [Android 8 ve üzeri](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) · [Kurulum ve yardım](../reader/README.md) |
 | Tarayıcıda okumak | [Tek dosyalık Okur](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-Web.html) · [Çevrimdışı kullanım](../reader/web/PORTABLE.md) |
-| Bir sayfayı veya videoyu incelemek | [İlk notum](../EKIP.md) · [Telefona kaydet · PDF](Satranc-Ilk-Adim.pdf) |
+| Bir sayfayı veya videoyu incelemek | [İlk notum, yanıtlar ve bildirimler](../EKIP.md) · [Telefona kaydet · PDF](Satranc-Ilk-Adim.pdf) |
 | Kaynak, düzeltme veya fikir paylaşmak | [Örnek katkılar](../CONTRIBUTING.md) · [Davranış kuralları](../CODE_OF_CONDUCT.md) |
-| İçerik hazırlamak, atamak veya onaylamak | [Editör rehberi](EDITOR.md) · [Medya kaynakları](../media/README.md) |
+| İçerik hazırlamak, görev vermek veya onaylamak | [Roller, görev panosu ve yayın kontrolü](EDITOR.md) · [Medya kaynakları](../media/README.md) |
 | Gizlilik ve yardım | [Bilgi paylaşımı](../PRIVACY.md) · [Özel bildirim](../SECURITY.md) |
 | Geliştirme | [Okur](../reader/DEVELOPMENT.md) · [Studio](../studio/README.md) · [Veri araçları](../database/README.md) · [Site önerisi](../website/README.md) |
+| Studio’yu yedeklemek veya geri yüklemek | [Sunucu sorumlusu için kurtarma rehberi](../studio/RECOVERY.md) |
 
 Giriş adresi kişisel davette yer alır. Buradan bir PDF indirmen hesap açmaz. Okur’u indirip okumak için davet gerekmez.
 
@@ -29,6 +30,7 @@ Giriş adresi kişisel davette yer alır. Buradan bir PDF indirmen hesap açmaz.
 | `.flac` | Kayıpsız müzik kaynağı. Sesin kullanım koşullarını kontrol et. |
 | `.json`, `.sqlite` | Örnek içerik ve yerel veri. Canlı veritabanı ekip dışında paylaşılmaz. |
 | `.py`, `.js`, `.css` | Sunucu ve üretim araçları, tarayıcı davranışı ve görünüm. |
+| `.service`, `.timer` | Sunucudaki hizmeti ve çalışma zamanını tanımlayan systemd dosyaları. İnceleme yapan kişiler bunları kurmaz. |
 | `.zip` | Kaynak arşivi. Okumak için APK veya HTML yeterli. Özel yedeği dağıtma. |
 
 ## Belgeleri güncel tutma

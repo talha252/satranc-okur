@@ -1,0 +1,107 @@
+/* Dashboard */
+.ws-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}
+.ws-stat {min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:7px 13px;
+  background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px 18px}
+.ws-stat:hover {border-color:#586b64}
+.ws-stat span {display:flex;align-items:center;gap:8px;font-size:14px;color:#c0cdcc;flex-basis:100%}
+.ws-stat svg,.ws-event-icon {color:var(--mint)}
+.ws-stat b {font-size:26px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.ws-stat progress {height:7px;border:none;border-radius:6px;flex:1;min-width:34px;max-width:100%;
+  width:0;background:#32413f;accent-color:var(--mint);overflow:hidden}
+.ws-stat progress::-webkit-progress-bar {background:#32413f}
+.ws-stat progress::-webkit-progress-value {background:var(--mint);border-radius:6px}
+.ws-stat progress::-moz-progress-bar {background:var(--mint);border-radius:6px}
+.ws-progress .pill {flex-shrink:0}
+
+/* Inbox and activity */
+.ws-feed .item {text-align:left;align-items:center}
+.ws-feed button:focus-visible,.ws-progress button:focus-visible {outline-offset:-3px}
+.ws-message {display:block;overflow-wrap:anywhere}
+.ws-event-icon {border-radius:11px;background:#20352f;display:grid;place-items:center;
+  width:38px;height:38px;flex-shrink:0}
+.ws-feed .item.ws-unread {background:#182824;box-shadow:inset 3px 0 var(--mint)}
+.ws-unread .ws-event-icon {background:#314a41}
+.ws-unread strong {color:var(--mint)}
+.nav[data-do="nav:inbox"] i {background:var(--mint);color:#13261e;font-weight:700;font-style:normal}
+
+/* Task board. Controls work with the keyboard and with one tap. */
+.ws-board {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:start}
+.ws-lane {--lane:#b7a9ff;min-height:170px;padding:13px;border-radius:15px;border:1px solid var(--line);
+  background:#141a1c}
+.ws-lane.doing {--lane:#f6bf73}
+.ws-lane.done {--lane:var(--mint)}
+.ws-lane h2 {font-size:16px;letter-spacing:-.15px;padding:2px 2px 8px}
+.ws-lane h2::before {content:"";background:var(--lane);width:9px;height:9px;border-radius:50%}
+.ws-lane h2 span {margin-left:auto;font-size:13px;padding:4px 8px;border-radius:7px;
+  color:var(--lane);background:#273032}
+.ws-empty {display:block;padding:25px 0;text-align:center;border:1px dashed #354143;border-radius:10px}
+.ws-card {background:#1d2527;border:1px solid #354143;border-radius:11px;padding:13px;
+  scroll-margin-block:95px}
+.ws-card:focus,.ws-comment:focus {outline:2px solid var(--mint);outline-offset:2px}
+.ws-card .link {overflow-wrap:anywhere;line-height:1.35;font-size:13px;min-height:36px}
+.ws-card .icon {min-height:36px;min-width:36px;color:var(--muted)}
+.ws-card h3 {line-height:1.35;margin-bottom:4px;font-weight:600}
+.ws-card small {gap:7px}
+.ws-card small svg,.ws-move svg,.ws-quote svg {width:16px;height:16px;flex-shrink:0}
+.ws-late {color:#ffb1a8}
+.ws-move {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(94px,100%),1fr));gap:6px;
+  margin-top:5px;padding-top:11px;border-top:1px solid #364244}
+.ws-move button {background:#283335;border-radius:8px;min-height:40px;color:#e5eeee;
+  text-align:center;font-size:13px;line-height:1.3;padding:4px}
+.ws-move button:hover {background:#334344}
+.ws-move svg {margin-right:4px;color:var(--mint)}
+#ws-editor {grid-template-columns:minmax(0,1fr)}
+#ws-editor input[type=date] {display:block;max-width:100%;min-width:0}
+#ws-assignment {margin-top:-9px}
+
+/* Conversations */
+.ws-thread {grid-template-columns:minmax(0,1fr)}
+.ws-thread h3 {margin-bottom:6px}
+.ws-comment {min-width:0;padding:13px 14px 4px;background:#12191b;border-radius:10px;
+  scroll-margin-block:90px}
+.ws-comment.depth-1,.ws-comment.depth-2 {margin-left:15px;border-left:2px solid #435c54}
+.ws-comment.depth-2 {margin-left:30px}
+.ws-comment .bodytext {font-size:15px;margin:9px 0 1px}
+.ws-comment .link {min-height:37px}
+.ws-quote {width:100%;max-width:100%;padding:8px 5px;background:#1e2c2a;color:#bad8d2;
+  font-size:13px;border-radius:6px;margin-top:8px}
+.ws-reply {background:#1e312e;border-left:2px solid var(--mint);padding-left:11px;border-radius:7px}
+.ws-reply small {color:#dae7e5}
+.ws-reply[hidden] {display:none}
+.ws-mentions {gap:6px}
+.ws-mentions .btn {min-height:38px;padding:6px 9px;max-width:100%;overflow-wrap:anywhere;
+  font-size:13px;font-weight:500;color:var(--mint)}
+#comment-text {scroll-margin-bottom:100px}
+
+@media(max-width:1100px) {
+  .ws-board {gap:9px}
+  .ws-lane,.ws-card {padding:10px}
+  .ws-stat {padding:14px}
+}
+@media(max-width:820px) {
+  .nav[data-do="nav:inbox"] {position:relative}
+  .nav[data-do="nav:inbox"] i {display:block;position:absolute;left:55%;top:0;
+    font-size:11px;min-width:18px;padding:1px 4px;border-radius:12px;text-align:center}
+  .ws-stats {gap:8px;margin-block:14px}
+  .ws-stat {gap:5px;padding:12px;align-content:start}
+  .ws-stat b {font-size:21px;letter-spacing:-.4px}
+  .ws-stat span,.ws-stat small {font-size:12px}
+}
+@media(max-width:700px) {
+  .ws-board {display:flex;flex-direction:column;gap:15px}
+  .ws-lane {width:100%;min-height:0}
+  .ws-empty {padding:10px 0}
+  .ws-card {padding:10px 13px}
+  .ws-move {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ws-move button {min-height:44px}
+  .ws-event-icon {height:32px;width:32px}
+}
+@media(max-width:540px) {
+  .ws-stat {padding:11px 8px;gap:4px 6px}
+  .ws-stat svg {display:none}
+  .ws-stat span {line-height:1.3;overflow-wrap:anywhere}
+  .ws-stat b {font-size:19px}
+  .ws-stat progress {flex-basis:100%;margin-top:4px;height:5px}
+  .ws-comment.depth-1 {margin-left:9px}
+  .ws-comment.depth-2 {margin-left:18px}
+}

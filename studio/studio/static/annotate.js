@@ -36,6 +36,7 @@ window.annotate = function (source, meta) {
       ${colors.map(([c,label])=>`<button type="button" class="swatch" title="${label}" aria-label="${label}" style="background:${c}" data-color="${c}"></button>`).join('')}
       ${tool('undo','Geri al')}${tool('reset','Çizimleri temizle')}
     </div>
+    <small class="notice">Notunu ve ekran görüntünü yönetici ve tüm editörler görür. Özel bilgileri kaldır.</small>
     <form class="send row"><textarea id="notetext" rows="2" maxlength="2000" aria-label="Notunuz" placeholder="Bir cümle yaz. Çizim isteğe bağlı." required></textarea>
       <button type="submit" id="sendnote" class="btn primary">${icon('send')} Gönder</button></form>`;
   const get = s => panel.querySelector(s);
@@ -138,7 +139,7 @@ window.annotate = function (source, meta) {
     if(b.dataset.color)color=b.dataset.color;
     refresh();controls();
   };
-  get('.send').onsubmit=async e=>{
+  get('form.send').onsubmit=async e=>{
     e.preventDefault();
     if(busy || drag!==null)return;
     const text=note.value.trim();

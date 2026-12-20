@@ -2,7 +2,10 @@
 'use strict';
 const $=s=>document.querySelector(s), el=id=>document.getElementById(id), root=el('app'), modal=el('modal'), toast=el('toast')
 const h=s=>String(s??'').replace(/[&<>]/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[a])).replaceAll('"','&quot;').replaceAll("'","&#39;")
-const paths={home:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",media:"M3 4h18v16H3z M3 9h18 M7 4l3 5m4-5 3 5M10 12l5 2.5-5 2.5z",notes:"M20 16a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z M7 8h9m-9 5h5",users:"M12 20v-2a5 5 0 0 0-10 0v2M7 11a4 4 0 1 1 .01 0M16 4a4 4 0 0 1 0 7M16 14q6 0 6 6",reader:"M12 6Q6 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14",add:"M12 4v16M4 12h16",play:"M6 3l14 9-14 9z",edit:"M15 5l4 4M4 20l5-1L21 7l-4-4L5 15z",back:"M20 12H4m7-7-7 7 7 7",next:"M4 12h16m-7-7 7 7-7 7",close:"M5 5l14 14M5 19 19 5",save:"M5 12l5 5L20 6",out:"M12 3H4v18h8M9 12h12m-6-6 6 6-6 6",down:"M12 3v13M6 10l6 6 6-6M4 17v4h16v-4",dup:"M8 8h13v13H8zM16 4V3H3v13h1",up:"M5 15l7-7 7 7",lower:"M5 9l7 7 7-7",post:"M3 3h18v18H3zM3 17l6-6 7 7 5-5M15 8a1 1 0 1 0 0 .01",reel:"M21 6v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3M10 8l6 4-6 4z",x:"M3 3h5l13 18h-5zM4 21l7-8m3-4 6-6",calendar:"M3 5h18v16H3zM3 10h18M7 3v5m10-5v5",refresh:"M21 4v6h-6m6 0A9 9 0 1 0 19 18",send:"M2 11l19-8-7 18-3-7zM11 14 21 3",pause:"M8 5v14M16 5v14"}
+const roles={admin:'Yönetici',editor:'Editör',contributor:'Katkıcı',reviewer:'İnceleyici'}
+const canEdit=()=>S.role!=='reviewer'
+const canManage=()=>S.admin||S.role==='editor'
+const paths={tasks:"M3 4h18v16H3zM9 4v9M15 4v13",inbox:"M18 8a6 6 0 0 0-12 0c0 6-3 7-3 9h18c0-2-3-3-3-9M10 21h4",menu:"M3 6h18M3 12h18M3 18h18",home:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",media:"M3 4h18v16H3z M3 9h18 M7 4l3 5m4-5 3 5M10 12l5 2.5-5 2.5z",notes:"M20 16a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z M7 8h9m-9 5h5",users:"M12 20v-2a5 5 0 0 0-10 0v2M7 11a4 4 0 1 1 .01 0M16 4a4 4 0 0 1 0 7M16 14q6 0 6 6",reader:"M12 6Q6 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14",add:"M12 4v16M4 12h16",play:"M6 3l14 9-14 9z",edit:"M15 5l4 4M4 20l5-1L21 7l-4-4L5 15z",back:"M20 12H4m7-7-7 7 7 7",next:"M4 12h16m-7-7 7 7-7 7",close:"M5 5l14 14M5 19 19 5",save:"M5 12l5 5L20 6",out:"M12 3H4v18h8M9 12h12m-6-6 6 6-6 6",down:"M12 3v13M6 10l6 6 6-6M4 17v4h16v-4",dup:"M8 8h13v13H8zM16 4V3H3v13h1",up:"M5 15l7-7 7 7",lower:"M5 9l7 7 7-7",post:"M3 3h18v18H3zM3 17l6-6 7 7 5-5M15 8a1 1 0 1 0 0 .01",reel:"M21 6v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3M10 8l6 4-6 4z",x:"M3 3h5l13 18h-5zM4 21l7-8m3-4 6-6",calendar:"M3 5h18v16H3zM3 10h18M7 3v5m10-5v5",refresh:"M21 4v6h-6m6 0A9 9 0 1 0 19 18",send:"M2 11l19-8-7 18-3-7zM11 14 21 3",pause:"M8 5v14M16 5v14"}
 const I=k=>k?`<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`:''
 const B=(cmd,label,ic='',cls='')=>`<button type="button" data-do="${h(cmd)}" class="btn ${cls}">${I(ic)}${h(label)}</button>`,icon=(cmd,k,title)=>`<button type="button" class="icon" data-do="${h(cmd)}" title="${h(title)}" aria-label="${h(title)}">${I(k)}</button>`
 const brand=`<div class="brand"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M7 25h18v3H7zM8 23c0-4 3-6 6-9l-6 2-3-3 6-7 1-4 5 3c7 1 9 9 8 18H8z"/><circle cx="12" cy="9" r="1.3" fill="#8ae6be"/><path d="M18 7q4 4 4 12" stroke="#8ae6be" stroke-width="1.1" fill="none"/></svg></span><span>Satranç <em>Studio</em></span></div>`
@@ -59,23 +62,36 @@ function reset(){
   urlPool.forEach(x=>URL.revokeObjectURL(x));urlPool=[]
   if(modal.open)modal.close()
 }
+function navigation(){
+  return [['home',canEdit()?'Yayın masası':'İncelemeler','Ana sayfa'],
+    ...canEdit()?[['media','Sosyal medya'],['calendar','Yayın takvimi']]:[],
+    ['tasks','Görevler','Görevler'],['notes',canManage()?'Geri bildirim':'Notlarım','Notlar'],
+    ['reader','Okuyucuyu aç','Okuyucu'],['inbox','Bildirimler','Gelenler'],
+    ...S.admin?[['users','Ekip']]:[['out','Çıkış yap']]]
+}
 function shell(title,content,actions='',sub=''){
   reset()
   const unread=S.notes.filter(x=>x.state!=='done').length
-  const nav=[['home',S.admin?'Yayın masası':'İncelemeler','Ana sayfa'],...S.admin?[['media','Sosyal medya','İçerikler'],['calendar','Yayın takvimi','Takvim']]:[],['notes',S.admin?'Geri bildirim':'Notlarım','Notlar'],['reader','Okuyucuyu aç','Okuyucu'],...S.admin?[['users','İnceleyiciler','Ekip']]:[['out','Çıkış yap','Çıkış']]]
-  const menu=mobile=>nav.map(([k,t,m])=>`<button class="nav ${tab===k?'active':''}" data-do="nav:${k}">${I(k)}${mobile?m:t}${k==='notes'&&unread?`<i>${unread}</i>`:''}</button>`).join('')
-  root.innerHTML=`<aside>${brand}<div class="eyebrow">${S.admin?'Çalışma alanı':'İnceleme alanı'}</div>${menu(false)}<div class="account row"><span class="avatar">${h(S.name[0].toLocaleUpperCase('tr'))}</span><div><b>${h(S.name)}</b><small>${S.admin?'Özel erişim':'İnceleyici'}</small></div></div></aside><main><div class="mobile split">${brand}${icon('reload','refresh','Yenile')}</div><div class="pagehead split"><div><h1>${h(title)}</h1>${sub?`<div class="muted">${h(sub)}</div>`:''}</div>${actions}</div>${content}</main><nav class="bottom">${menu(true)}</nav>`
+  const menu=mobile=>navigation().filter(([, ,m])=>!mobile||m).map(([k,t,m])=>{
+    const count=k==='inbox'?workspace.badge():k==='notes'?unread:0
+    return `<button class="nav ${tab===k?'active':''}" data-do="nav:${k}">${I(k)}${mobile?m:t}${count?`<i>${count}</i>`:''}</button>`
+  }).join('')
+  const role=roles[S.role]
+  root.innerHTML=`<aside>${brand}<div class="eyebrow">${canEdit()?'Çalışma alanı':'İnceleme alanı'}</div>${menu(false)}
+    <div class="account row"><span class="avatar">${h(S.name[0].toLocaleUpperCase('tr'))}</span><div><b>${h(S.name)}</b><small>${role} · ${h(S.version)}</small></div></div></aside>
+    <main><div class="mobile split">${brand}<div class="row">${icon('reload','refresh','Yenile')}${icon('menu','menu','Menü')}</div></div>
+    <div class="pagehead split"><div><h1>${h(title)}</h1>${sub?`<div class="muted">${h(sub)}</div>`:''}</div>${actions}</div>${content}</main><nav class="bottom">${menu(true)}</nav>`
   window.scrollTo(0,0);hydrate()
 }
 function hero(){
  let p=live()[0]
- if(!S.admin){
+ if(!canEdit()){
   const one=live().length===1
   const hint=one?(p.format==='reel'?'İlk yazıyı tek seferde okuyabildin mi?':'İlk olarak ne dikkatini çekti?'):'İlk cümleyi rahatça okuyabiliyor musun?'
   return `<div class="hero"><div><div class="eyebrow">${I('notes')} Bir not bırak · 2 dakika</div><h2>${one?h(p.title):'Satranç Okur'}</h2><p class="teamhint">${hint} <b>Not bırak</b> ile bir cümle yaz ve <b>Gönder</b>’e dokun. İstersen çiz.</p><div class="buttons row wrap">${one?B('view:'+p.id,'Taslağı aç','play','primary'):''}${B('nav:reader','Okuyucuyu aç','reader',one?'':'primary')}</div></div></div>`
  }
  if(!p)return ''
- return `<div class="hero"><img alt="" src="api/image/${p.scenes[0].image}"><div><div class="eyebrow">${I(p.format)} ${p.format==='reel'?'Mini belgesel':fmt[p.format]} · ${stages[p.phase]}</div><h2>${h(p.title)}</h2><p class="meta">${meta(p)} · Sürüm ${p.version}</p><div class="row wrap buttons">${B('view:'+p.id,'Ön izle','play','primary')}${B('edit:'+p.id,'Düzenle','edit')}</div></div></div>`
+ return `<div class="hero"><img alt="" data-asset="image/${p.scenes[0].image}"><div><div class="eyebrow">${I(p.format)} ${p.format==='reel'?'Mini belgesel':fmt[p.format]} · ${stages[p.phase]}</div><h2>${h(p.title)}</h2><p class="meta">${meta(p)} · Sürüm ${p.version}</p><div class="row wrap buttons">${B('view:'+p.id,'Ön izle','play','primary')}${B('edit:'+p.id,'Düzenle','edit')}</div></div></div>`
 }
 const section=(text,go,label)=>`<div class="split section"><h2>${h(text)}</h2>${go?`<button class="link row" data-do="${go}">${label}${I('next')}</button>`:''}</div>`
 function tiles(ps,large=false){return !ps.length?empty(S.admin?'Burada henüz içerik yok.':'Sana atanmış içerik yok. Okuyucuyu her zaman deneyebilirsin.','media'):`<div class="grid ${large?'large':''}">${ps.map(p=>`<button class="tile" data-do="view:${p.id}"><div class="thumb"><img data-asset="${S.admin?'image/'+p.scenes[0].image:'frame/'+p.id+'/'+p.version+'/0'}" alt=""><span class="tag">${I(p.format)} ${fmt[p.format]}</span></div><div class="info"><b>${h(p.title)}</b><div class="split">${pill(p.phase)}<small>${p.format==='reel'?seconds(p)+' sn':p.format==='post'?'4:5':'16:9'}</small></div></div></button>`).join('')}</div>`}
@@ -85,21 +101,35 @@ function noteList(a){
 const tabs=options=>`<div class="tabs">${Object.entries(options).map(([k,v])=>`<button class="${filter===k?'on':''}" data-do="filter:${k}">${v}</button>`).join('')}</div>`
 function page(t){
  editing=false;tab=t;current=null
- let admin=S.admin, add=B('new','Yeni içerik','add','primary'),fresh=icon('reload','refresh','Yenile')
- if(t==='home')shell(admin?'Yayın masası':'İncelemeler',hero()+`<button class="teamlink" data-do="guide">${admin?'Ekip rehberi ve ilkeler':'İlk adımlar, fikir önerileri ve yardım'} ${I('next')}</button>`+section(admin?'Son içerikler':'İncelemeye açık',admin?'nav:media':'','Tümünü gör')+tiles(live().slice(0,admin?4:100))+section(admin?'Son geri bildirimler':'Notlarım','nav:notes','Tümü')+noteList(S.notes.slice(0,3)),admin?add:fresh,admin?`${live().length} içerik · ${S.notes.filter(n=>n.state!=='done').length} açık not`:'Merhaba, '+S.name)
+ let admin=canEdit(), add=B('new','Yeni içerik','add','primary'),fresh=icon('reload','refresh','Yenile')
+ if(t==='home')shell(admin?'Yayın masası':'İncelemeler',
+   (admin?workspace.dashboard()+hero():hero())+
+   `<button class="teamlink" data-do="guide">İlk adımlar ve yardım ${I('next')}</button>`+
+   (admin?'':workspace.dashboard())+
+   section(admin?'Son içerikler':'İncelemeye açık',admin?'nav:media':'','Tümünü gör')+
+   tiles(live().slice(0,admin?4:100))+
+   section(canManage()?'Son geri bildirimler':'Notlarım','nav:notes','Tümü')+
+   noteList(S.notes.slice(0,3))+workspace.activity(),
+   admin?add:fresh,admin?`${live().length} içerik · ${S.notes.filter(n=>n.state!=='done').length} açık not`:'Merhaba, '+S.name)
+ if(t==='tasks')return workspace.board()
+ if(t==='inbox')return workspace.inbox()
  if(t==='media')shell('Sosyal medya',tabs({all:'Tümü',reel:'Reels',post:'Instagram',x:'X',review:'İncelemede',ready:'Onaylı',archive:'Arşiv'})+tiles(S.projects.filter(p=>filter==='archive'?p.phase==='archive':p.phase!=='archive'&&['all',p.phase,p.format].includes(filter)),true),add,'Kurgula, incelemeye gönder ve dosyalarını indir.')
  if(t==='calendar'){
    let dates=live().filter(p=>p.due).sort((a,b)=>a.due.localeCompare(b.due))
    shell('Yayın takvimi',`<div class="list">${dates.length?dates.map(p=>`<button class="row item" data-do="view:${p.id}">${I(p.format)}<div class="expand"><small>${h(p.due.replace('T',' '))} · ${fmt[p.format]}</small><b>${h(p.title)}</b></div>${pill(p.phase)}</button>`).join(''):empty('Düzenleme ekranında planlanan tarih ve saati seç.','calendar')}</div>`+section('Tarihi belirlenmemiş')+tiles(live().filter(p=>!p.due)),add,'İstanbul saatiyle planlama. Paylaşım manuel yapılır.')
  }
- if(t==='notes')shell(admin?'Geri bildirim':'Notlarım',tabs({all:'Tümü',open:'Yeni',working:'İşlemde',done:'Çözüldü',reader:'Okuyucu'})+noteList(S.notes.filter(n=>['all',n.state,n.project].includes(filter))),fresh)
- if(t==='users'){
-   shell('İnceleyiciler',`<div class="stack smallbox"><div class="box stack"><h3>İnceleme adresi</h3><div class="row"><a class="wraptext" href="${h(S.reviewUrl)}" target="_blank" rel="noopener">${h(S.reviewUrl)}</a>${icon('copyurl','dup','Bağlantıyı kopyala')}</div><p class="muted">Hesabı etkin olan herkes Okur’u açabilir. Taslakları yalnızca seçtiğin inceleyiciler görür. Herkes kendi notunu ve yanıtını görür.</p>${B('invite','Davet hazırla','users')}</div><div class="list">${S.users.length?S.users.map(u=>`<div class="item row wrap"><div class="avatar">${h(u.name[0].toUpperCase())}</div><div class="expand"><b>${h(u.name)}</b><small>${!u.active?'Devre dışı':u.change?(u.expires<Date.now()/1000?'Süre doldu':'İlk giriş bekleniyor'):'Etkin'}</small></div>${B('reset:'+u.name,u.active?'Parolayı yenile':'Etkinleştir')}${u.active?B('disable:'+u.name,'Kapat','','danger'):''}</div>`).join(''):empty('İlk inceleyici hesabını ekle.','users')}</div></div>`,B('adduser','Hesap ekle','add','primary'))
+ if(t==='notes')shell(canManage()?'Geri bildirim':'Notlarım',tabs({all:'Tümü',open:'Yeni',working:'İşlemde',done:'Çözüldü',reader:'Okuyucu'})+noteList(S.notes.filter(n=>['all',n.state,n.project].includes(filter))),fresh)
+ if(t==='users'&&S.admin){
+   shell('Ekip',`<div class="stack smallbox"><div class="box stack"><h3>İnceleme adresi</h3><div class="row"><a class="wraptext" href="${h(S.reviewUrl)}" target="_blank" rel="noopener">${h(S.reviewUrl)}</a>${icon('copyurl','dup','Bağlantıyı kopyala')}</div><p class="muted">Hesabı etkin olan herkes Okur’u açabilir. Editörler tüm içerikleri ve notları görür. Katkıcılar kendi taslaklarıyla onlara açtığın içerikleri düzenler. İnceleyiciler yalnızca atanan sürümleri görür.</p>${B('invite','Davet hazırla','users')}</div><div class="list">${S.users.length?S.users.map(u=>`<div class="item row wrap"><div class="avatar">${h(u.name[0].toUpperCase())}</div><div class="expand"><b>${h(u.name)}</b><small>${roles[u.role]} · ${!u.active?'Devre dışı':u.change?(u.expires<Date.now()/1000?'Süre doldu':'İlk giriş bekleniyor'):'Etkin'}</small></div>${B('role:'+u.name,'Rolü değiştir')}${B('reset:'+u.name,u.active?'Parolayı yenile':'Etkinleştir')}${u.active?B('disable:'+u.name,'Kapat','','danger'):''}</div>`).join(''):empty('İlk ekip üyesini ekle.','users')}</div></div>`,B('adduser','Hesap ekle','add','primary'))
  }
 }
 function note(n){
  tab='notes';current={note:n.id}
- shell('Not ayrıntısı',`<div class="cols"><a id="zoom" target="_blank" rel="noopener"><img class="noteimg" id="snapshot" alt="İşaretlenmiş ekran" data-asset="notes/${n.id}"></a><div class="stack box"><div class="split">${pill(n.state)}<small>${when(n.created)}</small></div><h2>${h(n.title)}</h2><small>${h(n.author)} · ${h(n.dims)} · ${n.project==='reader'?'Okur 0.8.0':`Sürüm ${n.version} · ${n.frame.toFixed(1)} sn`}</small><small>${h(n.route)}</small><p class="bodytext">${h(n.text)}</p>${S.admin?`<label>Durum<select id="state">${['open','working','done'].map(a=>`<option ${n.state===a?'selected':''} value="${a}">${stages[a]}</option>`).join('')}</select></label><label>Yanıt<textarea id="reply" maxlength="2000">${h(n.reply)}</textarea></label>${B('answer:'+n.id,'Yanıtı kaydet','save','primary')}`:n.reply?`<div class="divider"><b>Yönetici yanıtı</b><p class="bodytext">${h(n.reply)}</p></div>`:''}${find(n.project)?B('view:'+n.project,'Güncel sürümü aç','play'):''}</div></div>`,B('nav:notes','Notlar','back'))
+ shell('Not ayrıntısı',`<div class="cols"><a id="zoom" target="_blank" rel="noopener"><img class="noteimg" id="snapshot" alt="İşaretlenmiş ekran" data-asset="notes/${n.id}"></a><div class="stack box"><div class="split">${pill(n.state)}<small>${when(n.created)}</small></div><h2>${h(n.title)}</h2><small>${h(n.author)} · ${h(n.dims)} · ${n.project==='reader'?'Okur 0.8.0':`Sürüm ${n.version} · ${n.frame.toFixed(1)} sn`}</small><small>${h(n.route)}</small><p class="bodytext">${h(n.text)}</p>${canManage()?`<details class="response-form" open><summary>Durum ve yanıt</summary>
+  <label>Durum<select id="state">${['open','working','done'].map(a=>`<option ${n.state===a?'selected':''} value="${a}">${stages[a]}</option>`).join('')}</select></label>
+  <label>Durumla birlikte yanıt ekle (isteğe bağlı)<textarea id="reply" rows="2" maxlength="2000"></textarea></label>
+  ${B('answer:'+n.id,'Yanıtı kaydet','save','primary')}</details>`:''}
+  ${workspace.thread(n)}${find(n.project)?B('view:'+n.project,'Güncel sürümü aç','play'):''}</div></div>`,B('nav:notes','Notlar','back'))
  const snap=el('snapshot');snap.onload=()=>el('zoom').href=snap.src;if(snap.complete)el('zoom').href=snap.src
 }
 
@@ -132,7 +162,8 @@ function drawScenes(){
  for(let q of [el('addscene'),el('musicrow'),$('[data-do="split"]')])q.style.display=multi?'':'none'
  el('scenes').innerHTML=draft.scenes.map((s,i)=>`<div class="scene ${selected===i?'active':''}" id="s${i}">
  <div class="split"><button class="subhead" data-do="pick:${i}">${multi?('Sahne '+(i+1)):'Ön izle'}</button>${multi?`<div class="row"><input aria-label="Saniye" data-sec="${i}" type="number" min="1" max="30" value="${s.duration}"><small>sn</small>${i?icon('up:'+i,'up','Yukarı'):''}${i<draft.scenes.length-1?icon('lower:'+i,'lower','Aşağı'):''}${draft.scenes.length>1?icon('del:'+i,'close','Sahneyi sil'):''}</div>`:''}</div>
- <div class="row"><button data-do="photo:${i}" title="Görseli değiştir"><img class="pick" alt="Görsel seç" src="api/image/${s.image}"></button><textarea aria-label="Sahne metni" data-text="${i}" maxlength="200" placeholder="Görselde yer alacak metin">${h(s.text)}</textarea></div></div>`).join('')
+ <div class="row"><button data-do="photo:${i}" title="Görseli değiştir"><img class="pick" alt="Görsel seç" data-asset="image/${s.image}"></button><textarea aria-label="Sahne metni" data-text="${i}" maxlength="200" placeholder="Görselde yer alacak metin">${h(s.text)}</textarea></div></div>`).join('')
+ hydrate()
  el('scenes').oninput=e=>{
   const x=e.target,v=x.dataset
   if(v.sec!=null){selected=+v.sec;draft.scenes[selected].duration=Number(x.value)}
@@ -159,11 +190,11 @@ function proof(){
 let idx=0,playing=false
 function view(p,index=0){
  if(!p)throw Error('İçerik bulunamadı.')
- editing=false;current=p;idx=index;tab=S.admin?'media':'home';playing=false
+ editing=false;current=p;idx=index;tab=canEdit()?'media':'home';playing=false
  let video=p.job==='ready'&&p.format==='reel', many=p.scenes.length>1, controls=''
- if(S.admin){
+ if(canManage()){
   controls=`<div class="box stack"><h3>Yayın işlemleri</h3>
-  <div class="row wrap buttons">${B('share','İncelemeye gönder','users','primary')}${p.phase==='ready'?B('phase:draft','Taslağa döndür','edit'):B('phase:ready','Onayla','save')}</div>
+  <div class="row wrap buttons">${S.admin?B('share','İncelemeye gönder','users','primary'):''}${p.phase==='ready'?B('phase:draft','Taslağa döndür','edit'):B('phase:ready','Onayla','save')}</div>
   <div class="row wrap buttons">${p.job==='ready'?B('download:poster.jpg',many||video?'Kapak':'Görseli indir','down')+(video?B('download:video.mp4','MP4','down')+B('download:captions.srt','SRT','down'):''):B('phase:render',jobText[p.job]||(p.format==='reel'?'Videoyu oluştur':'Görseli oluştur'),'media','wide')}</div>
   <small>Dosyayı indirdikten sonra paylaşım sana ait. Önce künye ve görsel izinlerini kontrol et.</small>
   <div class="split divider"><button class="link row" data-do="duplicate">${I('dup')} Kopyala</button><button class="link" data-do="phase:${p.phase==='archive'?'draft':'archive'}">${p.phase==='archive'?'Taslağa al':'Arşivle'}</button></div></div>`
@@ -172,7 +203,7 @@ function view(p,index=0){
  ${B('mark','Not bırak','edit',S.admin?'':'primary')}</div>
  <div class="stack">${controls}<div class="box stack"><div class="split"><h3>${fmt[p.format]} · Paylaşım metni</h3>${icon('copycaption','dup','Metni kopyala')}</div><div class="bodytext">${h(p.caption||'Metin eklenmedi.')}</div>
  ${p.due?`<small>${h(p.due.replace('T',' '))} · İstanbul</small>`:''}<details><summary>Kaynaklar ve künye</summary><p class="bodytext muted">${h(p.source)}\n${h(p.credits)}</p></details>
- </div><h3>İnceleme notları</h3>${noteList(S.notes.filter(n=>n.project===p.id))}</div></div>`,`<div class="row">${icon('nav:'+tab,'back','Geri')}${S.admin?B('edit:'+p.id,'Düzenle','edit'):''}</div>`,`${fmt[p.format]} · ${meta(p)} · ${stages[p.phase]} · v${p.version}`)
+ </div><h3>İnceleme notları</h3>${noteList(S.notes.filter(n=>n.project===p.id))}</div></div>`,`<div class="row">${icon('nav:'+tab,'back','Geri')}${canEdit()?B('edit:'+p.id,'Düzenle','edit'):''}</div>`,`${fmt[p.format]} · ${meta(p)} · ${stages[p.phase]} · v${p.version}`)
  if(!video)showShot(index)
  if(['running','queued'].includes(p.job)){
   const b=$('[data-do="phase:render"]');if(b)b.disabled=true
@@ -227,23 +258,32 @@ function upload(callback){
  };input.click()
 }
 async function copy(s){try{await navigator.clipboard.writeText(s);notify('Kopyalandı.')}catch(e){popup('Kopyala',`<textarea readonly>${h(s)}</textarea>`)}}
+function chooseRole(selected='reviewer'){
+ return `<label>Rol<select id="userrole">${['reviewer','contributor','editor'].map(k=>`<option value="${k}" ${selected===k?'selected':''}>${roles[k]}</option>`).join('')}</select></label>
+  <div class="stack tight"><small>İnceleyici · Atanan sürümlere not bırakır.</small>
+  <small>Katkıcı · İçerik üretir, kendi ve atanan taslakları düzenler.</small>
+  <small>Editör · Okuyucu notları dahil tüm geri bildirimleri görür, tüm içerikleri yönetir ve onaylar.</small></div>`
+}
 function changeUser(name,action){
  if(action==='create')name=el('username').value.trim().toLowerCase()
  if(!/^[a-z0-9_.-]{3,32}$/.test(name))throw Error('3–32 karakter kullan. Örnek: editor.1')
- return api('users',{name,action}).then(async r=>{modal.close();await refresh();page('users')
+ return api('users',{name,action,role:el('userrole')?.value}).then(async r=>{modal.close();await refresh();page('users')
  if(r.password){
   const s=`${S.reviewUrl}\nKullanıcı adı: ${name}\nGeçici parola: ${r.password}`
   popup('Giriş bilgileri',`<p>İlk giriş 24 saat içinde yapılmalı. Geçici parolayı yalnızca bu kişiye ayrı bir özel mesajla ilet. Bu ekranı paylaşma.</p><textarea rows="5" readonly id="credentials">${h(s)}</textarea>${B('copycred','Yalnızca geçici parolayı kopyala','dup','primary')}`)
- }else notify('Hesap kapatıldı.')})
+ }else notify(action==='role'?'Rol güncellendi.':'Hesap kapatıldı.')})
 }
 
 
 async function command(cmd){
  const [k,a]=cmd.split(':'),i=Number(a)
  if(k==='close')return modal.close()
- if(k==='guide')return popup('Ekip rehberi',teamGuide.render(false,S.admin))
+ if(k==='ws')return workspace.command(cmd)
+ if(k==='menu')return popup('Menü',`<small>${h(S.name)} · ${roles[S.role]} · ${h(S.version)}</small>${navigation().filter(([, ,m])=>!m).map(([key,label])=>B('nav:'+key,label,key)).join('')}${B('guide','İlk adımlar ve yardım','reader')}`)
+ if(k==='guide')return popup('Ekip rehberi',teamGuide.render(false,S.admin,S))
  if(k==='invite'&&S.admin)return invite()
  if(k==='nav'){
+  if(modal.open)modal.close()
   if(a==='reader')return reader()
   formNavigation()
   if(a==='out'){await api('logout',{}).catch(()=>{});sessionStorage.removeItem('studioToken');sessionStorage.removeItem('change');token='';return login()}
@@ -258,7 +298,7 @@ async function command(cmd){
  if(k==='edit')edit(find(a))
  if(k==='pick'){selected=i;proof();if(innerWidth<821)window.scrollTo({top:0,behavior:'smooth'})}
  if(k==='photo'){
-  selected=i;popup('Sahne görseli',`<div class="images">${S.images.map(x=>`<button data-do="choose:${x}"><img src="api/image/${x}" alt="${h(x)}"></button>`).join('')}</div>${B('upload','Kendi görselini yükle','add','primary')}<small>Kullanım iznini doğruladığın görselleri seç.</small>`)
+  selected=i;popup('Sahne görseli',`<div class="images">${S.images.map(x=>`<button data-do="choose:${x}"><img data-asset="image/${x}" alt="${h(x)}"></button>`).join('')}</div>${B('upload','Kendi görselini yükle','add','primary')}<small>Kullanım iznini doğruladığın görselleri seç.</small>`);hydrate()
  }
  if(k==='choose'){draft.scenes[selected].image=a;modal.close();drawScenes()}
  if(k==='upload')upload(async canvas=>{
@@ -286,7 +326,7 @@ async function command(cmd){
    const d=await api('save',draft);await refresh();view(find(d.id));notify('Taslak kaydedildi.')
  }
  if(k==='phase'){
-  if(a!=='render'&&current.phase==='review'&&!confirm('Bu işlem inceleyicilerin taslak erişimini kapatır. Devam edilsin mi?'))return
+  if(a!=='render'&&(current.phase==='review'||['archive','unshare'].includes(a))&&!confirm(['archive','unshare'].includes(a)?'İnceleyici ve katkıcı atamaları kaldırılsın mı?':'Bu işlem inceleyicilerin taslak erişimini kapatır. Devam edilsin mi?'))return
   const p=await api('action',{id:current.id,version:current.version,action:a});await refresh();view(find(p.id))
  }
  if(k==='download'){
@@ -297,8 +337,8 @@ async function command(cmd){
    playing=k==='play'?!playing:false;showShot(k==='play'?idx:k==='jump'?i:k==='previous'?idx-1:idx+1)
  }
  if(k==='share'){
-  const people=S.users.filter(u=>u.active)
-  popup('İnceleyicileri seç',people.length?`<p class="muted">İçerik yalnızca seçtiğin hesaplarda görünür. Otomatik mesaj gönderilmez.</p>${people.map(u=>`<label class="row"><input type="checkbox" name="assign" value="${u.id}" ${current.assigned.includes(u.id)?'checked':''}>${h(u.name)}</label>`).join('')}${B('assign','İncelemeye aç','users','primary')}${current.assigned.length?B('phase:draft','İncelemeyi kapat'):''}`:`<p>Önce bir inceleyici hesabı aç.</p>${B('nav:users','İnceleyiciler','users','primary')}`)
+  const people=S.users.filter(u=>u.active&&u.role!=='editor')
+  popup('Ekip üyelerini seç',people.length||current.assigned.length?`<p class="muted">Editörlerin tüm içeriklere erişimi var. Seçtiğin üyeler uygulamada bildirim alır. Yeni sürümde katkıcıların erişimi sürer.</p>${people.map(u=>`<label class="row"><input type="checkbox" name="assign" value="${u.id}" ${current.assigned.includes(u.id)?'checked':''}>${h(u.name)} · ${roles[u.role]}</label>`).join('')}${B('assign','İncelemeye aç','users','primary')}${current.assigned.length?B('phase:unshare','Tüm atamaları kaldır'):''}`:`<p>Önce bir katkıcı veya inceleyici hesabı aç.</p>${B('nav:users','Ekip','users','primary')}`)
  }
  if(k==='assign'){
   const p=await api('action',{id:current.id,version:current.version,action:'review',assigned:[...modal.querySelectorAll('input:checked')].map(x=>x.value)})
@@ -322,7 +362,9 @@ async function command(cmd){
  if(k==='answer'){await api('notes/'+a,{state:el('state').value,reply:el('reply').value});await refresh();note(S.notes.find(n=>n.id===a));notify('Yanıt kaydedildi.')}
  if(k==='copyurl')return copy(S.reviewUrl)
  if(k==='copycred')return copy(el('credentials').value.split('Geçici parola: ').pop())
- if(k==='adduser')popup('Yeni inceleyici',`<label>Kullanıcı adı<input id="username" autocomplete="off" placeholder="Örn. editor.1" maxlength="32" autocapitalize="none"></label><small>3–32 karakter. İngilizce harf, rakam, nokta, tire veya alt çizgi.</small>${B('create','Geçici parola oluştur','users','primary')}`)
+ if(k==='role'&&S.admin)return popup(a+' · Rolü değiştir',chooseRole(S.users.find(m=>m.name===a).role)+`<small>Değişiklik açık oturumları sonlandırır. Parola aynı kalır.</small>${B('setrole:'+a,'Kaydet','save','primary')}`)
+ if(k==='setrole'&&S.admin)return changeUser(a,'role')
+ if(k==='adduser')popup('Yeni ekip üyesi',`<label>Kullanıcı adı<input id="username" autocomplete="off" placeholder="Örn. editor.1" maxlength="32" autocapitalize="none"></label><small>3–32 karakter. İngilizce harf, rakam, nokta, tire veya alt çizgi.</small>${chooseRole()}${B('create','Geçici parola oluştur','users','primary')}`)
  if(k==='create')await changeUser('',k)
  if(['reset','disable'].includes(k)&&confirm(a+' için açık oturumlar sonlandırılacak. Devam edilsin mi?'))await changeUser(a,k)
 }
@@ -365,7 +407,7 @@ function invite(){
  }
  function items(){
    item.innerHTML=!person.value?'<option>Satranç · İlk Adım</option>':
-     '<option value="">Satranç Okur</option>'+S.projects.filter(p=>p.phase==='review'&&p.assigned.includes(person.value))
+     '<option value="">Satranç Okur</option>'+S.projects.filter(p=>members.find(u=>u.id===person.value)?.role==='editor'||p.assigned.includes(person.value))
      .map(p=>`<option value="${h(p.id)}">${h(p.title)} · Sürüm ${p.version}</option>`).join('')
    pick()
  }
@@ -380,7 +422,7 @@ function invite(){
      user?S.reviewUrl+'\nKullanıcı adın '+user.name+(user.change?'. Geçici parolanı ayrıca ileteceğim. İlk 24 saat içinde kendi parolanı belirle.':''):
        'Kısa videomuz böyle başlıyor.\n“Son hamleden önce saatine mi, tahtaya mı bakarsın?”',
      item.selectedOptions[0].textContent+' · '+timing.value.trim(),task.value.trim(),
-     user?'Not bırak’a dokun, bir cümle yaz ve Gönder’e bas. Çizim isteğe bağlı. Yanıtı Notlar bölümünde görebilirsin.':'',
+     user?'Not bırak’a dokun, bir cümle yaz ve Gönder’e bas. Çizim isteğe bağlı. Yanıtı Notlar bölümünde görebilirsin. Notunu ve ekran görüntünü yönetici ve tüm editörler de görür.':'',
      'Bu mesaja özelden yazıyla veya sesle de dönebilirsin. Taslakları ekip dışında paylaşma.',
      'Yardım için '+help.value.trim(),alternate.value.trim()&&'Hassas konularda özelden ulaşabileceğin diğer kişi · '+alternate.value.trim()
    ].filter(Boolean).join('\n\n')
