@@ -19,7 +19,7 @@ version = manifest.attrib[namespace + 'versionName']
 code = int(manifest.attrib[namespace + 'versionCode'])
 parser = argparse.ArgumentParser()
 parser.add_argument('--web-built', action='store_true', help='Package an existing web/dist')
-parser.add_argument('--out', type=Path, default=ROOT / f'Satranc-Okur-{version}.apk')
+parser.add_argument('--out', type=Path, default=ROOT / f'Satranc-Okur-Akis-{version}.apk')
 args = parser.parse_args()
 output = args.out.resolve()
 sdk = Path(os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT') or
@@ -45,7 +45,7 @@ if 'READER_KEYSTORE' in env:
 else:
     # For local test builds, create one personal identity outside the source tree.
     # Reuse the same key on later builds. Production maintainers supply their own.
-    keys = Path.home() / '.local' / 'share' / 'satranc-okur'
+    keys = Path.home() / '.local' / 'share' / 'satranc-okur-akis'
     keys.mkdir(exist_ok=True, parents=True, mode=0o700)
     key = keys / 'reader.p12'
     pwd = keys / 'password'
@@ -59,7 +59,7 @@ else:
     if not key.exists():
         subprocess.run(['keytool','-genkeypair','-keystore',str(key),'-storetype','PKCS12',
                         '-alias',alias,'-storepass:env','READER_PASS','-keyalg','RSA','-keysize','3072',
-                        '-validity','10000','-dname','CN=Satranc Okur Personal Build'],check=True,env=env)
+                        '-validity','10000','-dname','CN=Satranc Okur Akis Personal Build'],check=True,env=env)
         os.chmod(key,0o600)
 
 with tempfile.TemporaryDirectory(prefix='okur-') as work:
@@ -70,7 +70,9 @@ with tempfile.TemporaryDirectory(prefix='okur-') as work:
     for d in ('gen','classes','dex'):
         (tmp / d).mkdir()
     run('aapt2','compile','--dir',APP/'res','-o','res.zip')
+    # Android uses the Akış application ID. Keep R in the Java sources' namespace.
     run('aapt2','link','-o','unsigned.apk','--manifest',APP/'AndroidManifest.xml','--java','gen',
+        '--custom-package','app.satrancvs.okur',
         '-I',android,'-A',dist,'--min-sdk-version','26','--target-sdk-version','35','res.zip')
     # The public reader syncs the magazine. It has no bridge to external game providers.
     # Keep the standalone PGN and explorer adapters available for their JVM tests.
@@ -91,7 +93,8 @@ with tempfile.TemporaryDirectory(prefix='okur-') as work:
     run('apksigner','verify','--verbose','signed.apk')
     run('zipalign','-c','4','signed.apk')
     info = run('aapt','dump','badging','signed.apk',capture=True)
-    assert "package: name='app.satrancvs.okur'" in info and 'launchable-activity:' in info
+    assert "package: name='app.satrancvs.okur.akis'" in info and "launchable-activity: name='app.satrancvs.okur.MainActivity'" in info
+    assert "application-label:'Satranç Okur Akış'" in info
     allowed = {'android.permission.' + name for name in
                ('INTERNET','ACCESS_NETWORK_STATE','RECEIVE_BOOT_COMPLETED')}
     assert set(re.findall(r"uses-permission: name='([^']+)'", info)) == allowed

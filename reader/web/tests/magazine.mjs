@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 
 async function check(width,height){
-  const p=await phone(width,height,'default');
+  const p=await phone(width,height,'magazine');
   const c=await p.context().newCDPSession(p), feedback=[];
   await p.route('**/page-turn?*',r=>{
     const req=r.request();
@@ -21,7 +21,7 @@ async function check(width,height){
   };
   const touch=(kind,x=0,y=0)=>c.send('Input.dispatchTouchEvent',{type:'touch'+kind,touchPoints:['End','Cancel'].includes(kind)?[]:[{x,y}]});
   async function drag(x,final,dir=1,hold=0,cancel=false){
-    // In landscape the Palavan puzzle occupies the lower-right of the cover.
+    // Keep the landscape drag clear of cover controls.
     const landscapeCover = width>height && await f.getAttribute('data-leaf')==='0';
     const y=Math.round(height*(landscapeCover ? .46 : .63));
     await touch('Start',x,y);

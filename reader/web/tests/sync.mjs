@@ -19,13 +19,16 @@ async function mock(p) {
 }
 async function cover(w,h) {
   const p = await phone(w,h);
-  const [bottom, firstLine, width] = await p.evaluate(() => [
+  const [bottom, toolsTop, toolsBottom, firstLine, width] = await p.evaluate(() => [
     document.querySelector('.cover').getBoundingClientRect().bottom,
+    document.querySelector('.cover-reading .story-tools').getBoundingClientRect().top,
+    document.querySelector('.cover-reading .story-tools').getBoundingClientRect().bottom,
     document.querySelector('.cover-reading .art-prose').getBoundingClientRect().top,
     document.body.scrollWidth
   ]);
   assert.ok(Math.abs(bottom-h)<=1, [bottom,h]);
-  assert.ok(firstLine>=h && firstLine<h+50, firstLine);
+  assert.ok(Math.abs(toolsTop-bottom)<=1 && toolsBottom-toolsTop>=44 && toolsBottom-toolsTop<=56, [toolsTop,toolsBottom]);
+  assert.ok(firstLine>=toolsBottom && firstLine<=toolsBottom+24, firstLine);
   assert.ok(width<=w+1);
   await p.locator('.cover .cta').tap();
   await expect.poll(() => p.evaluate(() => scrollY)).toBe(h);

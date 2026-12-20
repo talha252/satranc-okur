@@ -6,7 +6,7 @@
 
 | Alan | Durum | Deneme |
 | --- | --- | --- |
-| Satranç Okur 0.8.0 | Herkese açık Android ve tek HTML dosyası | [Kurulum](reader/README.md) → kapakta **Hamleyi bul** |
+| Satranç Okur 0.9.0 | Android’de ayrı Satranç Okur Akış uygulaması ve çevrimdışı HTML, tam ekran kapak ve dikey okuma | [İlk adımlar](reader/README.md) → kapakta **Kısa rehber** |
 | Satranç Studio 0.2.0 | Davetli inceleme, örnekle alıştırma, yorumlar ve uygulama içi bildirimler | [Bir not bırak](EKIP.md) → telefonda **Gelenler** |
 | Ekip çalışması | Dört rol, inceleme özeti, görev panosu, sorumlu ve son tarih takibi | [Roller ve görevler](docs/EDITOR.md) |
 | Sunucu | İşlem geçmişi, günlük yedekleme ve ayrı dizinde geri yükleme | [Kurtarma rehberi](studio/RECOVERY.md) |
@@ -16,6 +16,8 @@
 | Geliştirme | İki örnek içerikle yerel Studio kurulumu | [Bilgisayarda dene](studio/README.md) |
 | Oyun arşivi | Kendi verinle çalıştırabileceğin ayrı araç | [Arşiv rehberi](database/README.md) |
 | Dergi sitesi | İncelenebilen değişiklik önerisi | [Site önerisi](website/README.md) |
+
+**Okur’u telefonda dene.** Yeni kurulumda kapağı gör. Sağa kaydırıp içindekileri aç ve kapat. Sola kaydırarak ilk yazıya geç, aynı hareketle başka bir yazı seç. Satranç Okur 0.8.0 da kuruluysa iki uygulamayı sırayla aç. Yer imlerinin ve okuma tercihlerinin birbirinden bağımsız kaldığını kontrol et.
 
 **Çalışan akış** · Yönetici bir sürümü incelemeye açar. İnceleyici not bırakır. Editör yanıtlar, düzeltme için görev verir ve sonucu kontrol eder. Yönetici yeni sürümü gerektiğinde yeniden incelemeye açar. Onaydan sonra yetkili kişi sosyal medya paylaşımını kendisi yapar.
 

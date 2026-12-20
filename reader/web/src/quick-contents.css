@@ -59,6 +59,30 @@
 .quick-words small{font-size:12px;line-height:1.28}
 .quick-here,.quick-row[aria-current] strong,.quick-percent{color:var(--accent)}
 .quick-percent{font-variant-numeric:tabular-nums;font-size:12px}
+.other-summary{
+  flex:none;display:flex;align-items:center;justify-content:space-between;
+  gap:8px;border-bottom:1px solid var(--line);color:var(--mute);
+  font:500 13px/1.3 var(--ui);font-variant-numeric:tabular-nums;
+}
+.reader .other-summary :is(button,a){
+  display:inline-flex;gap:7px;align-items:center;min-height:44px;
+  color:var(--accent);font-weight:650;text-decoration:none;
+}
+.other-articles .quick-photo{
+  width:clamp(60px,19vw,88px);height:clamp(68px,22vw,98px);
+  border-radius:5px;color:var(--accent);
+}
+.other-articles .quick-words{gap:8px}
+.other-articles .quick-words strong{font-size:clamp(17px,4.9vw,21px)}
+.other-articles .quick-words small{line-height:1.4}
+.other-articles .quick-row>svg{color:var(--accent)}
+.other-articles .quick-row:focus-visible{outline-offset:-2px}
+@media (hover:hover){
+ .other-articles .quick-row:hover .quick-words strong{color:var(--accent)}
+}
+@media (max-height:450px){
+ .other-articles .quick-photo{width:62px;height:62px}
+}
 .reader .contents-pull {
   position:fixed;right:max(calc(10px + var(--okur-inset-right,0px)),calc((100vw - 740px)/2));
   bottom:calc(5px + var(--okur-inset-bottom,0px));

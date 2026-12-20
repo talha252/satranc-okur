@@ -58,7 +58,7 @@ function geometry() {
 }
 
 async function check(width,height,size,all=false,spacing='normal'){
-  const p=await phone(width,height,'default');
+  const p=await phone(width,height,'magazine');
   await p.evaluate(([size,spacing])=>{
     localStorage.setItem('svs1.spacing',JSON.stringify(spacing));
     localStorage.setItem('svs1.autoGames','false');

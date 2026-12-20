@@ -1,5 +1,16 @@
 # Sürüm notları
 
+## Okur 0.9.0 · 20 Aralık 2026
+
+[Android ve çevrimdışı HTML](https://github.com/talha252/satranc-okur/releases/tag/v0.9.0) · [Okuma rehberi](reader/README.md) · [SHA-256](downloads/SHA256SUMS.txt)
+
+- Yeni kurulumda Okur tam ekran kapakla açılır. Varsayılan **Akış** modunda metin dikey kayar.
+- Akışta sağa kaydırarak **İçindekiler**’i açabilirsin. Kapakta sola kaydırınca ilk yazı, okurken sola kaydırınca **Diğer yazılar** listesi açılır.
+- Kapaktaki **Ayarlar** düğmesi ve **Kısa rehber** ile hareketleri ve okuma seçeneklerini keşfedebilirsin. Düğmelerle de yazı seçebilirsin.
+- **Hamleyi bul** bulmacası Palavan söyleşisine taşındı. Bulmacayı **Akış** modunda açabilirsin.
+- Android 8 ve üzeri için **Satranç Okur Akış** ayrı kurulur. Paket kimliği `app.satrancvs.okur.akis`, sürüm kodu 12’dir. İlk kurulumda **Yükle**’yi seç. [Satranç Okur 0.8.0](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) aynı telefonda kalabilir. Her uygulama yer imlerini ve ayarlarını ayrı saklar.
+- [Sayı 01 koleksiyonu](https://github.com/talha252/satranc-okur/releases/tag/issue-01) ayrı adreste kalır.
+
 ## Sayı 01 koleksiyonu · 20 Aralık 2026
 
 - [Tek sayfadan indir](https://github.com/talha252/satranc-okur/releases/tag/issue-01) · [Dosya rehberi](docs/issue-01/README.md) · [SHA-256](docs/issue-01/SHA256SUMS.txt)

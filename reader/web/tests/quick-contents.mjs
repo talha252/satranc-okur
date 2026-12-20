@@ -6,7 +6,7 @@ const article = '/1944-yilindan-selim-palavan-kimdir/';
 const animation = 'Sayfa çevirme animasyonu';
 
 async function check(width, height, legacy) {
-  const page = await phone(width, height, 'default');
+  const page = await phone(width, height, 'magazine');
   const cdp = await page.context().newCDPSession(page);
   const feedback = [];
   await page.route('**/page-turn?*', r => {

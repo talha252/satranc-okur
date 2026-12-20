@@ -91,7 +91,7 @@ async def lifespan(app):
     yield
     stop.set()
 app=FastAPI(lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
-CSP="default-src 'none'; script-src 'self' 'sha256-16KCDpjO3pZaFt2YZLY1popuX5JCjYJ14bk8JTWxuyI='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' data:; frame-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+CSP="default-src 'none'; script-src 'self' 'sha256-gvNBqhQdXsa0Xxb42wYEFo+PPpDebQUlfZ8q/kpTZlU='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' data:; frame-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
 @app.middleware('http')
 async def guard(req,call_next):
     if ADMIN and (not OWNER or req.headers.get('tailscale-user-login','').lower()!=OWNER):

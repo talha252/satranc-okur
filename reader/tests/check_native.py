@@ -28,7 +28,9 @@ def check_public_apk():
     aapt = sdk / 'build-tools/35.0.0/aapt'
     badge = run([aapt, 'dump', 'badging', args.apk], check=True, text=True,
                 capture_output=True).stdout
-    assert "package: name='app.satrancvs.okur' versionCode='11' versionName='0.8.0'" in badge
+    assert "package: name='app.satrancvs.okur.akis' versionCode='12' versionName='0.9.0'" in badge
+    assert "application-label:'Satranç Okur Akış'" in badge
+    assert "launchable-activity: name='app.satrancvs.okur.MainActivity'" in badge
     assert set(re.findall(r"uses-permission: name='([^']+)'", badge)) == {
         'android.permission.INTERNET',
         'android.permission.ACCESS_NETWORK_STATE',
@@ -41,6 +43,8 @@ def check_public_apk():
             b'raw.githubusercontent.com', b'satrancvs.com',
         }
         assert b'satrancokur://sync' in dex
+        for cls in (b'MainActivity', b'ReaderJob'):
+            assert b'Lapp/satrancvs/okur/' + cls + b';' in dex
         for old in (b'apk_updates', b'PrivateFeed;', b'OkurDatabase;', b'PackageInstaller;',
                     b'ArchiveRequests;', b'UpdateRelease;', b'Updates;', b'GameArchive;', b'MasterLookup;'):
             assert old not in dex, old

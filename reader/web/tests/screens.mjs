@@ -8,10 +8,10 @@ try {
   await snap('cover');
   await page.locator('.cta').tap();
   await snap('article');
-  await page.locator('.toolbar .aa').tap();
+  await page.locator('.story-tools [aria-label="Okuma ayarları"]').tap();
   await snap('dialog');
   await page.getByLabel('Kapat').tap();
-  await page.getByLabel('Geri', { exact: true }).tap();
+  await page.evaluate(() => window.svsBack());
   await page.getByText('Oyunlar', { exact: true }).first().tap();
   await snap('games');
   console.log('Games', await page.locator('.game-row').count());

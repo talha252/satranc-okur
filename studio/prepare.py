@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 INPUTS = (
     ("web-export/Satranc-Okur-Web.html", "private/reader.html",
-     "1a4063cf70053a5a1a05e73c8126899665ffe5aaa4abd8d048e2fcc6870b9416"),
+     "fb7c232f14db814465cdf21434037490aff0e80f5cbcd730e0b9136c3e486000"),
     ("media/reel/score/full.flac", "assets/full.flac",
      "dc7b212bea38a1113660d2bffb29e43d50c40603fd45ac501387c9cdaa966b0e"),
     ("reader/web/public/images/jan-timman-amsterdam-1978-a.jpg", "assets/club.jpg",

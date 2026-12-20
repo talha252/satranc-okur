@@ -6,7 +6,7 @@ const choose = (page, name) => page.locator('.settings').getByRole('button', { n
 const back = page => page.evaluate(() => window.svsBack());
 
 async function magazine() {
-  const p = await phone(320, 568, 'default');
+  const p = await phone(320, 568, 'magazine');
   const folio = p.locator('.folio');
   const leaf = n => expect(folio).toHaveAttribute('data-leaf', String(n));
   const leading = () => p.locator('.reading .art-prose p').first().evaluate(e => parseFloat(getComputedStyle(e).lineHeight));

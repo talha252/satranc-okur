@@ -1,4 +1,6 @@
 import { chromium, expect } from '@playwright/test';
+import { createHash } from 'node:crypto';
+import { checkCover } from './cover-flow.mjs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -12,7 +14,11 @@ assert(!text.includes('selim-palavan.jpg'));
 assert(!text.includes('satrancokur://'));
 assert(!text.includes('reader-status.json'));
 assert(!text.includes('/archive-data/'));
-assert(text.includes('Sürüm 0.8.0'));
+// CI also checks the immutable reader download that predates this preview.
+const legacy = createHash('sha256').update(text).digest('hex') ===
+  '1a4063cf70053a5a1a05e73c8126899665ffe5aaa4abd8d048e2fcc6870b9416';
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));
+assert(text.includes('Sürüm ' + (legacy ? '0.8.0' : pkg.version)));
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
 const errors = new Set();
 try {
@@ -25,8 +31,14 @@ try {
   const tap = s => page.locator(s).first().tap();
   const title = page.locator('.pal-dialog h2');
   await page.goto(url);
-  await page.waitForSelector('.pal-action');
+  await page.waitForSelector('.cover .mast');
   await page.evaluate(()=>document.fonts.ready);
+  if (!legacy) {
+    await checkCover(page);
+    await page.goto(url+'#/1944-yilindan-selim-palavan-kimdir/');
+    await expect(page.locator('.reading .pal-action')).toBeVisible();
+  }
+  await page.waitForSelector('.pal-action');
   for (const [width,height] of [[320,560],[844,390],[1280,820],[390,844]]) {
     await page.setViewportSize({width,height});
     await tap('.pal-action');
@@ -51,16 +63,20 @@ try {
     await expect(title).toContainText('Kaleyi nereye');
     await tap('.pal-dialog header button');
     await expect(page.locator('.pal-dialog')).toHaveCount(0);
-    console.log('Cover + puzzle OK at',width,height);
+    console.log('Puzzle OK at',width,height);
   }
-  await tap('.cover .mark');
-  await page.reload();
-  await expect(page.locator('.cover .mark').first()).toHaveAttribute('aria-pressed','true');
-  await tap('.pal-action');
-  await tap('.pal-dialog footer a');
+  if (legacy) {
+    await tap('.pal-action');
+    await tap('.pal-dialog footer a');
+  }
   await expect(page.locator('.opening h1')).toContainText('Palavan');
   await expect(page.locator('.reading img[alt="Tokatlıyan Oteli"]').first()).toHaveAttribute('src',/^data:image\/jpeg/);
   await tap('.toolbar button[aria-label="Geri"]');
+  await expect(page.locator('.cover')).toBeVisible();
+  await page.evaluate(() => scrollTo(0,0));
+  await tap('.cover .mark');
+  await page.reload();
+  await expect(page.locator('.cover .mark').first()).toHaveAttribute('aria-pressed','true');
   await tap('.cover .aa');
   await expect(page.locator('.sync-settings,.db-setting,.sync-button')).toHaveCount(0);
   await tap('dialog.settings .read-modes button:nth-child(2)');

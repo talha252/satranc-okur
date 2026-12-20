@@ -84,8 +84,14 @@ function Row({a,current,close,all}:{a:Article;current:boolean;close:()=>void;all
   </Link>;
 }
 
-type Props={a:Article;inline:boolean;close:()=>void};
-export default function QuickContents({a,inline,close}:Props){
+type Props={
+  a:Article;
+  inline:boolean;
+  close:()=>void;
+  others?:boolean;
+  onContents?:()=>void;
+};
+export default function QuickContents({a,inline,close,others=false,onContents}:Props){
   const dialog=useRef<HTMLDialogElement>(null);
   const input=useRef<HTMLInputElement>(null);
   const list=useRef<HTMLDivElement>(null);
@@ -93,7 +99,11 @@ export default function QuickContents({a,inline,close}:Props){
   const [query,setQuery]=useState('');
   const [active]=useState(()=>!inline||!!document.querySelector('.folio[data-open="true"]')||scrollY>=innerHeight*.68);
   const {id,cover,issue}=edition(issueOf(a));
-  const searching=!!query.trim();
+  const entries=[cover,...issue];
+  // A chapter belongs to its book's main entry in the issue.
+  const alternatives=others ? entries.filter(item=>item.slug!==a.slug &&
+    !(a.unlisted && a.slug.startsWith(item.slug+'/'))) : [];
+  const searching=!others && !!query.trim();
   const results=useMemo(()=>query.trim()?searchArticles(query):[],[query]);
   useLayoutEffect(()=>{
     const d=dialog.current!;
@@ -112,21 +122,26 @@ export default function QuickContents({a,inline,close}:Props){
     const current=scroller.querySelector<HTMLElement>('[aria-current="page"]');
     scroller.scrollTop=searching || !current ? 0 :
       Math.max(0,current.offsetTop-scroller.clientHeight*.35);
-  },[query,searching]);
+  },[query,searching,others]);
   const row=(item:Article)=><Row a={item} key={item.slug} current={active && a.slug===item.slug} all={searching} close={close}/>;
-  return <dialog className="quick-contents" aria-labelledby="quick-title" ref={dialog}
+  return <dialog className={others?'quick-contents other-articles':'quick-contents'} aria-labelledby="quick-title" ref={dialog}
     onCancel={e=>{e.preventDefault();close()}}
     onClick={e=>{if(e.target===dialog.current)close()}}>
     <div className="quick-body">
       <div className="contents-grip" {...grip} aria-hidden><i/></div>
       <div className="quick-title">
-        <h2 id="quick-title">İçindekiler</h2>
-        <Link to={'/sayilar/?sayi='+id} onClick={close} aria-label="Sayılar ve içindekiler">
+        <h2 id="quick-title" aria-live="polite">{others?'Diğer yazılar':'İçindekiler'}</h2>
+        {!others && <Link to={'/sayilar/?sayi='+id} onClick={close} aria-label="Sayılar ve içindekiler">
           {issueLabel(id)} <ArrowUpRight size={15}/>
-        </Link>
+        </Link>}
         <button className="icon" onClick={close} aria-label="Kapat"><X size={22}/></button>
       </div>
-      <label className="quick-search">
+      {others ? <div className="other-summary">
+        <span>{issueLabel(id)} · {alternatives.length} yazı</span>
+        {onContents ? <button type="button" onClick={onContents}>
+          <List size={17} aria-hidden/> İçindekiler
+        </button> : <Link to={'/sayilar/?sayi='+id} onClick={close}>İçindekiler</Link>}
+      </div> : <label className="quick-search">
         <Search size={19}/>
         <input type="search" ref={input} aria-label="Yazılarda ara" enterKeyHint="search" maxLength={120}
           autoComplete="off" value={query} placeholder="Yazı, yazar veya konu"
@@ -134,12 +149,14 @@ export default function QuickContents({a,inline,close}:Props){
           onChange={e=>setQuery(e.target.value)}/>
         {query && <button className="icon" aria-label="Aramayı temizle"
           onClick={()=>{setQuery('');input.current?.focus()}}><X size={18}/></button>}
-      </label>
+      </label>}
       <div className="quick-list" ref={list}>
-        {searching ? (results.length?results.map(row):
+        {others ? (alternatives.length ? alternatives.map(row) :
+            <p role="status">Bu sayıda başka yazı yok.</p>) :
+          searching ? (results.length?results.map(row):
             <p role="status">Eşleşen yazı bulunamadı.</p>) :
           <>
-            {[cover,...issue].map(row)}
+            {entries.map(row)}
             {!!chapters.length && <>
               <h3>Satranca İlk Adım</h3>
               {chapters.map(row)}

@@ -6,8 +6,9 @@
 
 | İhtiyacın | Başlangıç |
 | --- | --- |
-| Telefonda okumak | [Android 8 ve üzeri](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) · [Kurulum ve yardım](../reader/README.md) |
-| Tarayıcıda okumak | [Tek dosyalık Okur](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-Web.html) · [Çevrimdışı kullanım](../reader/web/PORTABLE.md) |
+| Telefonda okumak | [Satranç Okur Akış · Android 8 ve üzeri](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Akis-0.9.0.apk) · [Kurulum ve yardım](../reader/README.md) |
+| Tarayıcıda okumak | [Tek dosyalık Okur](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Web.html) · [Çevrimdışı kullanım](../reader/web/PORTABLE.md) |
+| Kaydırma hareketlerini öğrenmek | [Akışta gezinme](../reader/README.md#akışta-gezinme) · [Kısa rehber](guide-reader.png) · [Diğer yazılar](other-articles.png) |
 | İlk sayının videosunu izlemek veya Hisarlar’ı denemek | [Sayı 01 · Video, künye, tahta ve PGN](issue-01/README.md) |
 | Bir sayfayı veya videoyu incelemek | [İlk notum, yanıtlar ve bildirimler](../EKIP.md) · [Telefona kaydet · PDF](Satranc-Ilk-Adim.pdf) |
 | Kaynak, düzeltme veya fikir paylaşmak | [Örnek katkılar](../CONTRIBUTING.md) · [Davranış kuralları](../CODE_OF_CONDUCT.md) |
@@ -22,7 +23,7 @@ Giriş adresi kişisel davette yer alır. Buradan bir PDF indirmen hesap açmaz.
 
 | Uzantı | Ne yapabilirsin? |
 | --- | --- |
-| `.apk` | Android’e kurulur. [Yayın sayfasındaki](https://github.com/talha252/satranc-okur/releases/tag/v0.8.0) imzalı Okur 0.8.0 paketinin sürüm kodu 11’dir. |
+| `.apk` | **Yükle** ile [Satranç Okur Akış 0.9.0](https://github.com/talha252/satranc-okur/releases/tag/v0.9.0) kurulur. Sürüm kodu 12’dir. [Eski uygulama](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) telefonda kalabilir. Yer imleri ve ayarlar ayrıdır. |
 | `.html` | Okur veya Hisarlar dosyasını tarayıcıda aç. Ekibin özel inceleme dosyası farklıdır, içindeki notlar sekmede kalır. |
 | `.pdf` ve `.md` | PDF telefona kaydedilebilir. Markdown kılavuzları doğrudan GitHub’da okunabilir. |
 | `.pgn` | Oyunu hamleleriyle birlikte başka bir satranç aracına taşır. |

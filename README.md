@@ -2,21 +2,35 @@
 
 # Satranç Okur ve Studio
 
-**Dergiyi oku, hamleyi tahtada dene, ekibe bir not bırak.**
+**Kapaktan okumaya başla. Yazıdaki hamleleri tahtada dene.**
 
-[**Android için indir**](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk)　·　[**Çevrimdışı HTML’yi indir**](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-Web.html)　·　[**Studio’da ilk notum**](EKIP.md)
+[**Satranç Okur Akış · Android**](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Akis-0.9.0.apk)　·　[**Çevrimdışı HTML’yi indir**](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Web.html)　·　[**Studio’da ilk notum**](EKIP.md)
 
-Okur 0.8.0　·　Studio 0.2.0　·　Türkçe
+Okur 0.9.0　·　Studio 0.2.0　·　Türkçe
 
 </div>
+
+**Android 8 ve üzeri** · **Satranç Okur Akış** ayrı bir uygulama olarak kurulur. APK’yı açıp **Yükle**’ye dokun. [Satranç Okur 0.8.0](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) telefonunda kalabilir. İki uygulamanın yer imleri, okuma konumları ve ayarları ayrıdır.
 
 [Satranç vs.](https://satrancvs.com/) yazılarını ve oyunlarını **Okur** ile çevrimdışı okuyabilirsin. **Studio** ise yazı ve videoları birlikte incelemek için kullandığımız davetli çalışma alanı. Proje bağımsız olarak geliştiriliyor. Derginin resmî uygulaması değildir.
 
 <p align="center">
-  <img alt="Satranç Okur kapağında Oku ve Hamleyi bul düğmeleri" src="docs/reader.png" width="30%">
-  <img alt="Selim Palavan ile 1944’te yapılan söyleşinin ilk sayfası" src="docs/article.png" width="30%">
-  <img alt="Palavan ile Euwe’nin oyununda kalenin gideceği kareyi seç" src="docs/puzzle.png" width="30%">
+  <img alt="Jan Timman’ın yer aldığı kapak ve sağ üstteki Ayarlar düğmesi" src="docs/reader.png" width="30%">
+  <img alt="Kısa rehberde kaydırma yönleri ve okuma ayarları" src="docs/guide-reader.png" width="30%">
+  <img alt="Diğer yazılar listesinde başlıklar, yazarlar ve okuma süreleri" src="docs/other-articles.png" width="30%">
 </p>
+
+## İlk dakikan
+
+Yeni kurulumda **kapak** açılır. **Akış** modunda, kapağın hemen altındaki ilk yazıyı yukarı kaydırarak okuyabilirsin.
+
+| Hareket | Ne açılır? |
+| --- | --- |
+| → Sağa kaydır | **İçindekiler** bölümünde bütün sayıyı gör, başlık veya yazar ara. |
+| ← Kapakta sola kaydır | İlk yazı açılır. **Oku** düğmesi de aynı işi yapar. |
+| ← Yazıdayken sola kaydır | **Diğer yazılar** listesinden yeni bir başlık seç. |
+
+**Ayarlar → Kısa rehber** ile hareketleri yeniden görebilirsin. Sayfa çevirmeyi seçtiysen **Ayarlar → Akış** ile kaydırarak okumaya geç.
 
 ## Sayı 01 · İzle ve tahtada dene
 
@@ -28,13 +42,13 @@ Okur 0.8.0　·　Studio 0.2.0　·　Türkçe
 
 | Yapmak istediğin | İlk adım |
 | --- | --- |
-| Android telefonda okumak | [APK’yı indir](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) ve **Yükle → Aç → Oku** adımlarını izle. Android 8 veya üzeri gerekir. [Kurulum yardımı](reader/README.md#android-kurulumu) |
-| Tarayıcıda okumak | [HTML dosyasını indir](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-Web.html) ve Chrome veya Edge ile aç. [Dosya açılmazsa](reader/web/PORTABLE.md) |
+| Android telefonda okumak | [APK’yı indir](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Akis-0.9.0.apk) ve **Yükle → Aç → Oku** adımlarını izle. Android 8 veya üzeri gerekir. [Kurulum yardımı](reader/README.md#android-kurulumu) |
+| Tarayıcıda okumak | [HTML dosyasını indir](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Web.html) ve Chrome veya Edge ile aç. [Dosya açılmazsa](reader/web/PORTABLE.md) |
 | Davet geldi, görüş bildireceğim | Kişisel bağlantını tarayıcıda aç. Bir bölüm seç ve **Not bırak → Gönder** adımlarını izle. [Telefonda ilk adımlar · PDF](docs/Satranc-Ilk-Adim.pdf) |
 | Yazı, kaynak veya düzeltme önermek | [Katkı seçenekleri ve örnek mesajlar](CONTRIBUTING.md) |
 | Bir inceleme düzenlemek | [Ekip rolleri, görev panosu ve yayın kontrolü](docs/EDITOR.md) |
 
-Okur’da hesabın olmadan **9 yazı, 13 kitap bölümü ve 57 oyun** açabilirsin. Studio’da kendi hesabını kullanırsın. Giriş adresi kişisel davetle iletilir. Parolanı ve özel ekran görüntülerini GitHub’a koyma.
+Okur’da hesabın olmadan **8 yazı, kitap eki, 13 bölüm ve 57 oyun** açabilirsin. Studio’da kendi hesabını kullanırsın. Giriş adresi kişisel davetle iletilir. Parolanı ve özel ekran görüntülerini GitHub’a koyma.
 
 ## Studio’da ekip çalışması
 
@@ -44,13 +58,14 @@ Ana sayfada bekleyen incelemeleri, ilerlemeyi ve son işlemleri görebilirsin. *
 
 ## İlk hamleni dene
 
-Kapakta **Hamleyi bul**’a dokun. Beyaz fil siyah kaleye saldırıyor. Euwe’nin yerinde olsan kaleyi nereye oynardın? Bir kare seç, istersen **İpucu** al. **Söyleşiyi oku** ile Palavan’ın o günü nasıl anlattığını keşfet.
+**Akış** modunda sağa kaydır. **İçindekiler** bölümünde “Palavan” ara ve 1944 tarihli söyleşiyi aç. **Hamleyi bul** düğmesine dokun. Euwe’nin yerinde olsan siyah kaleyi nereye oynardın? Bir kare seç veya **İpucu** al.
 
 | İstediğin şey | Nereye dokunacaksın? |
 | --- | --- |
-| Daha büyük yazı veya kaydırarak okuma | **Aa → Akış** ve yazı boyutu |
+| Yazıyı büyütmek | **Ayarlar** içindeki **+** düğmesi |
+| Sayfa çevirerek okumak | **Ayarlar → Dergi** |
 | Bir oyunu hamle hamle izlemek | **Oyunlar** veya yazıdaki diyagram |
-| Son okuduğun yerden başlamak | **Aa → Açılış → Kaldığım yer** |
+| Son okuduğun yerden başlamak | **Ayarlar → Açılış → Kaldığım yer** |
 | Bir yazıya daha sonra dönmek | Yer imi simgesi, sonra **Kayıtlı** |
 
 ## Rehberler
@@ -69,6 +84,6 @@ Kapakta **Hamleyi bul**’a dokun. Beyaz fil siyah kaleye saldırıyor. Euwe’n
 | Editoryal çalışmalar | [Kaynaklar, film ve görsel üretimi](media/README.md) |
 | Dergi sitesi | [Yayın öncesi değişiklik önerisi](website/README.md) |
 
-[Doğrulama çalıştırmaları](https://github.com/talha252/satranc-okur/actions) · [Okur 0.8.0 paketleri](https://github.com/talha252/satranc-okur/releases/tag/v0.8.0)
+[Doğrulama çalıştırmaları](https://github.com/talha252/satranc-okur/actions) · [Okur 0.9.0 paketleri](https://github.com/talha252/satranc-okur/releases/tag/v0.9.0)
 
 Metinler, çeviriler, fotoğraflar ve diğer içeriklerin hakları sahiplerine aittir. Yeniden kullanmadan önce [kaynak ve lisans kayıtlarını](reader/web/src/notices.txt) incele.

@@ -2,7 +2,7 @@
 
 **Dergiyi okumak için bu klasörü kurmanıza gerek yok.** [Satranç Okur’u açmak veya yüklemek için ana sayfaya dönün.](../README.md)
 
-Kendi bilgisayarında satranç oyunları aramak isteyen geliştiriciler bu araçlarla bir SQLite veritabanı oluşturabilir. Web arayüzü, oyunları tahtada oynatır ve hamleleri PGN dosyası olarak kaydeder. Satranç Okur 0.8.0 ile gelen bu araçlar ayrı çalışır. Depoda gerçek oyun veritabanı yoktur.
+Kendi bilgisayarında satranç oyunları aramak isteyen geliştiriciler bu araçlarla bir SQLite veritabanı oluşturabilir. Web arayüzü, oyunları tahtada oynatır ve hamleleri PGN dosyası olarak kaydeder. Arşiv araçları Satranç Okur’dan ayrı çalışır. Depoda gerçek oyun veritabanı yoktur.
 
 ![İki kaynaklı örnek arşivde arama ekranı ve bir partinin hamleleri](preview.png)
 

@@ -3,6 +3,7 @@ import Palavan from './Palavan';
 import Magazine,{ModeControls,turnPreferences,forgetVisit,type Mode} from './Magazine';
 import QuickContents,{ContentsPull} from './QuickContents';
 import StudyDock from './StudyDock';
+import {GuideLink, ReaderGuide, ReadingTools, startReading, useReaderSwipes} from './ReaderNavigation';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -255,10 +256,12 @@ function Resume({compact=false}: {compact?:boolean}) {
     </Link>
   );
 }
-function Cover({ shelf, settings, number,mode,layoutId,resumeInline,openContents,animation }: {
+function Cover({ shelf, settings, number,mode,layoutId,resumeInline,openContents,animation,guide,others }: {
+  guide:()=>void; others:()=>void;
   mode:Mode;layoutId:string;resumeInline:boolean;shelf:Shelf;settings:()=>void;number:number;openContents:()=>void;animation:boolean
 }) {
   const { id, cover, issue } = edition(number);
+  const hint = !read('guide-seen',false);
   const path = articlePath(cover);
   const count = gamesFor(cover).length;
   const historical = detailTitle(cover) !== cover.title;
@@ -293,14 +296,18 @@ function Cover({ shelf, settings, number,mode,layoutId,resumeInline,openContents
           <h1>Satranç <em>vs.</em></h1>
           <div className="mast-tools">
             {!portable && <SyncIcon />}
-            <button className="icon aa" onClick={settings} aria-label="Okuma ayarları">Aa</button>
+            <button className="icon aa" onClick={settings} aria-label="Okuma ayarları" aria-haspopup="dialog">
+              <Settings2 size={18} aria-hidden/> Ayarlar
+            </button>
           </div>
         </div>
-        <Link className="issue-line" to={contents}>
-          {issueLabel(id)} {date && <><span /> {date}</>} <ChevronRight size={13}/>
-        </Link>
+        <div className="cover-meta">
+          <Link className="issue-line" to={contents}>
+            {issueLabel(id)} {date && <><span /> {date}</>} <ChevronRight size={13}/>
+          </Link>
+          {hint && <GuideLink open={guide}/>}
+        </div>
         <Resume compact />
-        {id===1 && articles.has('/1944-yilindan-selim-palavan-kimdir/') && <Palavan />}
         <div className="feature">
           <div className="eyebrow"><span />Kapak yazısı</div>
           <h2 id="headline" className={cover.title.length > 70 ? 'long-title' : ''}>
@@ -309,9 +316,7 @@ function Cover({ shelf, settings, number,mode,layoutId,resumeInline,openContents
           {historical && <p>{cover.title.split(': ').slice(1).join(': ')}</p>}
           <div className="byline"><Byline name={cover.author} /><b>·</b>{minutes(cover)}</div>
           <div className="actions">
-            <button className="cta" onClick={() => document.getElementById('yazi')?.scrollIntoView({
-              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-            })}>Oku {mode==='magazine'?<ArrowRight size={19}/>:<ArrowDown size={19} />}</button>
+            <button className="cta" onClick={startReading}>Oku {mode==='magazine'?<ArrowRight size={19}/>:<ArrowDown size={19} />}</button>
             <Mark path={path} shelf={shelf} />
             {!!count && <Link to={referencesPath(cover)} className="cover-games" aria-label="Kapak yazısındaki oyunlar">
               <Knight size={19} />{count}
@@ -327,7 +332,7 @@ function Cover({ shelf, settings, number,mode,layoutId,resumeInline,openContents
   </Magazine>;
   return (<>{front}
       {mode==='study' && <StudyDock key={'dock-'+path} a={cover}/>}
-      <Reading key={path} a={cover} inline />
+      <Reading key={path} a={cover} inline tools={mode==='scroll' && <ReadingTools others={others} settings={settings}/>} />
       <IssueList entries={issue} shelf={shelf} id={id} />
     </>
   );
@@ -869,7 +874,7 @@ function Browse({
   );
 }
 
-function Reading({ a, m, inline = false, print=false }: { print?:boolean; a: Article; m?: Match; inline?: boolean }) {
+function Reading({ a, m, inline = false, print=false, tools }: { tools?:React.ReactNode; print?:boolean; a: Article; m?: Match; inline?: boolean }) {
   const {cover, issue} = edition(issueOf(a));
   const g = m?.game;
   const chapter=useMemo(()=>print?pagedChapter(a.chunks):null,[print,a.chunks]);
@@ -907,6 +912,8 @@ function Reading({ a, m, inline = false, print=false }: { print?:boolean; a: Art
           )}
         </header>
       )}
+      {tools}
+      {!inline && !print && !m && a.id==='palavan' && <Palavan/>}
       <ArticleBody
         key={a.id + (g?.id ?? '')}
         slug={a.slug}
@@ -956,7 +963,7 @@ function About() {
     <div className="pad about-page">
       <Knight size={40} />
       <h1>Satranç Okur</h1>
-      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.8.0</p>
+      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.9.0</p>
       {portable ? <p>Dergi ve oyunlar çevrimdışı açılır. Tarayıcın izin verirse kayıtların ve okuma konumun bu cihazda saklanır. Dış bağlantılar için internet gerekir.</p> : <><p>
         Yazılar ve oyunlar çevrimdışı çalışır. Kayıtların ve okuma konumun bu cihazda kalır. Dış bağlantılar
         başka bir uygulamada açılır.
@@ -978,11 +985,13 @@ const launches = [['cover', 'Kapak', BookOpen], ['resume', 'Kaldığım yer', Bo
 export default function App() {
   const route = useLocation();
   const { pathname, search,key:currentKey } = route;
-  const [mode,setMode]=useState(()=>read<Mode>('mode','magazine'));
+  const [mode,setMode]=useState(()=>read<Mode>('mode','scroll'));
   const [feedback,setFeedback]=useState(turnPreferences);
   const [autoGames,setAutoGames]=useState(()=>archiveEnabled && read('autoGames',true));
-  const [quick,setQuick]=useState(false);
-  const openContents=useCallback(()=>setQuick(true),[]);
+  const [quick,setQuick]=useState<'contents'|'others'|null>(null);
+  const openContents=useCallback(()=>setQuick('contents'),[]);
+  const openOthers=useCallback(()=>setQuick('others'),[]);
+  const [guide,setGuide]=useState(false);
   const number = Number(new URLSearchParams(search).get("sayi"));
   const page = pathname.endsWith('/') ? pathname : pathname + '/';
   const navigate = useNavigate();
@@ -1026,6 +1035,8 @@ export default function App() {
   const paged=mode==='magazine' && (page==='/'|| (!!a && !m));
   const currentStory=page==='/'?edition(number).cover:!m?a:undefined;
   const redirecting = opening && !opening.inline;
+  useReaderSwipes(!!currentStory && !paged && !redirecting && !quick && !guide && !show,
+    page==='/',currentKey,openContents,openOthers);
   useArticleGames(redirecting || !archiveEnabled ? undefined : currentStory,autoGames,page==='/',paged);
   const progress = usePosition(!!a && !m, page === '/' ? articlePath(edition(number).cover) : undefined,
     paged, mode, layoutId, resumeInline);
@@ -1056,8 +1067,12 @@ export default function App() {
       puzzle.dispatchEvent(new Event('cancel'));
       return true;
     }
+    if (guide) {
+      setGuide(false);
+      return true;
+    }
     if (quick) {
-      setQuick(false);
+      setQuick(null);
       return true;
     }
     if (show) {
@@ -1132,7 +1147,8 @@ export default function App() {
     document.addEventListener('click', intercept);
     return () => document.removeEventListener('click', intercept);
   }, [navigate,route.search]);
-  const settings = () => showSettings(true);
+  const settings = () => {setGuide(false); showSettings(true)};
+  const showGuide = () => {save('guide-seen',true); showSettings(false); setGuide(true)};
   const share =
     a && (m ? m.game.white + ' – ' + m.game.black + '\n' : '') + a.title + '\n' + publishedUrl(a, m);
   if (redirecting) return null;
@@ -1151,7 +1167,11 @@ export default function App() {
               <button className="icon" aria-label="Geri" onClick={back}>
                 <ArrowLeft />
               </button>
-              <span className="tool-label">
+              {a && !m && !paged ? (
+                <button className="tool-label story-switch" onClick={openOthers} aria-haspopup="dialog" aria-label="Diğer yazılar">
+                  Yazılar <ChevronRight size={15} aria-hidden/>
+                </button>
+              ) : <span className="tool-label">
                 {archive || database ? 'Oyun arşivi' : m
                   ? 'Analiz'
                   : author
@@ -1165,7 +1185,7 @@ export default function App() {
                           : a
                             ? issueLabel(issueOf(a))
                             : contents ? 'İçindekiler' : updates ? 'Ayarlar' : 'Künye'}
-              </span>
+              </span>}
               {a && (
                 <>
                   <Link
@@ -1183,8 +1203,8 @@ export default function App() {
                     <Share2 size={20} />
                   </a>}
                   <Mark path={page} shelf={shelf} />
-                  <button className="icon aa" onClick={settings} aria-label="Okuma ayarları">
-                    Aa
+                  <button className="icon aa article-settings" onClick={settings} aria-label="Okuma ayarları" aria-haspopup="dialog">
+                    <Settings2 size={17} aria-hidden/> Ayarlar
                   </button>
                 </>
               )}
@@ -1208,7 +1228,7 @@ export default function App() {
             )}
           </>
         ) : page === '/' ? (
-          <Cover shelf={shelf} settings={settings} number={number} mode={mode} layoutId={layoutId} resumeInline={resumeInline}
+          <Cover shelf={shelf} guide={showGuide} others={openOthers} settings={settings} number={number} mode={mode} layoutId={layoutId} resumeInline={resumeInline}
             openContents={openContents} animation={feedback.animation}/>
         ) : page === '/yazarlar/' ? (
           <Directory settings={settings} />
@@ -1229,7 +1249,9 @@ export default function App() {
         )}
       </main>
       {currentStory && !paged && <ContentsPull open={openContents} inline={page==='/'}/>}
-      {currentStory && quick && <QuickContents a={currentStory} inline={page==='/'} close={()=>setQuick(false)}/>}
+      {currentStory && quick && <QuickContents key={quick} a={currentStory} inline={page==='/'}
+        others={quick==='others'} onContents={openContents} close={()=>setQuick(null)}/>}
+      {guide && <ReaderGuide mode={mode} settings={settings} close={()=>setGuide(false)}/>}
       {!detail && (
         <nav className="tabs" aria-label="Gezinti">
           {tabs.map(([p, Icon, label]) => (
@@ -1270,6 +1292,7 @@ export default function App() {
           <div className="sheet">
             <div className="section-head">
               <h2>Okuma</h2>
+              <GuideLink open={showGuide}/>
               <button className="icon" onClick={() => showSettings(false)} aria-label="Kapat">
                 <X size={22} />
               </button>

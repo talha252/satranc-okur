@@ -2,6 +2,8 @@
 'use strict';
 const $=s=>document.querySelector(s), el=id=>document.getElementById(id), root=el('app'), modal=el('modal'), toast=el('toast')
 const h=s=>String(s??'').replace(/[&<>]/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[a])).replaceAll('"','&quot;').replaceAll("'","&#39;")
+const readerVersion=9
+const readerReleases={8:'0.8.0',9:'0.9.0'}
 const roles={admin:'Yönetici',editor:'Editör',contributor:'Katkıcı',reviewer:'İnceleyici'}
 const canEdit=()=>S.role!=='reviewer'
 const canManage=()=>S.admin||S.role==='editor'
@@ -125,7 +127,7 @@ function page(t){
 }
 function note(n){
  tab='notes';current={note:n.id}
- shell('Not ayrıntısı',`<div class="cols"><a id="zoom" target="_blank" rel="noopener"><img class="noteimg" id="snapshot" alt="İşaretlenmiş ekran" data-asset="notes/${n.id}"></a><div class="stack box"><div class="split">${pill(n.state)}<small>${when(n.created)}</small></div><h2>${h(n.title)}</h2><small>${h(n.author)} · ${h(n.dims)} · ${n.project==='reader'?'Okur 0.8.0':`Sürüm ${n.version} · ${n.frame.toFixed(1)} sn`}</small><small>${h(n.route)}</small><p class="bodytext">${h(n.text)}</p>${canManage()?`<details class="response-form" open><summary>Durum ve yanıt</summary>
+ shell('Not ayrıntısı',`<div class="cols"><a id="zoom" target="_blank" rel="noopener"><img class="noteimg" id="snapshot" alt="İşaretlenmiş ekran" data-asset="notes/${n.id}"></a><div class="stack box"><div class="split">${pill(n.state)}<small>${when(n.created)}</small></div><h2>${h(n.title)}</h2><small>${h(n.author)} · ${h(n.dims)} · ${n.project==='reader'?'Okur '+(readerReleases[n.version]||''):`Sürüm ${n.version} · ${n.frame.toFixed(1)} sn`}</small><small>${h(n.route)}</small><p class="bodytext">${h(n.text)}</p>${canManage()?`<details class="response-form" open><summary>Durum ve yanıt</summary>
   <label>Durum<select id="state">${['open','working','done'].map(a=>`<option ${n.state===a?'selected':''} value="${a}">${stages[a]}</option>`).join('')}</select></label>
   <label>Durumla birlikte yanıt ekle (isteğe bağlı)<textarea id="reply" rows="2" maxlength="2000"></textarea></label>
   ${B('answer:'+n.id,'Yanıtı kaydet','save','primary')}</details>`:''}
@@ -234,7 +236,7 @@ async function reader(){
  formNavigation()
  const main=document.createElement('div')
  main.className='readerPage'
- main.innerHTML=`<iframe title="Satranç Okur"></iframe><div class="dock split"><div class="row">${icon('exitreader','back','Geri')}<b>Okur</b><small>0.8.0</small></div><div class="row">${icon('uploadscreen','post','Ekran görüntüsü yükle')}${B('capture','Not bırak','edit','primary')}</div></div>`
+ main.innerHTML=`<iframe title="Satranç Okur"></iframe><div class="dock split"><div class="row">${icon('exitreader','back','Geri')}<b>Okur</b><small>${readerReleases[readerVersion]}</small></div><div class="row">${icon('uploadscreen','post','Ekran görüntüsü yükle')}${B('capture','Not bırak','edit','primary')}</div></div>`
  document.body.append(main);document.body.classList.add('no-scroll')
  try{const html=await (await api('reader',undefined,true)).text();if(main.isConnected)setupReader(main.querySelector('iframe'),html)}catch(e){main.remove();document.body.classList.remove('no-scroll');throw e}
 }
@@ -354,9 +356,9 @@ async function command(cmd){
  }
  if(k==='capture'){
   const {canvas,route,title}=await captureReader($('.readerPage iframe'))
-  annotate(canvas,{project:'reader',version:8,title,route,frame:0})
+  annotate(canvas,{project:'reader',version:readerVersion,title,route,frame:0})
  }
- if(k==='uploadscreen')upload(c=>annotate(c,{project:'reader',version:8,title:'Ekran görüntüsü',route:'Yüklenen görsel',frame:0}))
+ if(k==='uploadscreen')upload(c=>annotate(c,{project:'reader',version:readerVersion,title:'Ekran görüntüsü',route:'Yüklenen görsel',frame:0}))
  if(k==='exitreader'){$('.readerPage')?.remove();document.body.classList.remove('no-scroll');if(!editing&&!current){await refresh();page(tab)}}
  if(k==='note')note(S.notes.find(n=>n.id===a))
  if(k==='answer'){await api('notes/'+a,{state:el('state').value,reply:el('reply').value});await refresh();note(S.notes.find(n=>n.id===a));notify('Yanıt kaydedildi.')}

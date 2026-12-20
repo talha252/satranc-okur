@@ -6,7 +6,7 @@ import os
 import re
 
 from PIL import Image, ImageChops, ImageStat
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 studio = Path(__file__).resolve().parents[1] / 'studio'
 reader = studio / 'private/reader.html'
@@ -56,12 +56,21 @@ def main(browser):
     page.evaluate("""async () => setupReader(document.querySelector('iframe'), await (await fetch('/reader')).text())""")
     child=page.frames[1]
     child.locator('.mast').first.wait_for()
+    assert child.locator('.reader').get_attribute('data-mode') == 'scroll'
+    assert child.locator('.cover .pal-action').count() == 0
     cover = compare(page,'cover')
     child.locator('.cover .cta').first.click()
-    child.locator('.run-title').first.wait_for()
+    expect(child.locator(".story-tools")).to_be_in_viewport()
     article = compare(page,'article')
-    child.locator('.run-title').first.click()
-    child.locator('.opening h1').first.wait_for(state='attached')
+    child.evaluate('scrollBy(0,350)')
+    scrolled = compare(page,'scrolled')
+    assert scrolled[0] == article[0]
+    child.locator('.story-tools button').first.click()
+    assert child.locator('.other-articles .quick-row').count() == 8
+    picker = compare(page,'picker')
+    assert picker[0] == [article[0][0], 'Diğer yazılar']
+    child.locator('.other-articles .quick-row').first.click()
+    child.locator('.opening h1').first.wait_for()
     child.evaluate("window.location.hash = '#/oyunlar/'")
     child.locator('.game-row').first.wait_for()
     child.evaluate("scrollTo(0,450)")
@@ -73,7 +82,7 @@ def main(browser):
     assert games[0][0] == '#/oyunlar/'
     assert 'mar-del-plata' in article[0][0] and 'Mar del Plata' in article[0][1]
     assert board[0][0] != games[0][0]
-    assert max(cover[1],article[1],games[1],board[1]) < 20
+    assert max(cover[1],article[1],scrolled[1],picker[1],games[1],board[1]) < 20
 
 if __name__=='__main__':
     out.mkdir(parents=True, exist_ok=True)

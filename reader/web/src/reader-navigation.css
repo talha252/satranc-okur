@@ -1,0 +1,100 @@
+/* Keep the portrait clear. The two utility rows stay above the focal point. */
+.reader .cover .mast-tools .icon.aa {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  width:auto;min-width:94px;min-height:44px;height:44px;padding:0 14px;
+  font:600 14px/1.2 var(--ui);letter-spacing:0;border-radius:24px;
+  background:#141516ad;color:#fffdf6;border:1px solid #fff5;
+}
+.reader .cover .mast-tools .aa svg { color:#ffba80; }
+.reader .cover-meta {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.reader .cover-meta .issue-line {min-height:44px;margin:0;white-space:nowrap}
+.reader .guide-link {
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;flex-shrink:0;
+  font:550 13px/1.2 var(--ui);color:var(--accent);padding:0 6px;
+}
+.reader .cover .guide-link {color:#fffdf8;text-shadow:0 1px 5px #0009}
+.reader .cover .guide-link svg {color:#ffbe86}
+.reader .sheet .guide-link {margin-left:auto;margin-right:6px}
+.reader .story-tools {
+  position:sticky;z-index:15;top:0;display:flex;align-items:center;justify-content:space-between;
+  padding-top:var(--okur-inset-top,0px);background:var(--bg);
+  border-bottom:1px solid var(--line);margin-bottom:18px;
+}
+.reader .story-tools button {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font:560 14px/1.2 var(--ui);min-height:48px;color:var(--fg);
+}
+.reader .story-tools svg {color:var(--accent)}
+.reader .issue-page #yazi:has(> .story-tools) {padding-top:0}
+.reader .reader-guide {
+  margin:auto auto 0;background:var(--bg);color:var(--fg);
+  inset:auto 0 0;position:fixed;padding:0;border:none;
+  border-radius:24px 24px 0 0;max-width:none;width:min(100%,530px);
+  overflow-y:auto;overscroll-behavior:contain;
+  max-height:calc(100dvh - var(--okur-inset-top,0px) - 14px);
+  font:440 15px/1.4 var(--ui);
+}
+.reader-guide::backdrop {background:#08090a99;backdrop-filter:blur(5px)}
+.reader-guide .guide-inner {padding:0 max(20px,var(--edge)) calc(20px + var(--okur-inset-bottom,0px))}
+.reader-guide header,.reader-guide footer {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reader-guide header {position:sticky;top:0;background:var(--bg);padding:20px 0 16px}
+.reader-guide header button {margin-right:-10px}
+.reader .reader-guide h2 {font:480 clamp(25px,7vw,32px)/1.1 var(--serif);letter-spacing:-.04em;margin:4px 0 0}
+.reader-guide .guide-inner p {
+  display:flex;align-items:flex-start;gap:16px;margin:0;border-top:1px solid var(--line);
+  padding:16px 0;color:var(--mute);font:430 15px/1.42 var(--ui);
+}
+.reader-guide p svg {width:40px;height:40px;padding:9px;border-radius:50%;background:var(--box);color:var(--accent)}
+.reader-guide p strong {display:block;font-weight:640;color:var(--fg);font-size:16px;margin:0 0 3px}
+.reader-guide footer {padding-top:7px}
+.reader-guide footer button {min-height:46px;font-weight:600;color:var(--accent)}
+.reader-guide footer .cta {gap:7px;padding:0 18px}
+.reader .reading .pal-action {margin:0 0 24px;max-width:100%;font-size:13px}
+.reader .reading .pal-action span {white-space:nowrap}
+@media (max-width:375px) {
+  .reader .cover .mast-tools .icon.aa {min-width:80px;font-size:13px;gap:5px;padding:0 10px}
+  .reader .cover .mast-tools {gap:5px}
+  .reader .cover-meta .issue-line {letter-spacing:.08em;font-size:9px;gap:3px}
+  .reader .cover-meta .guide-link {font-size:12px;gap:4px;padding:0 2px}
+  .reader .cover .mast h1 {font-size:30px}
+  .reader-guide .guide-inner p {gap:11px;padding:12px 0;font-size:14px}
+}
+@media (max-width:340px) {
+  .reader .cover .mast h1 {font-size:27px}
+  .reader .cover-meta .issue-line {letter-spacing:.045em;font-size:8.5px}
+  .reader .reading .pal-action {gap:5px;padding-inline:6px;font-size:12px}
+}
+@media (max-height:650px) {
+  .reader .cover .resume.compact {position:static;min-height:36px;align-self:flex-start}
+  .reader .cover .feature {padding-top:3px}
+  .reader-guide header {padding:12px 0}
+  .reader-guide .guide-inner p {padding:10px 0}
+}
+@media (min-width:690px) and (min-height:620px) {
+  .reader .reader-guide {margin:auto;border-radius:24px}
+  .reader-guide .guide-inner {padding-inline:28px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .reader-guide[open],.reader .quick-contents.other-articles[open] {animation:readerRise .19s ease-out}
+  @keyframes readerRise {from {opacity:.5;transform:translateY(24px)}}
+}
+
+.reader .toolbar .story-switch,.reader .toolbar .article-settings {
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-height:44px;color:var(--fg);font:560 13px var(--ui);letter-spacing:normal;
+}
+.reader .toolbar .story-switch {margin:0 auto 0 0}
+.reader .toolbar .article-settings {width:auto;min-width:74px;padding-inline:6px;white-space:nowrap}
+.reader .toolbar .article-settings svg,.reader .toolbar .story-switch svg {color:var(--accent)}
+@media (max-width:365px) {
+  .reader .toolbar:has(.article-settings) {gap:0;padding-inline:5px}
+  .reader .toolbar .article-settings {min-width:54px;padding-inline:2px}
+  .reader .toolbar .article-settings svg {display:none}
+  .reader .toolbar .story-switch {font-size:12px;gap:0}
+}
+@media (orientation:landscape) and (max-height:570px) {
+  .reader .cover .guide-link {
+    background:#111314a8;padding:0 10px;border-radius:20px;
+    font-size:12px;min-height:40px;margin-top:4px;
+  }
+}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Satranç Okur</string>
+    <string name="app_name">Satranç Okur Akış</string>
     <string name="share">Paylaş</string>
     <string name="no_handler">Bağlantıyı açacak uygulama bulunamadı.</string>
     <string name="pgn_invalid">PGN boş veya 200 KB sınırını aşıyor.</string>

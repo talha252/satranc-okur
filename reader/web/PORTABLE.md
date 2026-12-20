@@ -1,21 +1,31 @@
 # Tek dosyayla çevrimdışı okuma
 
-[**Satranç Okur 0.8.0’ı indir**](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-Web.html) · [Android sürümü](../../README.md) · [Okuma kılavuzu](../README.md)
+[**Satranç Okur 0.9.0 · HTML’yi indir**](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Web.html) · [Satranç Okur Akış · Android](../README.md#android-kurulumu) · [Okuma kılavuzu](../README.md)
 
 1. HTML dosyasını bilgisayarına veya telefonuna kaydet.
 2. Dosyayı **İndirilenler** klasöründen tarayıcıyla aç. Bilgisayarda dosyayı Chrome veya Edge penceresine sürükleyebilirsin.
-3. Kapaktan **Oku**’yu seç veya **Hamleyi bul**’a dokun. İlk kullanımda dahi internet gerekmez.
+3. Kapakta **Oku**’ya dokun veya fare tekerleğiyle aşağı doğru ilerle. İlk yazı kapağın hemen altında başlar. İnternet gerekmez.
 
 Dosyayı açtığında kapakta Jan Timman’ı görmelisin. GitHub’da dosya boyutu uyarısı çıkıyorsa **Download raw file** düğmesini kullan. Kod görüyorsan önizleme yerine indirdiğin dosyayı tarayıcıda aç. Bazı telefonlarda dosya önizleyicisi JavaScript çalıştırmaz.
 
+## Dokunmatik ekranda veya fareyle
+
+**Akış** modunda sağa kaydırarak **İçindekiler**’i aç. Kapakta sola kaydırdığında ilk yazıya geçersin. Okurken aynı hareketle **Diğer yazılar** listesini açarsın.
+
+Bilgisayarda kapaktaki sayı bilgisine tıklayarak bütün başlıkları görebilirsin. Yazıdayken **Diğer yazılar** veya **Yazılar** düğmesini kullan. Hareketleri hatırlamak için **Ayarlar → Kısa rehber**’i aç.
+
+Palavan bulmacası için **Akış** modunda “1944 yılından: Selim Palavan kimdir?” söyleşisini aç ve **Hamleyi bul**’u seç.
+
 ## İki seçenek arasındaki fark
 
-| Özellik | HTML | Android |
+| Özellik | HTML | Satranç Okur Akış · Android |
 | --- | --- | --- |
 | Dergi, kitap bölümleri ve 57 oyun | Var | Var |
 | Okuma ayarları, arama ve yer imleri | Tarayıcı izin verirse saklanır | Uygulamada saklanır |
-| Dergi içeriğini yenileme | Yeni dosyayı indir | **Aa → Dergiyi yenile** |
+| Dergi içeriğini yenileme | Yeni dosyayı indir | **Ayarlar → Dergiyi yenile** |
 | Sayfa sesi ve titreşim | Yok | Destekleyen cihazlarda var |
+
+**Satranç Okur Akış** Android 8 ve üzeri için ayrı bir uygulamadır. 0.8.0 aynı telefonda kalabilir. Her uygulama yer imlerini ve ayarlarını ayrı saklar.
 
 Yer imleri tarayıcıda dosyanın konumuna bağlı olabilir. Taşıdığında, adını değiştirdiğinde veya başka bir tarayıcıda açtığında eski yer imlerin görünmeyebilir. İnternet bağlantısı isteyen dış siteler ayrıca açılır.
 

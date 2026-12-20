@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 
-PACKAGE = 'app.satrancvs.okur'
+PACKAGE = 'app.satrancvs.okur.akis'
 MAX_BYTES = 64 * 1024 * 1024
 
 
@@ -83,7 +83,7 @@ def stage(apk, out, previous=None):
         # Move the complete pair into place together, without exposing the baseline.
         ready = work / 'ready'
         ready.mkdir(mode=0o700)
-        filename = f'Satranc-Okur-{code}.apk'
+        filename = f'Satranc-Okur-Akis-{code}.apk'
         candidate.rename(ready / filename)
         feed = {'packageName': PACKAGE, 'versionCode': code, 'versionName': name,
                 'url': filename, 'sha256': digest, 'size': size}
@@ -95,7 +95,7 @@ def stage(apk, out, previous=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('apk', type=Path, help='Signed Satranç Okur APK')
+    parser.add_argument('apk', type=Path, help='Signed Satranç Okur Akış APK')
     parser.add_argument('--out', type=Path, required=True, help='New local staging directory')
     parser.add_argument('--previous', type=Path, help='Check signer and version against this signed APK')
     args = parser.parse_args()

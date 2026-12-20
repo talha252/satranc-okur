@@ -1,9 +1,21 @@
-**Telefonun Android ise APK’yı seç.** Dosyayı açıp **Yükle**’ye dokun. Önceki Satranç Okur kuruluysa kaldırmadan **Güncelle**’yi seç. Android 8 veya daha yeni bir sürüm gerekir.
+**Satranç Okur Akış**, Android 8 ve üzeri için ayrı bir uygulamadır. [Satranç Okur 0.8.0](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) telefonunda kalabilir. Eski yer imlerin, okuma konumun ve ayarların orada kalır. Akış kendi kayıtlarıyla başlar.
 
-**Uygulama kurmak istemiyorsan HTML dosyasını seç.** Dosyayı indirip Chrome veya Edge ile aç. Her iki seçenek de 9 yazı, 13 kitap bölümü ve 57 oyun içerir. Kaynak kodu arşivlerini indirmen gerekmez.
+| Cihazın | Dosya ve ilk adım |
+| --- | --- |
+| Android 8 ve üzeri | [Satranc-Okur-Akis-0.9.0.apk](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Akis-0.9.0.apk) dosyasını aç. **Satranç Okur Akış** adını kontrol et ve ilk kurulum için **Yükle**’ye dokun. |
+| Tarayıcı | [Satranc-Okur-Web.html](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Web.html) dosyasını indirip Chrome veya Edge ile aç. |
 
-Kapakta **Hamleyi bul**’a dokun ve Palavan’a karşı Euwe’nin hamlesini dene. Sayfa düzeni iyileştirildi. Okumak için hesap veya ek bir sunucu bağlantısı gerekmez.
+İki dosyada da sekiz yazı, 13 bölümlük kitap eki ve 57 oyun bulunur. Dergiyi çevrimdışı okumak için hesap gerekmez.
 
-[İlk adımlar](https://github.com/talha252/satranc-okur/blob/main/reader/README.md) · [Gizlilik](https://github.com/talha252/satranc-okur/blob/main/PRIVACY.md) · [Dosya doğrulaması](https://github.com/talha252/satranc-okur/blob/main/downloads/SHA256SUMS.txt)
+## İlk kez açtığında
 
-**Bir ekip daveti aldıysan** [Studio inceleme rehberini](https://github.com/talha252/satranc-okur/blob/main/EKIP.md) aç. Bu sürümdeki dosyalar Satranç Okur 0.8.0’a aittir. Studio tarayıcıdan, kişisel davetle kullanılır. İnceleme için APK yüklemen gerekmez.
+- Kapak tam ekran açılır. **Akış** modunda yukarı ve aşağı kaydırarak oku.
+- Sağa kaydırarak **İçindekiler**’i aç.
+- Kapakta sola kaydırarak ilk yazıya geç. Okurken aynı hareketle **Diğer yazılar** listesinden başka bir başlık seç.
+- **Ayarlar → Kısa rehber** ile hareketleri tekrar gör. **Hamleyi bul** bulmacasını Palavan söyleşisinde dene.
+
+Telefonda Akış uygulamasını kehribar zemin üzerindeki koyu renkli kale simgesinden tanıyabilirsin. Android paket kimliği `app.satrancvs.okur.akis`, sürüm kodu 12’dir.
+
+[İlk adımlar](https://github.com/talha252/satranc-okur/blob/v0.9.0/reader/README.md) · [Gizlilik](https://github.com/talha252/satranc-okur/blob/v0.9.0/PRIVACY.md) · [Dosyaları doğrula](https://github.com/talha252/satranc-okur/blob/v0.9.0/downloads/SHA256SUMS.txt) · [Studio davetiyle not bırak](https://github.com/talha252/satranc-okur/blob/v0.9.0/EKIP.md) · [Sayı 01 koleksiyonu](https://github.com/talha252/satranc-okur/releases/tag/issue-01)
+
+Satranç vs. için bağımsız bir projedir.
