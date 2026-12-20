@@ -4,6 +4,8 @@
 
 **İlk kez buradaysan videoyla başla.** Kırk dört saniyede sayının sekiz yazısını ve kitap ekini görebilirsin. Bir başlık hızlı geçerse videoyu durdur ve saniyesini not et. Dört dosyayı da hesap açmadan indirebilirsin.
 
+[Telefonda video kontrolü](../DENEME.md#video-veya-görsel) · [Editör rehberi](../EDITOR.md) · [Bütün indirmeler](../PROJE.md)
+
 | İndir | Nasıl kullanırım? |
 | --- | --- |
 | [Tanıtım videosu · MP4](https://github.com/talha252/satranc-okur/releases/download/issue-01/Satranc-vs-Sayi-01.mp4) | Telefonda tam ekran izle. Dergideki başlıklar, yazarlar ve kısa alıntılar müzik eşliğinde, seslendirmesiz akıyor. |

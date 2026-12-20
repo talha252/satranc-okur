@@ -2,7 +2,7 @@
 
 **Davetle mi geldin?** Sana gelen bağlantıyı tarayıcıda aç. Kendi hesabınla giriş yap. Bir sayfa veya video seç, **Not bırak** ile bir cümle yaz ve **Gönder**’e dokun. Yanıt için telefonda **Gelenler**, bilgisayarda **Bildirimler** bölümüne bak. İnceleyici olarak bu sayfadaki kurulumu atlayabilirsin.
 
-[İlk notum](../EKIP.md) · [Roller ve görevler](../docs/EDITOR.md) · [Gizlilik](../PRIVACY.md) · [Yedekleme ve kurtarma](RECOVERY.md)
+[Ekip için başlangıç](../docs/PROJE.md) · [İlk notum](../EKIP.md) · [Telefon kontrol listesi](../docs/DENEME.md) · [Roller ve görevler](../docs/EDITOR.md) · [Gizlilik](../PRIVACY.md) · [Yedekleme ve kurtarma](RECOVERY.md)
 
 ## Bilgisayarında dene
 

@@ -10,6 +10,8 @@ Okur 0.9.1　·　Studio 0.2.0　·　Türkçe
 
 </div>
 
+**Ekibe yeni katıldıysan** [proje özeti ve bütün indirmeler](docs/PROJE.md) ile başla. Davet aldıysan [telefonda tek bir deneme seç](docs/DENEME.md). Görüş bildirmek için GitHub hesabı veya uygulama kurulumu gerekmez.
+
 **Android 8 ve üzeri** · **Satranç Okur Akış 0.9.0** kuruluysa APK’yı açıp **Güncelle**’ye dokun. İlk kez kuruyorsan **Yükle**’yi seç. [Satranç Okur 0.8.0](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) telefonunda kalabilir. İki uygulamanın yer imleri, okuma konumları ve ayarları ayrıdır.
 
 [Satranç vs.](https://satrancvs.com/) yazılarını ve oyunlarını **Okur** ile çevrimdışı okuyabilirsin. **Studio** ise yazı ve videoları birlikte incelemek için kullandığımız davetli çalışma alanı. Proje bağımsız olarak geliştiriliyor. Derginin resmî uygulaması değildir.
@@ -54,6 +56,8 @@ Okur’da hesabın olmadan **8 yazı, kitap eki, 13 bölüm ve 57 oyun** açabil
 
 ## Studio’da ekip çalışması
 
+**Paylaşabileceğin sayfa** · [Ekip için başlangıç](https://github.com/talha252/satranc-okur/blob/main/docs/PROJE.md). Giriş bağlantısı ve geçici parola kişisel davette kalır.
+
 İlk kez katılıyorsan **İlk adımlar ve yardım** bölümünde örnek bir not yazmayı dene. Gerçek notunu gönderdikten sonra telefonda **Gelenler**, bilgisayarda **Bildirimler** bölümünden yanıtları takip et. Yeni bir ekran görüntüsü göndermeden aynı konuşmaya devam edebilirsin.
 
 Ana sayfada bekleyen incelemeleri, ilerlemeyi ve son işlemleri görebilirsin. **Görevler** panosunda kimin hangi işi ne zamana kadar üstlendiğini takip et. Görebildiğin çalışmalar ve yapabildiğin işlemler [rolüne ve atamalarına](docs/EDITOR.md) bağlı.
@@ -77,6 +81,8 @@ Ana sayfada bekleyen incelemeleri, ilerlemeyi ve son işlemleri görebilirsin. *
 - [Gizlilik](PRIVACY.md) · [Güvenli bildirim](SECURITY.md) · [Herkese açık bir sorunu bildir](https://github.com/talha252/satranc-okur/issues/new/choose)
 
 ## Geliştiriciler için
+
+Okur’daki 57 oyun çevrimdışı kullanılabilir. Ayrı oyun arşivinde oyuncu araması ve PGN dışa aktarma denendi. Ekip erişimi, konumdan arama ve dergideki oyunlarla eşleştirme için [çalışma planına](ROADMAP.md) bak.
 
 | Bileşen | Kaynak ve kullanım |
 | --- | --- |

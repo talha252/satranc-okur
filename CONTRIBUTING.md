@@ -4,6 +4,8 @@
 
 **İlk katkın bir cümle olabilir.** Sorunu çözmen beklenmiyor. Anladığın şeyi, takıldığın yeri veya geliştirme fikrini anlat.
 
+[Ekip için başlangıç](docs/PROJE.md) sayfasını yeni katılan biriyle paylaşabilirsin. [Telefonda bir deneme seç](docs/DENEME.md) ve yalnızca o adımı anlat. Davet bağlantını, taslakları ve kişisel hesap bilgilerini kendine sakla.
+
 | Katkı | Küçük bir örnek | Nereye iletebilirim? |
 | --- | --- | --- |
 | Okuma deneyimi | “Yazıyı büyütünce diyagramın açıklaması sonraki sayfada kaldı.” | Studio’daki sayfada **Not bırak** |
@@ -17,7 +19,7 @@ GitHub bildirimleri herkese açıktır. Özel taslakları, davetleri, kullanıc�
 
 ## Studio’da bir işi birlikte bitirmek
 
-İlk notunu yazmadan önce **Ekip rehberi**’ndeki örnekle alıştırma yapabilirsin. Gönderdiğin gerçek notun devamı için aynı konuşmayı aç. Örneğin “İkinci sürümde artık başlığın tamamını okuyabildim” yaz. Belirli bir yoruma karşılık verirken **Yanıtla**’yı kullan. Birini etiketlemek ona yeni erişim sağlamaz.
+İlk notunu yazmadan önce Studio’da **İlk adımlar ve yardım**’a dokun. Açılan **Ekip rehberi**’ndeki örnekle alıştırma yapabilirsin. Gönderdiğin gerçek notun devamı için aynı konuşmayı aç. Örneğin “İkinci sürümde artık başlığın tamamını okuyabildim” yaz. Belirli bir yoruma karşılık verirken **Yanıtla**’yı kullan. Birini etiketlemek ona yeni erişim sağlamaz.
 
 Bir görev üstlendiysen **Görevler** bölümünden beklenen sonucu ve son tarihi kontrol et. Tarih uymuyorsa görevi veren kişiye haber ver. Bir düzeltmenin bittiğini göstermek için ilgili içerik sürümünü ve neyi kontrol ettiğini belirt. [Görev ve onay akışı](docs/EDITOR.md)
 

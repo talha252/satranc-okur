@@ -72,6 +72,12 @@ Bu klasördeki özgün kod [MIT](LICENSE), chess.js [BSD-2-Clause](static/vendor
 
 ## Okur ve Studio ile ilişkisi
 
-Herkese açık Okur’da bu sayıya ekli 57 oyun aranabilir. Bu dizindeki içe aktarma araçları kendi arşiviniz içindir. Studio’nun hesap ve not kayıtları ayrı tutulur. Merkezi oyun arşivi [çalışma planında](../ROADMAP.md) yer alır.
+Herkese açık Okur’da bu sayıya ekli 57 oyun çevrimdışı aranabilir. Daha geniş arşiv ayrı bir hizmet olarak çalışır. Arşiv verileri bu depoda dağıtılmaz. Studio hesabı arşiv erişimi sağlamaz.
+
+**20 Aralık 2026 denemesi.** Ayrı arşivde Karpov ile Timman’ın 1993 oyunlarını iki kayıtla sınırlayarak aradık. İki oyun döndü. PGN çıktısında her iki oyunun kaynak ve lisans bilgilerini kontrol ettik. Bu sonuç, tüm kayıtların benzersiz olduğunu veya yeniden dağıtılabileceğini göstermez.
+
+[Hisarlar örneği](hisarlar/README.md) özel bir başlangıç konumu ve belirsiz sonuç (`*`) kullanır. Standart başlangıç ve kesin sonuç isteyen dizinleyiciyi sınamak için koleksiyondan tamamlanmış bir oyun seçin. Hisarlar’ı doğrudan çalışma sayfasında veya FEN destekli bir PGN görüntüleyicisinde açın.
+
+[Çalışma planında](../ROADMAP.md#oyun-arşivinden-hisar-adaylarına) ekip için sınırlı bir seçki, konum araması ve Okur’daki yazıyla güvenilir eşleştirme adımları var.
 
 [2008–2019 kapsamını genişletme](EXTEND.md) · [Okur kılavuzu](../reader/README.md)

@@ -1,5 +1,11 @@
 # Sürüm notları
 
+## Ekip belgeleri · 20 Aralık 2026
+
+- [Ekip başlangıç sayfası](docs/PROJE.md) ilk görevi, rolleri ve altı indirmeyi bir araya getiriyor. [Telefon kontrol listesi](docs/DENEME.md) ile tek bir adımı deneyebilir, sonucunu özelden bildirebilirsin.
+- [Editör rehberi](docs/EDITOR.md) yeni bir sürümün tekrar incelenmesini açıklıyor. [Çalışma planı](ROADMAP.md) ayrı oyun arşivinde denenmiş işlemler ile henüz geliştirilmemiş ekip erişimini ayırıyor.
+- Bu belge güncellemesinde Okur 0.9.1, Studio 0.2.0 ve Sayı 01 dosyaları değişmedi.
+
 ## Okur 0.9.1 · 20 Aralık 2026
 
 [Android ve çevrimdışı HTML](https://github.com/talha252/satranc-okur/releases/tag/v0.9.1) · [Akışta gezinme](reader/README.md#akışta-gezinme) · [SHA-256](https://github.com/talha252/satranc-okur/blob/v0.9.1/downloads/SHA256SUMS.txt)

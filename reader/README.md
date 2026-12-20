@@ -6,6 +6,8 @@
 
 İlk açılışta kapağı görürsün. **Kısa rehber**’i açabilir veya doğrudan okumaya başlayabilirsin. Rehbere daha sonra **Ayarlar → Kısa rehber** yoluyla dönebilirsin.
 
+**Görüş bildirmek için** [telefonda bir deneme seç](../docs/DENEME.md). APK ve HTML’den Studio’ya not gönderilmez. Çizimli geri bildirim için kişisel davetinle Studio’ya gir ve **Okuyucuyu aç** düğmesine dokun. [İlk notum](../EKIP.md)
+
 ### Akışta gezinme
 
 Yeni kurulumlarda **Akış** seçilidir. Okuma biçimini değiştirdiysen **Ayarlar → Akış** ile bu hareketleri deneyebilirsin.

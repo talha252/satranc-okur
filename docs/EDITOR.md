@@ -17,6 +17,8 @@ Studio 0.2.0’da bütün roller Okur’u açabilir, erişebildikleri içerikler
 
 ## İlk davet
 
+Yeni katılan kişiye [ekip başlangıç sayfasını](PROJE.md) ve [tek bir denemeyi](DENEME.md) öner. Birden çok taslak varsa önce bir sayfa veya beş saniyelik video seç. Geri kalanını ilk notun yanıtını bulduktan sonra birlikte planlayın.
+
 Telefonda **Ekip**, **Sosyal medya** ve **Yayın takvimi** gibi rolüne açık ek bölümlere sağ üstteki **Menü** düğmesinden ulaşabilirsin.
 
 1. İlk görev için bir sayfa veya kısa bir bölüm seç. Sorumluyu ve dönüş zamanını belirle. Yardım kişisi ile hassas konular için bağımsız ikinci bir kişiden iletişim bilgilerini paylaşma izni al.
@@ -29,6 +31,12 @@ Mevcut hesapta **Rolü değiştir → Kaydet** açık oturumları kapatır. Paro
 **Hesapsız deneme** için örnek bir soru ya da [İlk Adım PDF’sini](Satranc-Ilk-Adim.pdf) özelden ilet. Bir yazılı veya sesli yanıt yeterli. Özel çevrimdışı çalışma dosyası bütün örnek taslakları içerir. Yalnız hepsine yetkili kişilere ilet.
 
 > Merhaba! Bir paragrafı tek seferde okuyabildin mi? İki dakika ayırıp net bulduğun veya takıldığın bir yeri yazabilir misin? Buradan özelden sesli mesajla da yanıt verebilirsin.
+
+## İnceleme turunu takip et
+
+Okuyucu için ayrı bir satır, her taslağın güncel sürümü için birer satır kullan. Örneğin dört taslakla bir okuyucu denemesi beş ayrı kontroldür. Okuyucu notunu taslak sayacında arama. Her satır için **denendi mi, kim dönecek, hangi sürüm yeniden kontrol edilecek** bilgilerini özel çalışma alanında tut.
+
+Yeni sürüm kaydedildiğinde yönetici inceleyicilere erişimi yeniden açar. Etiket, görev veya eski bir bağlantı bu erişimi sağlamaz. Önceki notun altına hangi sürümü kontrol etmelerini istediğini yaz. [Kopyalanabilir deneme kaydı](DENEME.md#denemeyi-düzenleyen-kişi-için)
 
 ## Notu karara bağla
 
@@ -59,8 +67,8 @@ Okunmamış iletiler telefonda **Gelenler**, bilgisayarda **Bildirimler** bölü
 1. **Sosyal medya → Yeni içerik** üzerinden Reels, Instagram veya X seç. Başlık, açıklama ve kaynak bilgilerini hazırla. Sahnenin fotoğrafına dokunarak kendi görselini seç.
 2. Video için **Metni böl** ile paragrafları sahnelere ayır. Kelime sayısına göre önerilen süreleri telefonda okuyarak düzelt. Görsel sırasını ve müziği kontrol et.
 3. **Kaydet** yeni sürüm oluşturur ve önceki inceleyici erişimini kapatır. Katkıcılar çalışmaya devam edebilir. Eski notlar korunur. Film hazır olana kadar ön izleme sahne sahne ilerleyebilir.
-4. **Videoyu oluştur** ile dikey MP4, kapak ve SRT hazırla. Reels 1080 × 1920 ve 30 kare/sn, Instagram görseli 1080 × 1350, X görseli 1600 × 900 olarak üretilir. Otomatik seslendirme ve tahta animasyonu Studio’ya henüz bağlı değil.
-5. Son sürümü yöneticiyle birlikte yeniden incelemeye aç. Gerekiyorsa [üretim arşivinde](../media/README.md) yer alan ayrı araçları kullan.
+4. Editör veya yönetici **Videoyu oluştur** ile dikey MP4, kapak ve SRT hazırlar. Reels 1080 × 1920 ve 30 kare/sn, Instagram görseli 1080 × 1350, X görseli 1600 × 900 olarak üretilir. Otomatik seslendirme ve tahta animasyonu Studio’ya henüz bağlı değil.
+5. Yönetici son sürümü seçilen kişilere yeniden açar. [Sayı tanıtımı](../media/issue-01/README.md) için bugün ayrı üretim aracı kullanılır. Dergi sırasını, başlıkları, yazarları ve kısa alıntıları koru. Müzik dışında anlatıcı sesi veya ek hikâye kullanma.
 
 ## Yayından önce
 

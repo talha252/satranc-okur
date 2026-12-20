@@ -2,6 +2,8 @@
 
 [Proje ana sayfası](../README.md) · [Dergi](https://satrancvs.com/) · [Sürümler](../CHANGELOG.md) · [Çalışma planı](../ROADMAP.md)
 
+**Ekibe tek bir bağlantı göndereceksen** [Ekip için başlangıç](PROJE.md) sayfasını paylaş. Burada altı dosyayı, ilk görevi ve rolleri bulabilirsin. [Telefonda bir deneme seç](DENEME.md) sayfasını kod yazmadan kullanabilirsin. Kişisel daveti ayrıca ilet.
+
 ## Bir işi seç
 
 | İhtiyacın | Başlangıç |
