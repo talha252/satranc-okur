@@ -12,6 +12,29 @@ export async function checkCover(page) {
   const guide = page.locator('dialog.reader-guide');
   const back = async () => assert.equal(await page.evaluate(() => window.svsBack()), true);
   const heading = label => expect(sheet.locator('.quick-title h2')).toHaveText(label);
+  const nav = page.locator('.article-nav');
+  const position = (n, total = 9) => expect(nav.locator('.contents-pull')).toHaveText(n + ' / ' + total);
+  async function drawer(side) {
+    await expect(sheet).toHaveAttribute('data-side',side);
+    await expect(sheet.locator('.contents-grip')).toHaveCount(0);
+    await expect.poll(() => sheet.evaluate((el, edge) => {
+      const rect=el.getBoundingClientRect();
+      return rect.top === 0 && Math.abs(rect.height-innerHeight)<2 &&
+        Math.abs(edge==='left' ? rect.left : innerWidth-rect.right)<1;
+    },side)).toBe(true);
+  }
+  async function dismiss(side) {
+    const {width,height}=page.viewportSize();
+    const direction = side==='left' ? -1 : 1;
+    const move = (type,ratio) => cdp.send('Input.dispatchTouchEvent',{
+      type, touchPoints:ratio == null ? [] : [{x:width*ratio,y:height*.42}]
+    });
+    await move('touchStart',.5-direction*.22);
+    for(let step=1;step<=8;step++)
+      await move('touchMove',.5+direction*(step*.055-.22));
+    await move('touchEnd');
+    await expect(sheet).toBeHidden();
+  }
   const fits = async () => {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 &&
       [...document.querySelectorAll('dialog[open]')].every(e => e.scrollWidth <= e.clientWidth + 1)));
@@ -41,6 +64,7 @@ export async function checkCover(page) {
     await expect(page.locator('.cover img').first()).toBeInViewport();
     await expect(page.locator('.pal-action,dialog[open]')).toHaveCount(0);
     await expect(settings).toBeInViewport();
+    await expect(nav).toBeHidden();
     await expect(settings).toContainText('Ayarlar');
     await fits();
     await page.locator('.cover .guide-link').tap();
@@ -64,17 +88,26 @@ export async function checkCover(page) {
     await expect(settings).toBeInViewport();
     await swipe(.55, -3);
     await heading('İçindekiler');
+    await drawer('left');
     const first = await page.locator('#headline a').getAttribute('href');
     const all = await rows.evaluateAll(links => links.slice(0,9).map(a => a.getAttribute('href')));
     assert.equal(all.length, 9);
     assert.equal(all[0], first);
-    await back();
-    await expect(sheet).toBeHidden();
+    await dismiss('left');
+    await expect(page).toHaveURL(home);
 
     await swipe(-.55, 4);
     await page.waitForFunction(() => Math.abs(document.querySelector('#yazi').getBoundingClientRect().top) < 12);
+    await expect(nav).toBeInViewport();
+    await position(1);
+    await expect(nav.locator('button').first()).toBeDisabled();
     await expect(page).toHaveURL(home);
     await expect(sheet).toBeHidden();
+    await swipe(-.57);
+    await heading('Diğer yazılar');
+    await drawer('right');
+    await dismiss('right');
+    await expect(page).toHaveURL(home);
     await swipe(-.57);
     await heading('Diğer yazılar');
     await expect(rows).toHaveCount(8);
@@ -84,6 +117,7 @@ export async function checkCover(page) {
     await expect(page).toHaveURL(new URL(all[1], home).href);
     await expect(sheet).toBeHidden();
     await expect(page.locator('.opening h1')).toBeVisible();
+    await position(2);
     await expect(page.locator('.toolbar .article-settings')).toContainText('Ayarlar');
     await expect(page.locator('.toolbar .article-settings')).toBeInViewport();
     await fits();
@@ -103,15 +137,44 @@ export async function checkCover(page) {
       all.filter(href => href !== all[1]));
     await sheet.getByRole('button', {name:'İçindekiler'}).tap();
     await heading('İçindekiler');
+    await drawer('left');
     await expect(sheet.locator('a.quick-row[aria-current="page"]')).toHaveAttribute('href', all[1]);
     await back();
     await expect(sheet).toBeHidden();
+
+    await nav.getByRole('link',{name:/Sonraki yazı/}).tap();
+    await expect(page).toHaveURL(new URL(all[2],home).href);
+    await position(3);
+    await nav.getByRole('link',{name:/Önceki yazı/}).tap();
+    await expect(page).toHaveURL(new URL(all[1],home).href);
+    await position(2);
+    await nav.locator('.contents-pull').tap();
+    await drawer('left');
+    await rows.nth(8).tap();
+    await position(9);
+    await expect(nav.getByRole('button',{name:'Sonraki yazı'})).toBeDisabled();
+    await nav.locator('.contents-pull').tap();
+    await rows.nth(9).tap();
+    await position(1,13);
+    await nav.getByRole('link',{name:/Sonraki bölüm/}).tap();
+    await position(2,13);
 
     // An upward drag with slight horizontal drift must scroll the article.
     await page.goto(home);
     await expect(settings).toBeInViewport();
     await swipe(.06, -140);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(30);
+    // A fling can outlive this test. In the standalone file the next hash
+    // navigation reuses the document and the first tap would stop the fling.
+    await page.evaluate(() => new Promise(resolve => {
+      let y=scrollY, stable=0;
+      function frame() {
+        stable=scrollY===y ? stable+1 : 0;
+        y=scrollY;
+        if(stable>=5) resolve(); else requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }));
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(home);
     console.log(page.viewportSize().width + 'px • cover, guide, both swipe directions, picker and vertical scroll passed.');

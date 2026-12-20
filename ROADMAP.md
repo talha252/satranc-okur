@@ -6,7 +6,7 @@
 
 | Alan | Durum | Deneme |
 | --- | --- | --- |
-| Satranç Okur 0.9.0 | Android’de ayrı Satranç Okur Akış uygulaması ve çevrimdışı HTML, tam ekran kapak ve dikey okuma | [İlk adımlar](reader/README.md) → kapakta **Kısa rehber** |
+| Satranç Okur 0.9.1 | Android ve çevrimdışı HTML, iki yan panel ve yazı geçiş okları | [İlk adımlar](reader/README.md) → kapakta **Kısa rehber** |
 | Satranç Studio 0.2.0 | Davetli inceleme, örnekle alıştırma, yorumlar ve uygulama içi bildirimler | [Bir not bırak](EKIP.md) → telefonda **Gelenler** |
 | Ekip çalışması | Dört rol, inceleme özeti, görev panosu, sorumlu ve son tarih takibi | [Roller ve görevler](docs/EDITOR.md) |
 | Sunucu | İşlem geçmişi, günlük yedekleme ve ayrı dizinde geri yükleme | [Kurtarma rehberi](studio/RECOVERY.md) |
@@ -17,7 +17,7 @@
 | Oyun arşivi | Kendi verinle çalıştırabileceğin ayrı araç | [Arşiv rehberi](database/README.md) |
 | Dergi sitesi | İncelenebilen değişiklik önerisi | [Site önerisi](website/README.md) |
 
-**Okur’u telefonda dene.** Yeni kurulumda kapağı gör. Sağa kaydırıp içindekileri aç ve kapat. Sola kaydırarak ilk yazıya geç, aynı hareketle başka bir yazı seç. Satranç Okur 0.8.0 da kuruluysa iki uygulamayı sırayla aç. Yer imlerinin ve okuma tercihlerinin birbirinden bağımsız kaldığını kontrol et.
+**Okur’u telefonda dene.** Kapakta sağa kaydır. Soldan gelen **İçindekiler** panelini sola kaydırarak kapat. İlk yazıya geç ve sola kaydır. Sağdan gelen **Diğer yazılar** panelini sağa kaydırarak kapat. Alttaki oklarla yazı değiştir. Ortadaki sayıya dokunarak kitap bölümlerine git. Akış 0.9.0’dan güncellediysen yer imlerini ve temayı kontrol et. Satranç Okur 0.8.0’ın kayıtları ayrı kalır.
 
 **Çalışan akış** · Yönetici bir sürümü incelemeye açar. İnceleyici not bırakır. Editör yanıtlar, düzeltme için görev verir ve sonucu kontrol eder. Yönetici yeni sürümü gerektiğinde yeniden incelemeye açar. Onaydan sonra yetkili kişi sosyal medya paylaşımını kendisi yapar.
 

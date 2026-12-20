@@ -68,14 +68,16 @@
   .reader .cover .resume.compact {position:static;min-height:36px;align-self:flex-start}
   .reader .cover .feature {padding-top:3px}
   .reader-guide header {padding:12px 0}
-  .reader-guide .guide-inner p {padding:10px 0}
+  .reader-guide .guide-inner p {padding:8px 0}
+  .reader-guide .guide-inner {padding-bottom:calc(10px + var(--okur-inset-bottom,0px))}
+  .reader-guide footer {padding-top:0}
 }
 @media (min-width:690px) and (min-height:620px) {
   .reader .reader-guide {margin:auto;border-radius:24px}
   .reader-guide .guide-inner {padding-inline:28px}
 }
 @media (prefers-reduced-motion:no-preference) {
-  .reader-guide[open],.reader .quick-contents.other-articles[open] {animation:readerRise .19s ease-out}
+  .reader-guide[open] {animation:readerRise .19s ease-out}
   @keyframes readerRise {from {opacity:.5;transform:translateY(24px)}}
 }
 

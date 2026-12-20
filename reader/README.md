@@ -1,6 +1,6 @@
-# Satranç Okur 0.9.0
+# Satranç Okur 0.9.1
 
-[Android ve çevrimdışı HTML](https://github.com/talha252/satranc-okur/releases/tag/v0.9.0) · [Tarayıcı sürümü](web/PORTABLE.md) · [Geliştirme](DEVELOPMENT.md)
+[Android ve çevrimdışı HTML](https://github.com/talha252/satranc-okur/releases/tag/v0.9.1) · [Tarayıcı sürümü](web/PORTABLE.md) · [Geliştirme](DEVELOPMENT.md)
 
 ## İlk kez kullanıyorsan
 
@@ -13,16 +13,24 @@ Yeni kurulumlarda **Akış** seçilidir. Okuma biçimini değiştirdiysen **Ayar
 | Parmak hareketi | Sonuç |
 | --- | --- |
 | Yukarı veya aşağı kaydır | Yazıyı dikey olarak oku. Kapak yazısı fotoğrafın hemen altında başlar. |
-| Soldan sağa kaydır → | **İçindekiler** açılır. Tüm başlıkları ve kitap bölümlerini görebilir, yazılarda arama yapabilirsin. |
+| Soldan sağa kaydır → | **İçindekiler** soldan açılır. Tüm başlıkları ve kitap bölümlerini gör, yazılarda ara. Paneli kapatmak için sola kaydır. |
 | Kapakta sağdan sola kaydır ← | Kapak yazısına geç. Aynı yere **Oku** düğmesiyle de ulaşabilirsin. |
-| Okurken sağdan sola kaydır ← | **Diğer yazılar** açılır. İlk sayıda, okuduğun başlık dışındaki sekiz içerikten birini seçebilirsin. |
+| Okurken sağdan sola kaydır ← | **Diğer yazılar** sağdan açılır. Sekiz başlıktan birini seç veya sağa kaydırarak paneli kapat. |
 
-**Dokunarak da gezebilirsin.** Kapak yazısının üstünde **Diğer yazılar**, ayrı açtığın yazılarda **Yazılar** düğmesini kullan. Listenin üstündeki **İçindekiler** düğmesi seni bütün sayıya götürür. Listeyi kapattığında okuduğun yer ekranda kalır.
+Bir başlık seçmeden geri dönmek için panelin **×** düğmesine de dokunabilirsin. Okuduğun yer ekranda kalır. Cihazında hareketi azaltma seçeneği açıksa paneller kayma animasyonu olmadan açılıp kapanır.
+
+### Dokunarak gezinme
+
+1. Kapakta **Oku**’ya dokun. Yazının altındaki çubukta **1 / 9** görünür. Bu, sayının dokuz içeriğinden ilkini okuduğunu gösterir.
+2. **Sonraki** ile ikinci yazıya geç. **Önceki** ile geri dön. İlk yazıda geri, son yazıda ileri oku devre dışıdır.
+3. Ortadaki sayıya dokunarak **İçindekiler**’i aç. Kitap ekinden bir bölüm seç. Artık oklar 13 bölüm arasında geçiş yapar. **2 / 13** ikinci bölümde olduğunu gösterir.
+
+Yalnızca diğer yazıları görmek için kapak yazısının üstündeki **Diğer yazılar** veya ayrı açtığın yazıdaki **Yazılar** düğmesini kullan.
 
 <p align="center">
-  <img src="../docs/reader.png" alt="Dergi kapağı ve sağ üstteki Ayarlar düğmesi" width="30%">
-  <img src="../docs/guide-reader.png" alt="Kısa rehberde kaydırma hareketleri" width="30%">
-  <img src="../docs/other-articles.png" alt="Diğer yazılar ve İçindekiler düğmesi" width="30%">
+  <img src="../docs/article.png" alt="Yazının altındaki Önceki ve Sonraki okları ve sıra numarası" width="30%">
+  <img src="../docs/contents-drawer.png" alt="Soldan açılan İçindekiler paneli" width="30%">
+  <img src="../docs/other-articles.png" alt="Sağdan açılan Diğer yazılar paneli" width="30%">
 </p>
 
 ## Bir oyunu incele
@@ -44,13 +52,13 @@ Yeni kurulumlarda **Akış** seçilidir. Okuma biçimini değiştirdiysen **Ayar
 
 ## Android kurulumu
 
-**Satranç Okur Akış**, Android 8 ve üzeri için ayrı bir uygulamadır. [Satranç Okur 0.8.0](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) kuruluysa onu kaldırmana gerek yok. İkisi aynı telefonda çalışabilir. Eski yer imlerin, okuma konumun ve ayarların 0.8.0’da kalır. Akış kendi kayıtlarıyla başlar.
+**Satranç Okur Akış** Android 8 ve üzerinde çalışır. **Akış 0.9.0** kullanıyorsan uygulamayı kaldırmadan güncelle. [Satranç Okur 0.8.0](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) kuruluysa onu kaldırmana gerek yok. İkisi aynı telefonda çalışabilir. Eski yer imlerin, okuma konumun ve ayarların 0.8.0’da kalır. Akış’ın kayıtları ayrıdır.
 
-1. [Satranc-Okur-Akis-0.9.0.apk](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Akis-0.9.0.apk) dosyasını indir. **İndirilenler** klasöründen aç.
-2. Kurulum ekranında **Satranç Okur Akış** adını kontrol et. İlk kurulum için **Yükle**’ye dokun. Telefon izin isterse yalnızca dosyayı açtığın uygulamaya bu kurulum için izin ver. Kurulumdan sonra bu izni kapatabilirsin.
+1. [Satranc-Okur-Akis-0.9.1.apk](https://github.com/talha252/satranc-okur/releases/download/v0.9.1/Satranc-Okur-Akis-0.9.1.apk) dosyasını indir. **İndirilenler** klasöründen aç.
+2. Kurulum ekranında **Satranç Okur Akış** adını kontrol et. Akış 0.9.0 kuruluysa **Güncelle**’ye, ilk kurulumda **Yükle**’ye dokun. Telefon izin isterse yalnızca dosyayı açtığın uygulamaya bu kurulum için izin ver. Kurulumdan sonra bu izni kapatabilirsin.
 3. **Aç**’a dokun. Kapaktan **Oku** ile ilk yazıya geç. Eski kayıtlarına bakmak istersen telefonunun uygulama listesinden **Satranç Okur**’u aç.
 
-Android paket kimliği `app.satrancvs.okur.akis`, sürüm kodu 12’dir.
+Android paket kimliği `app.satrancvs.okur.akis`, sürüm kodu 13’tür.
 
 Android’de yeni yazıları kontrol etmek için **Ayarlar → Dergiyi yenile** yolunu izle. Uygulamanın yeni sürümleri GitHub’dan ayrıca indirilir. Herkese açık pakette ek sunucu kurulumu gerekmez.
 
@@ -59,6 +67,7 @@ Android’de yeni yazıları kontrol etmek için **Ayarlar → Dergiyi yenile** 
 | Ne oldu? | Ne yapabilirim? |
 | --- | --- |
 | Sağa kaydırınca sayfa değişiyor | **Dergi** modundasın. **Ayarlar → Akış**’ı seç. |
+| Alttaki oklar görünmüyor | Kapaktaysan **Oku**’ya dokun. Yazıdayken **Ayarlar → Akış**’ı seç. |
 | Ekranı kaydırınca liste açılmıyor | Parmağını bir tahta veya düğme yerine yazının üzerinde yatay kaydır. Yukarıda anlatılan düğmeleri de kullanabilirsin. |
 | HTML yerine kod görüyorum | Dosyayı indirip JavaScript çalıştırabilen bir tarayıcıda aç. |
 | Bir internet bağlantısı açılmıyor | Yazılar ve 57 oyun cihazda. Kaynak siteleri ve Lichess için internet gerekiyor. |

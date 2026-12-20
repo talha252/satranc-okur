@@ -33,7 +33,7 @@ window.captureReader = async function (frame) {
     const copy = doc.documentElement.cloneNode(true);
     copy.querySelectorAll('meta,script,iframe,noscript,link').forEach(el => el.remove());
     copy.querySelectorAll('img').forEach(img => img.loading = 'eager');
-    if (y || x) copy.querySelectorAll('.tabs,.snack,.toolbar,.contents-pull').forEach(el => {
+    if (y || x) copy.querySelectorAll('.tabs,.snack,.toolbar,.article-nav,.contents-pull:not(.article-nav *)').forEach(el => {
       el.style.translate = x + 'px ' + y + 'px';
     });
     const controls = doc.querySelector('.story-tools');
@@ -54,7 +54,7 @@ window.captureReader = async function (frame) {
       panel.before(shade);
       Object.assign(panel.style, {position:'absolute', inset:'auto', margin:'0',
         top:(y+rect.top)+'px', left:(x+rect.left)+'px', width:rect.width+'px',
-        height:rect.height+'px', zIndex:'9999', animation:'none', overflow:'hidden'});
+        height:rect.height+'px', zIndex:'9999', animation:'none', transform:'none', transition:'none', overflow:'hidden'});
       const list = dialog.querySelector('.quick-list');
       if (list) {
         const rows = panel.querySelector('.quick-list');

@@ -1,8 +1,16 @@
 # Sürüm notları
 
+## Okur 0.9.1 · 20 Aralık 2026
+
+[Android ve çevrimdışı HTML](https://github.com/talha252/satranc-okur/releases/tag/v0.9.1) · [Akışta gezinme](reader/README.md#akışta-gezinme) · [SHA-256](https://github.com/talha252/satranc-okur/blob/v0.9.1/downloads/SHA256SUMS.txt)
+
+- Sağa kaydırınca **İçindekiler** soldan, okurken sola kaydırınca **Diğer yazılar** sağdan açılır. Paneli geldiği tarafa kaydırarak kapatabilirsin. Cihazın hareketi azaltma tercihi desteklenir.
+- **Önceki** ve **Sonraki** okları yazılar veya kitap bölümleri arasında geçiş sağlar. Ortadaki sayı sıranı gösterir. Dokununca içindekiler açılır.
+- Akış 0.9.0 kuruluysa **Güncelle**’yi, ilk kurulumda **Yükle**’yi seç. Android paket kimliği `app.satrancvs.okur.akis`, sürüm kodu 13’tür. Satranç Okur 0.8.0 ayrı çalışmaya devam eder.
+
 ## Okur 0.9.0 · 20 Aralık 2026
 
-[Android ve çevrimdışı HTML](https://github.com/talha252/satranc-okur/releases/tag/v0.9.0) · [Okuma rehberi](reader/README.md) · [SHA-256](downloads/SHA256SUMS.txt)
+[Android ve çevrimdışı HTML](https://github.com/talha252/satranc-okur/releases/tag/v0.9.0) · [Okuma rehberi](https://github.com/talha252/satranc-okur/blob/v0.9.0/reader/README.md) · [SHA-256](https://github.com/talha252/satranc-okur/blob/v0.9.0/downloads/SHA256SUMS.txt)
 
 - Yeni kurulumda Okur tam ekran kapakla açılır. Varsayılan **Akış** modunda metin dikey kayar.
 - Akışta sağa kaydırarak **İçindekiler**’i açabilirsin. Kapakta sola kaydırınca ilk yazı, okurken sola kaydırınca **Diğer yazılar** listesi açılır.

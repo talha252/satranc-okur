@@ -122,8 +122,9 @@ export function ReaderGuide({mode,close,settings}: {mode:Mode;close:()=>void;set
         <p><ArrowUp/><span><strong>Yukarı kaydır</strong>İçindekiler listesini aç.</span></p>
       </> : <>
         <p><ArrowUp/><span><strong>Yukarı kaydır</strong>Yazı kapağın hemen altında başlar.</span></p>
-        <p><ArrowRight/><span><strong>Sağa kaydır</strong>İçindekileri aç. Tüm yazılara göz at veya bir başlık ara.</span></p>
-        <p><ArrowLeft/><span><strong>Sola kaydır</strong>Kapakta ilk yazıyı aç. Okurken tekrar sola kaydır ve diğer yazılardan birini seç.</span></p>
+        <p><ArrowRight/><span><strong>Sağa kaydır</strong>İçindekiler soldan açılır. Bir başlık ara veya sola kaydırıp kapat.</span></p>
+        <p><ArrowLeft/><span><strong>Sola kaydır</strong>Kapakta ilk yazıya geç. Okurken diğer yazıları sağdan aç.</span></p>
+        <p><ChevronRight/><span><strong>Önceki · Sonraki</strong>Oklarla yazı değiştir. Liste için ortadaki sayıya dokun.</span></p>
       </>}
       <p><Settings2/><span><strong>Ayarlar</strong>Yazı boyutunu, temayı ve okuma biçimini değiştir. Bu rehberi yeniden açabilirsin.</span></p>
       <footer>

@@ -65,12 +65,29 @@ def main(browser):
     child.evaluate('scrollBy(0,350)')
     scrolled = compare(page,'scrolled')
     assert scrolled[0] == article[0]
+    nav = child.locator('.article-nav')
+    expect(nav.locator('.contents-pull')).to_have_text('1 / 9')
+    original_y = child.evaluate('scrollY')
+    nav.locator('.contents-pull').tap()
+    drawer = child.locator('.quick-contents[data-side=left]')
+    expect(drawer).to_be_visible()
+    drawer.locator('.quick-list').evaluate('list=>list.scrollTop=440')
+    contents = compare(page,'contents')
+    assert contents[0] == [article[0][0], 'İçindekiler']
+    drawer.locator('.quick-title button').tap()
+    expect(drawer).to_be_hidden()
+    assert abs(child.evaluate('scrollY')-original_y)<2
     child.locator('.story-tools button').first.click()
     assert child.locator('.other-articles .quick-row').count() == 8
     picker = compare(page,'picker')
     assert picker[0] == [article[0][0], 'Diğer yazılar']
     child.locator('.other-articles .quick-row').first.click()
     child.locator('.opening h1').first.wait_for()
+    expect(nav.locator('.contents-pull')).to_have_text('2 / 9')
+    nav.get_by_role('link', name=re.compile('Önceki yazı')).tap()
+    expect(nav.locator('.contents-pull')).to_have_text('1 / 9')
+    previous = compare(page,'previous')
+    assert previous[0][0] == article[0][0]
     child.evaluate("window.location.hash = '#/oyunlar/'")
     child.locator('.game-row').first.wait_for()
     child.evaluate("scrollTo(0,450)")
@@ -82,7 +99,7 @@ def main(browser):
     assert games[0][0] == '#/oyunlar/'
     assert 'mar-del-plata' in article[0][0] and 'Mar del Plata' in article[0][1]
     assert board[0][0] != games[0][0]
-    assert max(cover[1],article[1],scrolled[1],picker[1],games[1],board[1]) < 20
+    assert max(cover[1],article[1],scrolled[1],picker[1],previous[1],contents[1],games[1],board[1]) < 20
 
 if __name__=='__main__':
     out.mkdir(parents=True, exist_ok=True)

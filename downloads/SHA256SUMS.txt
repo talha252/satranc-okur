@@ -1,2 +1,2 @@
-99f2397f9704f094e2f6f386efcf11e9ef56ed1f46808d387ddf9ffbe7713cc9  downloads/Satranc-Okur-Akis-0.9.0.apk
-fb7c232f14db814465cdf21434037490aff0e80f5cbcd730e0b9136c3e486000  web-export/Satranc-Okur-Web.html
+f8c7ac7a5882d2f87e63768fcc050deb6c8ecad767fd67df95d0cca9b0f98511  downloads/Satranc-Okur-Akis-0.9.1.apk
+2a70f3a76a52368a60b97176e3e0d6963af2d676e2722f6bdccdf4eba3eae19d  web-export/Satranc-Okur-Web.html

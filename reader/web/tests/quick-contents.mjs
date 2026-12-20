@@ -139,6 +139,9 @@ async function check(width, height, legacy) {
     });
     await page.evaluate(() => scrollTo(0, innerHeight + 200));
     await expect(page.locator('.contents-pull').first()).toBeInViewport();
+    // Wait until the bar has moved clear of the tabs and the simulated insets.
+    await page.locator('.article-nav').evaluate(el =>
+      Promise.allSettled(el.getAnimations().map(animation => animation.finished)));
     const handle = await page.locator('.contents-pull').boundingBox();
     assert.ok(handle.y + handle.height <= height - 30 && handle.x + handle.width <= width - 26);
     await drag(0, -132, { target: '.contents-pull' });

@@ -15,9 +15,10 @@ import local_release as release
 
 DOWNLOADS = ROOT.parent / 'downloads'
 OLD = DOWNLOADS / 'Satranc-Okur-0.8.0-Public.apk'
-NEW = DOWNLOADS / 'Satranc-Okur-Akis-0.9.0.apk'
+PREVIOUS = DOWNLOADS / 'Satranc-Okur-Akis-0.9.0.apk'
+NEW = DOWNLOADS / 'Satranc-Okur-Akis-0.9.1.apk'
 CERT = 'Signer #1 certificate SHA-256 digest: ' + 'ab' * 32 + '\n'
-BADGE = "package: name='app.satrancvs.okur.akis' versionCode='12' versionName='0.9.0'\n"
+BADGE = "package: name='app.satrancvs.okur.akis' versionCode='13' versionName='0.9.1'\n"
 
 
 class ReleaseTests(unittest.TestCase):
@@ -32,8 +33,8 @@ class ReleaseTests(unittest.TestCase):
     def assert_feed(self, source):
         feed = json.loads((self.out / 'latest.json').read_text(encoding='utf-8'))
         self.assertEqual(feed, {
-            'packageName': 'app.satrancvs.okur.akis', 'versionCode': 12, 'versionName': '0.9.0',
-            'url': 'Satranc-Okur-Akis-12.apk', 'size': source.stat().st_size,
+            'packageName': 'app.satrancvs.okur.akis', 'versionCode': 13, 'versionName': '0.9.1',
+            'url': 'Satranc-Okur-Akis-13.apk', 'size': source.stat().st_size,
             'sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
         })
         self.assertEqual({p.name for p in self.out.iterdir()}, {'latest.json', feed['url']})
@@ -52,11 +53,11 @@ class ReleaseTests(unittest.TestCase):
     def test_rejected_metadata_or_signer(self):
         cases = [
             ([CERT, BADGE.replace('app.satrancvs.okur.akis', 'org.example')], 'Expected app'),
-            ([CERT, BADGE.replace("Code='12'", "Code='0'")], 'Invalid APK version'),
-            ([CERT, BADGE.replace('0.9.0', 'release 2')], 'Invalid APK version'),
+            ([CERT, BADGE.replace("Code='13'", "Code='0'")], 'Invalid APK version'),
+            ([CERT, BADGE.replace('0.9.1', 'release 2')], 'Invalid APK version'),
             (['', BADGE], 'single APK'),
             ([CERT + CERT.replace('#1', '#2'), BADGE], 'single APK'),
-            ([CERT, BADGE, CERT.replace('ab', '01'), BADGE.replace("Code='12'", "Code='1'")],
+            ([CERT, BADGE, CERT.replace('ab', '01'), BADGE.replace("Code='13'", "Code='1'")],
              'Signing certificate differs'),
         ]
         for output, message in cases:
@@ -78,7 +79,7 @@ class ReleaseTests(unittest.TestCase):
     @unittest.skipUnless(OLD.is_file() and NEW.is_file() and (release.build_tools() / 'apksigner').is_file(),
                          'Needs both signed reader packages and Android Build Tools 35.0.0')
     def test_isolated_release(self):
-        release.stage(NEW, self.out)
+        release.stage(NEW, self.out, PREVIOUS)
         self.assert_feed(NEW)
         for candidate, error in ((OLD, 'Expected app'), (NEW, 'versionCode must increase')):
             with self.assertRaisesRegex(ValueError, error):

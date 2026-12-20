@@ -14,7 +14,7 @@ Tüm depoyu indir. Terminalde bu README’nin bulunduğu `studio/` dizinini aç.
 | --- | --- | --- |
 | 1 | `python3 -m venv .venv` | Projeye özel Python ortamı oluşturur. |
 | 2 | `.venv/bin/python -m pip install -r requirements.txt` | Web sunucusu ve görsel işleme paketlerini kurar. |
-| 3 | `.venv/bin/python prepare.py` | Depodaki Okur 0.9.0, fotoğraf ve müzik dosyalarını doğrular ve yerel kopyalarını hazırlar. |
+| 3 | `.venv/bin/python prepare.py` | Depodaki Okur 0.9.1, fotoğraf ve müzik dosyalarını doğrular ve yerel kopyalarını hazırlar. |
 | 4 | `.venv/bin/python local.py` | Yönetici ve davetli ekip ekranlarını yalnızca bu bilgisayarda açar. |
 
 Terminali açık tut. Yönetici için her başlatmada yeni bir parola üretilir. Bu parolayı ve terminal görüntülerini paylaşma. Sunucuyu durdurmak için terminalde Ctrl+C kullan.
@@ -50,9 +50,9 @@ Yeni bir sürüm kaydettiğinde veya **Onayla**’ya bastığında inceleyici er
 
 Yerel veri klasörlerini, yedekleri, ekran görüntülerini, kimlik bilgilerini ve ortam dosyalarını sürüm kontrolüne ekleme. Gerçek bir kurulumda yönetici hizmetine özel erişim gerekir. Ekip portalı kişisel hesap kullanır. Bildirimler Studio içinde görünür. Davetleri ve sosyal medya gönderilerini yetkili kişi kendisi iletir.
 
-## Okur 0.9.0 ile inceleme
+## Okur 0.9.1 ile inceleme
 
-**Okuyucuyu aç** ile kapağa gel. Sağa kaydırınca içindekiler açılır. Sola kaydırınca kapak yazısına geçersin. Yazıda tekrar sola kaydırarak **Diğer yazılar** listesini aç. Akışta aşağı ilerlerken **Not bırak** ile görüntü al. Notun başlığını ve çizimini gönderirken kontrol et. **Ayarlar → Kısa rehber** hareketleri gösterir. Sayfa çevirmek için **Dergi** modunu seç.
+**Okuyucuyu aç** ile kapağa gel. Sağa kaydırınca **İçindekiler** soldan açılır. Sola kaydırarak paneli kapat ve kapakta **Oku**’ya dokun. Yazıda sola kaydırınca **Diğer yazılar** sağdan açılır. Sağa kaydırarak kapat. Alttaki oklarla yazı değiştir. Ortadaki sayıya dokunarak içindekilere dön. Bir panel açıkken veya yazıyı okurken **Not bırak** ile görüntü al. Notun başlığını ve çizimini gönderirken kontrol et. **Ayarlar → Kısa rehber** hareketleri gösterir. Sayfa çevirmek için **Dergi** modunu seç.
 
 Yerel kurulumunu yenilerken önce çalışan Studio’yu durdur. Eski `studio/private/reader.html` dosyasını depo dışına yedekle ve hedef dizinden taşı. Yeni sürümün `prepare.py` komutunu yeniden çalıştır. Okur dosyası, sunucunun içerik güvenliği ilkesi ve Studio arayüzü aynı sürümden gelmeli. Sonra aşağıdaki görüntü ve not testlerini çalıştır. Önceki notların sürüm bilgisi korunur.
 
@@ -75,7 +75,7 @@ Başlamadan önce `local.py` çalışıyorsa durdur. Testler geçici veritabanla
 | `.venv/bin/python -m pip install -r requirements-test.txt` | Uygulama ve test bağımlılıklarını kurar. |
 | `.venv/bin/python -m playwright install chromium` | Tarayıcı testleri için Chromium’u kurar. |
 | `.venv/bin/python -m unittest discover -s tests -v` | Önceki sürümden geçiş, rol ve erişim sınırları, yorumlar, görevler, bildirimler, parola yenileme, medya çıktıları ve yedekten dönüş |
-| `.venv/bin/python tests/test_capture.py` | Mobil kapak, kaydırılan yazı, diğer yazılar, oyun listesi ve tahta görüntülerini tarayıcı çıktısıyla karşılaştırır. |
+| `.venv/bin/python tests/test_capture.py` | Mobil kapak, kaydırılan yazı, yan paneller, oyun listesi ve tahta görüntülerini tarayıcı çıktısıyla karşılaştırır. |
 | `.venv/bin/python tests/flow.py` | İlk giriş, atama, not, yanıt ve video oluşturma adımlarını iki rolle dener. |
 | `.venv/bin/python tests/workspace_flow.py` | Yönetici, editör, katkıcı ve inceleyici ekranlarını tarayıcıda dener. |
 
@@ -83,7 +83,7 @@ Sisteminde Chromium zaten kuruluysa tarayıcı testlerine `CHROMIUM_PATH` ortam 
 
 ## Kaynaklar
 
-- [Satranç Okur 0.9.0](../web-export/Satranc-Okur-Web.html) ve [Okur bildirimleri](../reader/web/src/notices.txt).
+- [Satranç Okur 0.9.1](../web-export/Satranc-Okur-Web.html) ve [Okur bildirimleri](../reader/web/src/notices.txt).
 - [Amsterdam arşiv fotoğrafı](../reader/web/public/images/jan-timman-amsterdam-1978-a.jpg) · Koen Suyk, 1978, Anefo / Hollanda Ulusal Arşivi, Wikimedia Commons, CC0 1.0.
 - [Satranç Okur müziği](../media/reel/score/full.flac) ve [medya kayıtları](../media/). Yeniden yayımlamadan önce her içeriğin kullanım koşullarını kontrol et.
 - [html2canvas 1.4.1](studio/html2canvas-LICENSE.txt) · Niklas von Hertzen, MIT.

@@ -95,7 +95,7 @@ with tempfile.TemporaryDirectory() as data,sync_playwright() as pw:
   click(a,'nav:notes');a.wait_for_selector('.item');snap(a,'notes')
   assert a.locator('.item').count()==2
   a.locator('.item').first.click()
-  a.get_by_text('Okur 0.9.0',exact=False).first.wait_for()
+  a.get_by_text('Okur 0.9.1',exact=False).first.wait_for()
   a.fill('#reply','Düzeltildi.');a.select_option('#state','done');a.locator('[data-do^=answer]').click()
   b.wait_for_timeout(500);click(b,'nav:notes');b.locator('.item').first.click();b.get_by_text('Düzeltildi.').wait_for();snap(b,'responded')
   click(a,'nav:media');click(a,'new')

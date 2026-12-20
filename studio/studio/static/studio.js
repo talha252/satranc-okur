@@ -2,8 +2,8 @@
 'use strict';
 const $=s=>document.querySelector(s), el=id=>document.getElementById(id), root=el('app'), modal=el('modal'), toast=el('toast')
 const h=s=>String(s??'').replace(/[&<>]/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[a])).replaceAll('"','&quot;').replaceAll("'","&#39;")
-const readerVersion=9
-const readerReleases={8:'0.8.0',9:'0.9.0'}
+const readerVersion=10
+const readerReleases={8:'0.8.0',9:'0.9.0',10:'0.9.1'}
 const roles={admin:'Yönetici',editor:'Editör',contributor:'Katkıcı',reviewer:'İnceleyici'}
 const canEdit=()=>S.role!=='reviewer'
 const canManage=()=>S.admin||S.role==='editor'

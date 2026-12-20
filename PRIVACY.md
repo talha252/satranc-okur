@@ -2,9 +2,11 @@
 
 **20 Aralık 2026** · [Başlangıç](README.md) · [İnceleyici rehberi](EKIP.md) · [Özel bildirim](SECURITY.md)
 
-## Herkese açık Satranç Okur 0.9.0
+## Herkese açık Satranç Okur 0.9.1
 
 **Hesap açman gerekmez.** Yer imleri, okuma konumu ve ayarlar cihazında, uygulamanın veya tarayıcının kendi depolama alanında kalır. Okur, **Kısa rehber**’i açtığını cihazında hatırlar. Bu bilgi kapaktaki rehber bağlantısını gizlemek için kullanılır. Okuyucuda reklam, kullanım analizi veya hesaplar arasında eşitleme yoktur.
+
+Akış 0.9.1, 0.9.0 ile aynı yerel depolama alanını kullanır. Kayıtlarını korumak için uygulamayı kaldırmadan güncelle.
 
 Android’de **Satranç Okur Akış** (`app.satrancvs.okur.akis`) ile **Satranç Okur 0.8.0** aynı telefonda bulunabilir. İki uygulama ayrı depolama alanları kullanır. Eski uygulamadaki yer imleri, okuma konumu ve ayarlar Akış’a aktarılmaz.
 
@@ -17,7 +19,7 @@ Lichess’te analiz açmayı seçtiğinde ekrandaki konum bağlantıya eklenir. 
 
 Bir kaydı kaldırmak için aynı yer imi simgesine tekrar dokun. Tüm yerel kayıtları silmek istersen tarayıcının site verilerini veya Android ayarlarından uygulama verilerini temizleyebilirsin. Bu işlem yer imlerini, okuma konumunu ve ayarlarını da siler. Ayrı kaydettiğin dosyalar kalır.
 
-Bu açıklama herkese açık 0.9.0 paketi içindir. Önceki sürümler farklı ağ özellikleri içerebilir.
+Bu açıklama herkese açık 0.9.1 paketi içindir. Önceki sürümler farklı ağ özellikleri içerebilir.
 
 ## Davetli Satranç Studio 0.2.0
 

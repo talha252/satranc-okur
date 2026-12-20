@@ -34,4 +34,4 @@ Sosyal medyada yayımlamadan önce [editör kontrol listesini](../EDITOR.md) tam
 
 [Video üretimi](../../media/issue-01/README.md) · [Tahta ve hamle testleri](../../database/hisarlar/README.md) · [Dört dosyanın SHA-256 değerleri](SHA256SUMS.txt) · [Sıradaki işler](../../ROADMAP.md)
 
-Video, künye ve Hisarlar dosyaları [Sayı 01 koleksiyonunda](https://github.com/talha252/satranc-okur/releases/tag/issue-01) kalır. Dergiyi okumak için [Okur 0.9.0](https://github.com/talha252/satranc-okur/releases/tag/v0.9.0) sayfasından **Satranç Okur Akış** uygulamasını veya çevrimdışı HTML dosyasını indir. Android’de Akış ayrı kurulur. Telefonundaki 0.8.0 sürümünü kaldırmana gerek yok.
+Video, künye ve Hisarlar dosyaları [Sayı 01 koleksiyonunda](https://github.com/talha252/satranc-okur/releases/tag/issue-01) kalır. Dergiyi okumak için [Okur 0.9.1](https://github.com/talha252/satranc-okur/releases/tag/v0.9.1) sayfasından **Satranç Okur Akış** uygulamasını veya çevrimdışı HTML dosyasını indir. Android’de Akış 0.9.0 kuruluysa **Güncelle**, ilk kez kuruyorsan **Yükle**’yi seç. Ayrı çalışan Satranç Okur 0.8.0’ı kaldırmana gerek yok.

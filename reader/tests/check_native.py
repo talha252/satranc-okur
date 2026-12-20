@@ -28,7 +28,7 @@ def check_public_apk():
     aapt = sdk / 'build-tools/35.0.0/aapt'
     badge = run([aapt, 'dump', 'badging', args.apk], check=True, text=True,
                 capture_output=True).stdout
-    assert "package: name='app.satrancvs.okur.akis' versionCode='12' versionName='0.9.0'" in badge
+    assert "package: name='app.satrancvs.okur.akis' versionCode='13' versionName='0.9.1'" in badge
     assert "application-label:'Satranç Okur Akış'" in badge
     assert "launchable-activity: name='app.satrancvs.okur.MainActivity'" in badge
     assert set(re.findall(r"uses-permission: name='([^']+)'", badge)) == {

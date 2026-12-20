@@ -1,7 +1,7 @@
 import { portable, archiveEnabled, asset } from './portable';
 import Palavan from './Palavan';
 import Magazine,{ModeControls,turnPreferences,forgetVisit,type Mode} from './Magazine';
-import QuickContents,{ContentsPull} from './QuickContents';
+import QuickContents,{ArticleNav} from './QuickContents';
 import StudyDock from './StudyDock';
 import {GuideLink, ReaderGuide, ReadingTools, startReading, useReaderSwipes} from './ReaderNavigation';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -963,7 +963,7 @@ function About() {
     <div className="pad about-page">
       <Knight size={40} />
       <h1>Satranç Okur</h1>
-      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.9.0</p>
+      <p>Satranç vs. dergisi için bağımsız okuma uygulaması. Sürüm 0.9.1</p>
       {portable ? <p>Dergi ve oyunlar çevrimdışı açılır. Tarayıcın izin verirse kayıtların ve okuma konumun bu cihazda saklanır. Dış bağlantılar için internet gerekir.</p> : <><p>
         Yazılar ve oyunlar çevrimdışı çalışır. Kayıtların ve okuma konumun bu cihazda kalır. Dış bağlantılar
         başka bir uygulamada açılır.
@@ -988,8 +988,9 @@ export default function App() {
   const [mode,setMode]=useState(()=>read<Mode>('mode','scroll'));
   const [feedback,setFeedback]=useState(turnPreferences);
   const [autoGames,setAutoGames]=useState(()=>archiveEnabled && read('autoGames',true));
-  const [quick,setQuick]=useState<'contents'|'others'|null>(null);
+  const [quick,setQuick]=useState<'contents'|'others'|'pull'|null>(null);
   const openContents=useCallback(()=>setQuick('contents'),[]);
+  const pullContents=useCallback(()=>setQuick('pull'),[]);
   const openOthers=useCallback(()=>setQuick('others'),[]);
   const [guide,setGuide]=useState(false);
   const number = Number(new URLSearchParams(search).get("sayi"));
@@ -1248,8 +1249,9 @@ export default function App() {
           </div>
         )}
       </main>
-      {currentStory && !paged && <ContentsPull open={openContents} inline={page==='/'}/>}
+      {currentStory && !paged && <ArticleNav a={currentStory} open={openContents} pullUp={pullContents} inline={page==='/'}/>}
       {currentStory && quick && <QuickContents key={quick} a={currentStory} inline={page==='/'}
+        side={paged || quick==='pull' ? undefined : quick==='others' ? 'right' : 'left'}
         others={quick==='others'} onContents={openContents} close={()=>setQuick(null)}/>}
       {guide && <ReaderGuide mode={mode} settings={settings} close={()=>setGuide(false)}/>}
       {!detail && (

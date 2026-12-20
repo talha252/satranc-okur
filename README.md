@@ -4,20 +4,20 @@
 
 **Kapaktan okumaya başla. Yazıdaki hamleleri tahtada dene.**
 
-[**Satranç Okur Akış · Android**](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Akis-0.9.0.apk)　·　[**Çevrimdışı HTML’yi indir**](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Web.html)　·　[**Studio’da ilk notum**](EKIP.md)
+[**Satranç Okur Akış · Android**](https://github.com/talha252/satranc-okur/releases/download/v0.9.1/Satranc-Okur-Akis-0.9.1.apk)　·　[**Çevrimdışı HTML’yi indir**](https://github.com/talha252/satranc-okur/releases/download/v0.9.1/Satranc-Okur-Web.html)　·　[**Studio’da ilk notum**](EKIP.md)
 
-Okur 0.9.0　·　Studio 0.2.0　·　Türkçe
+Okur 0.9.1　·　Studio 0.2.0　·　Türkçe
 
 </div>
 
-**Android 8 ve üzeri** · **Satranç Okur Akış** ayrı bir uygulama olarak kurulur. APK’yı açıp **Yükle**’ye dokun. [Satranç Okur 0.8.0](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) telefonunda kalabilir. İki uygulamanın yer imleri, okuma konumları ve ayarları ayrıdır.
+**Android 8 ve üzeri** · **Satranç Okur Akış 0.9.0** kuruluysa APK’yı açıp **Güncelle**’ye dokun. İlk kez kuruyorsan **Yükle**’yi seç. [Satranç Okur 0.8.0](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) telefonunda kalabilir. İki uygulamanın yer imleri, okuma konumları ve ayarları ayrıdır.
 
 [Satranç vs.](https://satrancvs.com/) yazılarını ve oyunlarını **Okur** ile çevrimdışı okuyabilirsin. **Studio** ise yazı ve videoları birlikte incelemek için kullandığımız davetli çalışma alanı. Proje bağımsız olarak geliştiriliyor. Derginin resmî uygulaması değildir.
 
 <p align="center">
   <img alt="Jan Timman’ın yer aldığı kapak ve sağ üstteki Ayarlar düğmesi" src="docs/reader.png" width="30%">
-  <img alt="Kısa rehberde kaydırma yönleri ve okuma ayarları" src="docs/guide-reader.png" width="30%">
-  <img alt="Diğer yazılar listesinde başlıklar, yazarlar ve okuma süreleri" src="docs/other-articles.png" width="30%">
+  <img alt="Soldan açılan İçindekiler paneli ve arama alanı" src="docs/contents-drawer.png" width="30%">
+  <img alt="Sağdan açılan Diğer yazılar panelinde başlıklar ve okuma süreleri" src="docs/other-articles.png" width="30%">
 </p>
 
 ## İlk dakikan
@@ -26,9 +26,11 @@ Yeni kurulumda **kapak** açılır. **Akış** modunda, kapağın hemen altında
 
 | Hareket | Ne açılır? |
 | --- | --- |
-| → Sağa kaydır | **İçindekiler** bölümünde bütün sayıyı gör, başlık veya yazar ara. |
+| → Sağa kaydır | Soldan açılan **İçindekiler** panelinde başlık veya yazar ara. Sola kaydırarak kapat. |
 | ← Kapakta sola kaydır | İlk yazı açılır. **Oku** düğmesi de aynı işi yapar. |
-| ← Yazıdayken sola kaydır | **Diğer yazılar** listesinden yeni bir başlık seç. |
+| ← Yazıdayken sola kaydır | Sağdan açılan **Diğer yazılar** panelinden bir başlık seç. Sağa kaydırarak kapat. |
+
+**Okurken** alttaki **Önceki** ve **Sonraki** oklarıyla yazı değiştir. Ortadaki **1 / 9** ilk yazıda olduğunu gösterir. Sayıya dokunarak içindekileri açabilirsin. Kitapta aynı oklarla 13 bölüm arasında gezebilirsin.
 
 **Ayarlar → Kısa rehber** ile hareketleri yeniden görebilirsin. Sayfa çevirmeyi seçtiysen **Ayarlar → Akış** ile kaydırarak okumaya geç.
 
@@ -42,8 +44,8 @@ Yeni kurulumda **kapak** açılır. **Akış** modunda, kapağın hemen altında
 
 | Yapmak istediğin | İlk adım |
 | --- | --- |
-| Android telefonda okumak | [APK’yı indir](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Akis-0.9.0.apk) ve **Yükle → Aç → Oku** adımlarını izle. Android 8 veya üzeri gerekir. [Kurulum yardımı](reader/README.md#android-kurulumu) |
-| Tarayıcıda okumak | [HTML dosyasını indir](https://github.com/talha252/satranc-okur/releases/download/v0.9.0/Satranc-Okur-Web.html) ve Chrome veya Edge ile aç. [Dosya açılmazsa](reader/web/PORTABLE.md) |
+| Android telefonda okumak | [APK’yı indir](https://github.com/talha252/satranc-okur/releases/download/v0.9.1/Satranc-Okur-Akis-0.9.1.apk) ve kurulumdan sonra **Aç → Oku** yolunu izle. Android 8 veya üzeri gerekir. [Kurulum yardımı](reader/README.md#android-kurulumu) |
+| Tarayıcıda okumak | [HTML dosyasını indir](https://github.com/talha252/satranc-okur/releases/download/v0.9.1/Satranc-Okur-Web.html) ve Chrome veya Edge ile aç. [Dosya açılmazsa](reader/web/PORTABLE.md) |
 | Davet geldi, görüş bildireceğim | Kişisel bağlantını tarayıcıda aç. Bir bölüm seç ve **Not bırak → Gönder** adımlarını izle. [Telefonda ilk adımlar · PDF](docs/Satranc-Ilk-Adim.pdf) |
 | Yazı, kaynak veya düzeltme önermek | [Katkı seçenekleri ve örnek mesajlar](CONTRIBUTING.md) |
 | Bir inceleme düzenlemek | [Ekip rolleri, görev panosu ve yayın kontrolü](docs/EDITOR.md) |
@@ -84,6 +86,6 @@ Ana sayfada bekleyen incelemeleri, ilerlemeyi ve son işlemleri görebilirsin. *
 | Editoryal çalışmalar | [Kaynaklar, film ve görsel üretimi](media/README.md) |
 | Dergi sitesi | [Yayın öncesi değişiklik önerisi](website/README.md) |
 
-[Doğrulama çalıştırmaları](https://github.com/talha252/satranc-okur/actions) · [Okur 0.9.0 paketleri](https://github.com/talha252/satranc-okur/releases/tag/v0.9.0)
+[Doğrulama çalıştırmaları](https://github.com/talha252/satranc-okur/actions) · [Okur 0.9.1 paketleri](https://github.com/talha252/satranc-okur/releases/tag/v0.9.1)
 
 Metinler, çeviriler, fotoğraflar ve diğer içeriklerin hakları sahiplerine aittir. Yeniden kullanmadan önce [kaynak ve lisans kayıtlarını](reader/web/src/notices.txt) incele.
