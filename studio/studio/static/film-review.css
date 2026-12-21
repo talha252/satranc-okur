@@ -1,0 +1,39 @@
+.film-review-holder, .film-review { width: 100%; min-width: 0; }
+.film-review { display: grid; justify-items: center; gap: 8px; }
+.film-review .fr-screen {
+  position: relative;
+  aspect-ratio: var(--review-aspect);
+  width: min(100%, calc(55dvh * var(--review-aspect)));
+  overflow: hidden;
+  background: #101617;
+}
+.film-review .film-photo > img {
+  max-height: none;
+  object-fit: cover;
+  border-radius: 0;
+}
+.film-review fieldset {
+  min-width: 0;
+  width: min(100%, 410px);
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.film-review fieldset .row { justify-content: center; }
+.film-review fieldset button { min-width: 44px; min-height: 44px; }
+.film-review fieldset button:disabled { cursor: default; opacity: .42; }
+.film-review .fr-play { min-width: 120px; }
+.film-review fieldset button[hidden], .film-review .fr-status:empty { display: none; }
+.film-review .fr-time { font-variant-numeric: tabular-nums; color: #dce7e5; }
+.film-review .fr-status { color: var(--mint); }
+.film-review input[type=range] {
+  height: 36px;
+  padding: 0;
+  margin: 0;
+  display: block;
+  cursor: pointer;
+  accent-color: var(--mint);
+}
+@media (max-width: 820px) {
+  .film-review .fr-screen { width: min(100%, calc(48dvh * var(--review-aspect))); }
+}

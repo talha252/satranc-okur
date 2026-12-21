@@ -13,7 +13,7 @@ from PIL import Image, ImageOps
 import render
 import collaboration
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get("STUDIO_DATA",ROOT/"data")).resolve()
@@ -56,7 +56,12 @@ def init():
                          CHECK (role IN ('reviewer','contributor','editor'))""")
         c.execute("CREATE TABLE IF NOT EXISTS uploads(name TEXT PRIMARY KEY, owner TEXT NOT NULL)")
         collaboration.init(c)
-        c.execute('PRAGMA user_version=2')
+        # The current revision stays in projects. Keep its document in the
+        # same transaction as each edit, without touching existing reviews.
+        c.execute("""CREATE TABLE IF NOT EXISTS project_versions (
+            project TEXT NOT NULL, version INTEGER NOT NULL, edited INTEGER NOT NULL,
+            doc TEXT NOT NULL, writers TEXT NOT NULL, PRIMARY KEY(project,version))""")
+        c.execute('PRAGMA user_version=3')
     if ADMIN:
         for p in (ROOT/'assets').iterdir():
             if p.is_file() and not (ASSETS/p.name).exists():shutil.copyfile(p,ASSETS/p.name)
@@ -238,8 +243,9 @@ def get(c,pid,u):return project(c.execute(Q+'where id=?',(pid,)).fetchone(),u)
 def image_names(c,u):
     if u['role']=='reviewer':return set()
     if manages(u):return {x.name for x in ASSETS.glob('*.jpg') if x.is_file()}
-    # Contributors can use the starter image, own uploads and assigned art.
+    # Contributors can use the starter kit, own uploads and assigned art.
     names={'club.jpg'}
+    names.update(x.name for x in ASSETS.glob('issue01-*.jpg') if x.is_file())
     names.update(r[0] for r in c.execute('select name from uploads where owner=?',(u['id'],)))
     for r in c.execute("select doc,phase,assigned from projects"):
         if visible(r,u):names.update(x['image'] for x in json.loads(r['doc'])['scenes'])
@@ -265,8 +271,20 @@ def home(u=Depends(auth)):
 
 class Scene(BaseModel):
     text:str=Field(min_length=1,max_length=200)
-    duration:int=Field(ge=1,le=30)
+    duration:float=Field(ge=1,le=30,allow_inf_nan=False)
     image:str=Field(pattern=r'^[A-Za-z0-9_-]{1,48}\.jpg$')
+    byline:str=Field(default='',max_length=120)
+    eyebrow:str=Field(default='',max_length=80)
+    subtitle:str=Field(default='',max_length=200)
+    color:str=Field(default='#f4ba72',pattern=r'^#[a-fA-F0-9]{6}$')
+    layout:Literal['cover','split','paper']='cover'
+    transition:Literal['fade','cut','slide']='fade'
+    x:float=Field(default=50,ge=0,le=100,allow_inf_nan=False)
+    y:float=Field(default=65,ge=0,le=100,allow_inf_nan=False)
+    fx:float=Field(default=50,ge=0,le=100,allow_inf_nan=False)
+    fy:float=Field(default=38,ge=0,le=100,allow_inf_nan=False)
+    scale:int=Field(default=100,ge=70,le=145)
+
 class Document(BaseModel):
     title:str=Field(min_length=1,max_length=90)
     format:Literal['reel','post','x']
@@ -274,6 +292,10 @@ class Document(BaseModel):
     source:str=Field(default='',max_length=400)
     credits:str=Field(default='',max_length=1600)
     music:bool=False
+    design:Literal['classic','film']='classic'
+    aspect:Literal['9:16','1:1','16:9']='9:16'
+    volume:int=Field(default=75,ge=0,le=100)
+    musicStart:float=Field(default=0,ge=0,le=30,allow_inf_nan=False)
     scenes:list[Scene]=Field(min_length=1,max_length=25)
 class Project(Document):
     id:str=''
@@ -285,7 +307,57 @@ def validate(b,c,u):
     if b.format!='reel' and len(b.scenes)!=1:fail(400,'Bu formatta tek görsel kullanın.')
     if sum(x.duration for x in b.scenes)>180:fail(400,'En fazla 180 saniye.')
     if b.format=='x' and len(b.caption)>280:fail(400,'X metnini 280 karaktere kısaltın.')
-    return b.model_dump(include=set(Document.model_fields))
+    if b.design=='film':
+        if b.format!='reel':fail(400,'Video için Reels biçimini seçin.')
+        return b.model_dump(include=set(Document.model_fields))
+    # Keep classic documents compatible with the still and legacy Reel tools.
+    if any(not x.duration.is_integer() for x in b.scenes):
+        fail(400,'Klasik sahneler için tam saniye kullanın.')
+    return dict(title=b.title,format=b.format,caption=b.caption,source=b.source,
+                credits=b.credits,music=b.music,
+                scenes=[dict(text=x.text,image=x.image,duration=int(x.duration)) for x in b.scenes])
+
+@app.get('/api/video-template')
+def video_template(u=Depends(writer)):
+    path=ROOT/'private'/'issue01.json'
+    if not path.is_file():fail(404,'Sayı 01 henüz hazırlanmadı. Boş bir videoyla başlayabilirsiniz.')
+    template=Document.model_validate_json(path.read_bytes())
+    with db() as c:return validate(template,c,u)
+
+@app.get('/api/video-music')
+def video_music(u=Depends(writer)):
+    path=ASSETS/'full.flac'
+    if not path.is_file():fail(404,'Müzik dosyası bulunamadı.')
+    return FileResponse(path,media_type='audio/flac')
+
+@app.get('/api/scene-music/{pid}/{ver}')
+def scene_music(pid:str,ver:int,u=Depends(auth)):
+    with db() as c:p=get(c,pid,u)
+    if p['version']!=ver or p.get('design')!='film' or not p.get('music'):
+        fail(404,'Bu sürümde müzik yok.')
+    return video_music(u)
+
+@app.get('/api/versions/{pid}')
+def versions(pid:str,u=Depends(writer)):
+    with db() as c:
+        c.execute('BEGIN')
+        collaboration.check_current(c,u)
+        get(c,pid,u)
+        allowed=image_names(c,u)
+        result=[]
+        # A later assignment must not expose a draft from before that assignment.
+        # Never return old artwork outside the writer's current media permissions.
+        for row in c.execute("""SELECT version,edited,doc,NULL writers FROM projects WHERE id=?
+                               UNION ALL
+                               SELECT version,edited,doc,writers FROM project_versions WHERE project=?
+                               ORDER BY version DESC""",(pid,pid)):
+            if row['writers'] and not manages(u) and u['id'] not in json.loads(row['writers']):
+                continue
+            doc=json.loads(row['doc'])
+            if all(scene['image'] in allowed for scene in doc['scenes']):
+                result.append(dict(version=row['version'],edited=row['edited'],doc=doc))
+        return result
+
 @app.post('/api/save')
 def save(b:Project,u=Depends(writer)):
     pid=b.id or uid()
@@ -296,6 +368,9 @@ def save(b:Project,u=Depends(writer)):
         if old:
             if old['version']!=b.version:fail(409,'Yeni bir sürüm var. Sayfayı yenileyin.')
             assigned=staff(c,pid)
+            c.execute("""INSERT INTO project_versions(project,version,edited,doc,writers)
+                         SELECT id,version,edited,doc,? FROM projects WHERE id=?""",
+                      (json.dumps(assigned),pid))
             c.execute("update projects set doc=?,version=version+1,edited=?,phase='draft',due=?,assigned=? where id=?",
                       (json.dumps(doc),now(),b.due,json.dumps(assigned),pid))
         else:
@@ -352,6 +427,20 @@ def frame(pid:str,ver:int,idx:int,u=Depends(auth)):
     with db() as c:p=get(c,pid,u)
     if ver!=p['version'] or not 0<=idx<len(p['scenes']):fail(404,'Sahne artık mevcut değil.')
     return jpeg(render.still(p,ASSETS,idx))
+
+@app.get('/api/scene-image/{pid}/{ver}/{idx}')
+def scene_image(pid:str,ver:int,idx:int,u=Depends(auth)):
+    with db() as c:
+        c.execute('BEGIN')
+        collaboration.check_current(c,u)
+        p=get(c,pid,u)
+    if p.get('design')!='film' or ver!=p['version'] or not 0<=idx<len(p['scenes']):
+        fail(404,'Sahne artık mevcut değil.')
+    name=p['scenes'][idx]['image']
+    if not re.fullmatch(r'[a-zA-Z0-9_-]{1,48}\.jpg',name) or not (ASSETS/name).is_file():
+        fail(404,'Görsel bulunamadı.')
+    return FileResponse(ASSETS/name,media_type='image/jpeg')
+
 @app.get('/api/media/{pid}/{ver}/{name}')
 def media(pid:str,ver:int,name:str,u=Depends(auth)):
     with db() as c:p=get(c,pid,u)

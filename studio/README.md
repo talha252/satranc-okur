@@ -1,4 +1,6 @@
-# Satranç Studio 0.2.0
+# Satranç Studio 0.3.0
+
+**İlk videon için** [bir sahneyi adım adım düzenle](../docs/VIDEO.md). Kişisel hesabınla **Video oluştur** düğmesine dokun. Sayı 01’in bir kopyası açılır. **Boş başla** seçeneğiyle tek sahneden de başlayabilirsin. Kurulum adımları kendi bilgisayarında Studio çalıştıracak geliştiriciler içindir.
 
 **Davetle mi geldin?** Sana gelen bağlantıyı tarayıcıda aç. Kendi hesabınla giriş yap. Bir sayfa veya video seç, **Not bırak** ile bir cümle yaz ve **Gönder**’e dokun. Yanıt için telefonda **Gelenler**, bilgisayarda **Bildirimler** bölümüne bak. İnceleyici olarak bu sayfadaki kurulumu atlayabilirsin.
 
@@ -13,11 +15,25 @@ Tüm depoyu indir. Terminalde bu README’nin bulunduğu `studio/` dizinini aç.
 | Sıra | Komut | İşlev |
 | --- | --- | --- |
 | 1 | `python3 -m venv .venv` | Projeye özel Python ortamı oluşturur. |
-| 2 | `.venv/bin/python -m pip install -r requirements.txt` | Web sunucusu ve görsel işleme paketlerini kurar. |
-| 3 | `.venv/bin/python prepare.py` | Depodaki Okur 0.9.1, fotoğraf ve müzik dosyalarını doğrular ve yerel kopyalarını hazırlar. |
-| 4 | `.venv/bin/python local.py` | Yönetici ve davetli ekip ekranlarını yalnızca bu bilgisayarda açar. |
+| 2 | `.venv/bin/python -m pip install -r requirements.txt` | Web sunucusu, görsel işleme paketleri ve Playwright’ı kurar. |
+| 3 | `.venv/bin/python -m playwright install chromium --only-shell` | HTML ve CSS sahnelerini MP4 için işleyen Chromium’u kurar. |
+| 4 | `.venv/bin/python prepare.py` | Depodaki Okur 0.9.1 dosyasını ve şablonun medya dosyalarını hazırlar. |
+| 5 | `.venv/bin/python local.py` | Yönetici ve davetli ekip ekranlarını yalnızca bu bilgisayarda açar. |
+
+Chromium zaten kuruluysa 3. adımı atlayıp `STUDIO_CHROMIUM` ortam değişkenine çalıştırılabilir dosyanın tam yolunu verebilirsin. Sunucuda dosyaya video oluşturan yönetici hizmetinin kullanıcısı erişebilmelidir. Ekibin telefonuna Playwright veya FFmpeg kurmak gerekmez.
+
+Tam Sayı 01 denemesinde 1.323 kare ve 44,1 saniyelik ses üretildi. Tek dışa aktarma işlemi yaklaşık 1 GiB belleğe ulaştı. Uygulama, Chromium ve FFmpeg için işlem ve bellek sınırlarını birlikte değerlendir. Aynı anda tek video üreten yönetici hizmetini tek çalışanla başlat. İnceleme hizmetinde video işçisi çalışmaz.
 
 Terminali açık tut. Yönetici için her başlatmada yeni bir parola üretilir. Bu parolayı ve terminal görüntülerini paylaşma. Sunucuyu durdurmak için terminalde Ctrl+C kullan.
+
+## İlk MP4 denemesi
+
+1. [Yerel yönetici](http://127.0.0.1:8070/) ekranında kullanıcı adı olarak `admin`, parola olarak terminalde üretilen değeri kullan.
+2. **Video oluştur** ile Sayı 01 şablonunu aç. Dokuz başlığı, açılışı ve kapanışı kontrol et. Üçüncü sahne olan **İlk sayı, ilk hamle** başlığına bir saniye ekle.
+3. **Oynat** ile yazıyı ve müziği denetle. **Kaydet → MP4 oluştur → MP4 indir** adımlarıyla videoyu al. İndirdiğin dosyanın yaklaşık 45 saniye sürdüğünü, dikey açıldığını ve müziğin duyulduğunu kontrol et.
+4. Taslakta başka bir değişiklik kaydet. **Sürümler** bölümünde önceki kaydı bulup **Yeni sürüm olarak kaydet** düğmesini dene. Bir önceki MP4 dosyasının değişmediğini doğrula.
+
+Bir video en çok 25 sahne ve toplam 180 saniye içerebilir. Her sahne 1–30 saniye sürer. Başlık alanı 200 karakterle sınırlıdır.
 
 ## İki ayrı tarayıcı penceresinde deneme
 
@@ -39,14 +55,20 @@ Yeni bir sürüm kaydettiğinde veya **Onayla**’ya bastığında inceleyici er
 | [studio/app.py](studio/app.py) | FastAPI, yetki kontrolleri, hesaplar, sürümler, inceleme ve SQLite işlemleri |
 | [studio/collaboration.py](studio/collaboration.py) | Bir nota bağlı yorumlar, etiketler, bildirimler, görevler ve işlem geçmişi |
 | [studio/backup.py](studio/backup.py) | Özel yedek oluşturma, doğrulama ve ayrı dizine geri yükleme |
-| [studio/render.py](studio/render.py) | Pillow ile kareler, FFmpeg ile MP4 ve SRT altyazılar |
+| [issue_template.py](issue_template.py) | Sayı 01’in özgün başlıklarıyla 44,1 saniyelik düzenlenebilir başlangıç projesi |
+| [studio/static/video-editor.js](studio/static/video-editor.js) ve [film-review.js](studio/static/film-review.js) | Sahne düzenleme, sürüm seçimi ve MP4 hazır olmadan oynatılabilen inceleme ekranı |
+| [studio/static/film.js](studio/static/film.js) ve [film.css](studio/static/film.css) | Tarayıcı ön izlemesi ve MP4 için ortak HTML ve CSS sahneleri |
+| [studio/film_export.py](studio/film_export.py) | Chromium ile kareler, FFmpeg ile MP4, kapak ve zaman kodlu SRT altyazılar |
+| [studio/render.py](studio/render.py) | Klasik taslaklar için Pillow ve FFmpeg ile görsel ve video üretimi |
 | [studio/static/](studio/static/) | Web arayüzü, ekran yakalama, çizim araçları ve ekip rehberi |
 | [studio/seed.json](studio/seed.json) | İlk kurulumda yüklenen iki örnek |
-| `studio/assets/` ve `studio/private/` | Hazırlık sırasında oluşturulan yerel medya ve Okur kopyası |
+| `studio/assets/`, `studio/static/fonts/` ve `studio/private/` | Hazırlık sırasında oluşturulan yerel medya, yazı tipleri, Sayı 01 şablonu ve Okur kopyası |
 | `local-data/` | Yerel veritabanı, yüklenen görseller ve oluşturulan dosyalar |
 | `tmp/` | Tarayıcı testlerinin ekran görüntüleri |
 
-`prepare.py` internetten dosya indirmez. Kaynağın SHA-256 özeti beklenenden farklıysa veya hedefte başka bir dosya varsa durur. Bu durumda önce indirilen depo sürümünü kontrol et. Okur güncellendiğinde gömülü betiğin içerik güvenliği ilkesiyle uyumunu da test et. İnceleyicilerden gelen HTML’yi okuyucu dosyası olarak kullanma.
+`prepare.py` Python’un standart kitaplığıyla çalışır. İnternetten dosya indirmez. Şablon için depodaki Okur görsellerini, [Tokatlıyan kartpostalını](../media/palavan/Tokatliyan.jpg) ve [Muğla diyagramını](template/mugla.jpg) kullanır. Her çalıştırmada `studio/private/issue01.json` dosyasını yeniler. Kaydettiğin çalışmalar veritabanında ayrı tutulur.
+
+Kaynak doğrulaması başarısız olursa önce indirilen depo sürümünü kontrol et. Okur güncellendiğinde gömülü betiğin içerik güvenliği ilkesiyle uyumunu da test et. İnceleyicilerden gelen HTML’yi okuyucu dosyası olarak kullanma.
 
 Yerel veri klasörlerini, yedekleri, ekran görüntülerini, kimlik bilgilerini ve ortam dosyalarını sürüm kontrolüne ekleme. Gerçek bir kurulumda yönetici hizmetine özel erişim gerekir. Ekip portalı kişisel hesap kullanır. Bildirimler Studio içinde görünür. Davetleri ve sosyal medya gönderilerini yetkili kişi kendisi iletir.
 
@@ -55,6 +77,13 @@ Yerel veri klasörlerini, yedekleri, ekran görüntülerini, kimlik bilgilerini 
 **Okuyucuyu aç** ile kapağa gel. Sağa kaydırınca **İçindekiler** soldan açılır. Sola kaydırarak paneli kapat ve kapakta **Oku**’ya dokun. Yazıda sola kaydırınca **Diğer yazılar** sağdan açılır. Sağa kaydırarak kapat. Alttaki oklarla yazı değiştir. Ortadaki sayıya dokunarak içindekilere dön. Bir panel açıkken veya yazıyı okurken **Not bırak** ile görüntü al. Notun başlığını ve çizimini gönderirken kontrol et. **Ayarlar → Kısa rehber** hareketleri gösterir. Sayfa çevirmek için **Dergi** modunu seç.
 
 Yerel kurulumunu yenilerken önce çalışan Studio’yu durdur. Eski `studio/private/reader.html` dosyasını depo dışına yedekle ve hedef dizinden taşı. Yeni sürümün `prepare.py` komutunu yeniden çalıştır. Okur dosyası, sunucunun içerik güvenliği ilkesi ve Studio arayüzü aynı sürümden gelmeli. Sonra aşağıdaki görüntü ve not testlerini çalıştır. Önceki notların sürüm bilgisi korunur.
+
+## 0.2.0’dan geçiş
+
+1. [Kurtarma rehberindeki](RECOVERY.md) adımlarla yedek al ve ayrı dizinde doğrula. Geçişten önce devam eden video işlerinin bitmesini bekle.
+2. İki hizmeti durdur. Uygulamayı ve statik dosyaları birlikte güncelle. Mevcut çalışma dizinini, özel dosyaları ve hesapları koru. Yeni bağımlılıkları, Chromium’u ve şablon dosyalarını yukarıdaki 2–4. adımlarla hazırla.
+3. Yönetici hizmetini, ardından ekip hizmetini başlat. Eski bir taslağın başlığını, sürümünü, notlarını ve atamalarını kontrol et. Sürüm geçmişi güncelleme sırasında elde bulunan kayıttan başlar. Geçmişte üzerine yazılmış kayıtlar oluşturulamaz.
+4. Yeni bir deneme taslağında kaydetmeyi, MP4 oluşturmayı ve atanmış bir inceleyicinin not göndermesini sına. Yönetici yeniden incelemeye açana kadar yeni sürümün inceleyiciye görünmediğini doğrula.
 
 ## 0.1.1’den geçiş
 
@@ -68,15 +97,18 @@ Geri dönüş gerekirse iki hizmeti durdur. Yeni sürümde oluşan verileri ayr�
 
 ## Doğrulama
 
-Başlamadan önce `local.py` çalışıyorsa durdur. Testler geçici veritabanları kullanır. Kurulumun ilk üç adımından sonra aynı dizinde ilerle.
+Başlamadan önce `local.py` çalışıyorsa durdur. Testler geçici veritabanları kullanır. Kurulumun ilk dört adımından sonra aynı dizinde ilerle.
 
 | Komut | Kontrol |
 | --- | --- |
 | `.venv/bin/python -m pip install -r requirements-test.txt` | Uygulama ve test bağımlılıklarını kurar. |
 | `.venv/bin/python -m playwright install chromium` | Tarayıcı testleri için Chromium’u kurar. |
-| `.venv/bin/python -m unittest discover -s tests -v` | Önceki sürümden geçiş, rol ve erişim sınırları, yorumlar, görevler, bildirimler, parola yenileme, medya çıktıları ve yedekten dönüş |
+| `.venv/bin/python -m unittest discover -s tests -v` | Önceki sürümden geçiş, rol ve erişim sınırları, sürüm geçmişi, yorumlar, görevler, bildirimler, parola yenileme, medya çıktıları ve yedekten dönüş |
+| `.venv/bin/python -m unittest discover -s tests -p 'test_film_*.py' -v` | Yalnızca video ile ilgili API ve dışa aktarma testlerini yineler. |
 | `.venv/bin/python tests/test_capture.py` | Mobil kapak, kaydırılan yazı, yan paneller, oyun listesi ve tahta görüntülerini tarayıcı çıktısıyla karşılaştırır. |
 | `.venv/bin/python tests/flow.py` | İlk giriş, atama, not, yanıt ve video oluşturma adımlarını iki rolle dener. |
+| `.venv/bin/python tests/video_editor_flow.py` | Telefon görünümünde düzenleme ve sürüm geri yükleme, masaüstünde kısa MP4 üretimi ve indirme adımlarını dener. |
+| `.venv/bin/python tests/film_review_flow.py` | İnceleyici hesabıyla henüz dışa aktarılmamış videoda oynatma, saniye seçme ve çizimli not gönderme adımlarını sınar. |
 | `.venv/bin/python tests/workspace_flow.py` | Yönetici, editör, katkıcı ve inceleyici ekranlarını tarayıcıda dener. |
 
 Sisteminde Chromium zaten kuruluysa tarayıcı testlerine `CHROMIUM_PATH` ortam değişkeniyle çalıştırılabilir dosyanın tam yolunu verebilirsin. `flow.py` için 8070 ve 8071 numaralı yerel portlar boş olmalı.
@@ -84,6 +116,9 @@ Sisteminde Chromium zaten kuruluysa tarayıcı testlerine `CHROMIUM_PATH` ortam 
 ## Kaynaklar
 
 - [Satranç Okur 0.9.1](../web-export/Satranc-Okur-Web.html) ve [Okur bildirimleri](../reader/web/src/notices.txt).
+- [Sayı 01 başlıkları ve yazarları](../media/issue-01/issue.json) ve [ilk tanıtımın künyesi](../media/issue-01/Satranc-vs-Sayi-01-Kunye.txt). Şablonda bir görseli değiştirirsen kaynak ve izin kayıtlarını da güncelle.
+- [Muğla diyagramı](template/board.py) · Okan İnci – Ahmad Al-Khatib, 2022, 6... Qe8!? sonrası. Colin M. L. Burnett’ın taşları ölçeklenip konuma dizildi. Taşlar ve diyagram [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- [DM Sans](../reader/web/public/type/OFL-dm-sans.txt) ve [Fraunces](../reader/web/public/type/OFL-fraunces.txt) yazı tipleri · SIL Open Font License.
 - [Amsterdam arşiv fotoğrafı](../reader/web/public/images/jan-timman-amsterdam-1978-a.jpg) · Koen Suyk, 1978, Anefo / Hollanda Ulusal Arşivi, Wikimedia Commons, CC0 1.0.
 - [Satranç Okur müziği](../media/reel/score/full.flac) ve [medya kayıtları](../media/). Yeniden yayımlamadan önce her içeriğin kullanım koşullarını kontrol et.
 - [html2canvas 1.4.1](studio/html2canvas-LICENSE.txt) · Niklas von Hertzen, MIT.

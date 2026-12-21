@@ -1,13 +1,14 @@
 # Proje durumu ve çalışma planı
 
-**20 Aralık 2026** · [Ekip için başlangıç](docs/PROJE.md) · [Telefonda bir deneme seç](docs/DENEME.md) · [Sürüm notları](CHANGELOG.md) · [Nasıl katkı veririm?](CONTRIBUTING.md)
+**21 Aralık 2026** · [Ekip için başlangıç](docs/PROJE.md) · [İlk videom](docs/VIDEO.md) · [Telefonda bir deneme seç](docs/DENEME.md) · [Sürüm notları](CHANGELOG.md)
 
 ## Bugün kullanılabilenler
 
 | Alan | Durum | Deneme |
 | --- | --- | --- |
 | Satranç Okur 0.9.1 | Android ve çevrimdışı HTML, iki yan panel ve yazı geçiş okları | [İlk adımlar](reader/README.md) → kapakta **Kısa rehber** |
-| Satranç Studio 0.2.0 | Davetli inceleme, örnekle alıştırma, yorumlar ve uygulama içi bildirimler | [Bir not bırak](EKIP.md) → telefonda **Gelenler** |
+| Satranç Studio 0.3.0 | Sayı 01 şablonu, tek sahneyle başlama, müzikli ön izleme, sürüm geçmişi ve üç boyutta MP4 | [Bir sahneyi değiştir](docs/VIDEO.md) → **Oynat** |
+| İnceleme | Davetli inceleme, örnekle alıştırma, yorumlar ve uygulama içi bildirimler | [Bir not bırak](EKIP.md) → telefonda **Gelenler** |
 | Ekip çalışması | Dört rol, inceleme özeti, görev panosu, sorumlu ve son tarih takibi | [Roller ve görevler](docs/EDITOR.md) |
 | Sunucu | İşlem geçmişi, günlük yedekleme ve ayrı dizinde geri yükleme | [Kurtarma rehberi](studio/RECOVERY.md) |
 | İçerik üretimi | Reels, Instagram ve X taslakları, MP4, SRT ve görsel çıktıları | [Yayın kontrolü](docs/EDITOR.md) |
@@ -34,7 +35,7 @@ Sıralama öneridir. Tarihler ve sonraki sürüm numaraları kesinleşmedi.
 | Öncelik | Sorumluluk | Tamamlandığını nasıl anlarız? |
 | --- | --- | --- |
 | 1 · İlk gerçek inceleme | İçerik sorumlusu ve inceleyici | Yeni biri telefondan tek not gönderir ve yanıtını bulur. Ardından okuyucuyu ve davetli olduğu her taslağı ayrı ayrı kontrol eder. |
-| 2 · Görevden sonuca | Editör ve katkıcı | Bir not için sorumlu ve son tarih belirlenir. İlk düzeltme yeni sürümde yeniden incelenir. İnceleyici sonucu aynı konuşmada doğrular. |
+| 2 · İlk video düzeltmesi | Editör ve katkıcı | Yeni bir katkıcı tek bir başlığın süresini yardım almadan değiştirir. Editör yeni MP4’ü indirir. Yönetici incelemeyi yeniden açar ve inceleyici sonucu aynı konuşmada doğrular. |
 | 3 · Sayı 01 incelemesi | Editör ve medya ekibi | Dokuz başlık, yazarlar ve sıralama dergiyle karşılaştırılır. Telefon ekranında okunabilirlik ve ses düzeyi kontrol edilir. Kaynaklar ve izinler doğrulanır. |
 | 4 · Arşivi ekiple deneme | Veri ekibi ve editör | Yetkili bir kullanıcı küçük bir seçkiden bir oyunu arar, yazıyla eşleştirir ve kaynak bilgileriyle indirir. Yetkisiz erişim reddedilir. |
 | 5 · Yeni sayıdan tanıtım üretme | Studio ekibi | Yeni bir sayıdan elle kod değiştirmeden, aşağıdaki denetimlerle ikinci bir video ve künye üretilir. |
@@ -52,9 +53,9 @@ Bugün [arama aracı](database/README.md) ve [Hisarlar örneği](database/hisarl
 
 ### Yeni sayıdan tanıtıma
 
-İlk videonun [üretim aracı](media/issue-01/README.md) komut satırından çalışıyor. Studio’ya ekleyeceğimiz akışta editör sayıyı seçer ve içerik listesini önizler. Başlıklar, yazarlar ve onaylı kısa alıntılar özgün sırada korunur. Varsayılan sürümde yalnızca müzik kullanılır. Yeni anlatı veya seslendirme eklenmez.
+**Bugün** [Sayı 01’in ilk videosu](media/issue-01/README.md) yayımlanmış bir dosya olarak korunuyor. [Studio’daki şablonu](docs/VIDEO.md) açarak 11 sahneyi tek tek değiştirebilir, izleyebilir ve yeni bir MP4 oluşturabilirsin. Yeni bir sayı için metinleri ve görselleri elle değiştirmen gerekiyor.
 
-Eksik başlık, taşan metin veya künyesiz görsel varsa editöre gösterilir. Video ve künye aynı taslak sürümünde oluşturulur. Ekip bir saniyeye not bırakabilir. Değişiklikten sonra son dosyalar yeniden incelenir. Paylaşım için insan onayı gerekir.
+**Bir sonraki hedef** yeni bir sayı seçildiğinde başlıkları, yazarları ve onaylı kısa alıntıları dergi sırasıyla sahnelere aktarmak. Eksik başlık, taşan metin veya künyesiz görsel varsa editöre gösterelim. Video ve künyeyi aynı sürümden üretelim. Tanıtımda yalnızca müzik kullanalım. Son sürümü ekip inceleyip onayladıktan sonra yetkili kişi paylaşsın.
 
 ## Resmî yayın öncesi
 

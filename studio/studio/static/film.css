@@ -1,0 +1,168 @@
+/* The same composition is used by Studio, the reviewer and offline Chromium. */
+@font-face {
+  font-family: FilmSerif;
+  src: url('fonts/fraunces-latin-standard-normal.woff2') format('woff2');
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: FilmSerif;
+  src: url('fonts/fraunces-latin-ext-standard-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-025F, U+1E00-1EFF, U+20BA;
+}
+@font-face {
+  font-family: FilmSans;
+  src: url('fonts/dm-sans-latin-standard-normal.woff2') format('woff2');
+  font-weight: 100 1000;
+}
+@font-face {
+  font-family: FilmSans;
+  src: url('fonts/dm-sans-latin-ext-standard-normal.woff2') format('woff2');
+  font-weight: 100 1000;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-025F, U+1E00-1EFF, U+20BA;
+}
+.film-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #101617;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.film-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: center;
+  color: #fff8e9;
+  font: 450 36px/1.25 FilmSans, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  white-space: normal;
+  font-kerning: normal;
+  overflow: hidden;
+}
+.film-stage, .film-stage * { box-sizing: border-box; }
+.film-card, .film-photo, .film-shade, .film-header, .film-copy {
+  position: absolute;
+}
+.film-card {
+  inset: 0;
+  overflow: hidden;
+  background: #0d181a;
+  isolation: isolate;
+}
+.film-photo {
+  overflow: hidden;
+  inset: 0;
+}
+.film-stage .film-photo > img.film-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* A cropped chess diagram changes the position. Keep all 64 squares visible. */
+.film-stage [data-film-diagram] .film-photo > img.film-picture {
+  object-fit: contain;
+}
+.film-stage [data-film-diagram] .film-photo {
+  background: #14312d;
+}
+.film-shade {
+  inset: 0;
+  pointer-events: none;
+}
+.film-paper {
+  background: #f7f0dd;
+  color: #211e1a;
+}
+.film-split { background: #112f31; }
+.film-split .film-photo { box-shadow: 0 3px var(--spot); }
+.film-header {
+  left: 7.5%;
+  right: 7.5%;
+  top: 6.25%;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  font: 580 30px/1 FilmSans, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .035em;
+  pointer-events: none;
+}
+.film-cover .film-header, .film-split .film-header {
+  text-shadow: 0 2px 8px rgba(0,0,0,.56);
+}
+.film-header::before {
+  content: "";
+  order: -2;
+  width: 46px;
+  height: 46px;
+  background: conic-gradient(var(--spot) 25%, currentColor 0 50%, var(--spot) 0 75%, currentColor 0);
+}
+.film-header::after {
+  content: "";
+  order: -1;
+  height: 2px;
+  opacity: .48;
+  flex: 1;
+  background: currentColor;
+}
+.film-clear::after { opacity: 0; }
+.film-copy {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.film-copy * { pointer-events: none; }
+.film-headline {
+  font: 540 var(--title-size)/1.065 FilmSerif, Georgia, serif;
+  font-optical-sizing: auto;
+  letter-spacing: -.022em;
+  word-spacing: .037em;
+  text-wrap: balance;
+}
+.film-emphasis {
+  color: var(--spot);
+  font-style: italic;
+  font-weight: 485;
+}
+.film-kicker {
+  font-size: .77em;
+  font-weight: 760;
+  letter-spacing: .115em;
+  text-transform: uppercase;
+  color: var(--spot);
+  margin-bottom: .98em;
+}
+.film-subtitle {
+  margin-top: .78em;
+  letter-spacing: -.015em;
+  line-height: 1.32;
+}
+.film-credit {
+  margin-top: 1.2em;
+  font-size: .88em;
+  font-weight: 630;
+}
+.film-credit::before {
+  content: "";
+  display: inline-block;
+  width: 1.25em;
+  height: .08em;
+  background: var(--spot);
+  margin-right: .55em;
+  vertical-align: .25em;
+}
+.film-centered { text-align: center; }
+.film-centered .film-credit::before { display: none; }
+.film-copy > :empty { display: none; }

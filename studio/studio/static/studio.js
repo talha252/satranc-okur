@@ -14,7 +14,8 @@ const brand=`<div class="brand"><span class="logo"><svg viewBox="0 0 32 32" aria
 const fmt={reel:'Reels',post:'Instagram',x:'X'}, stages={open:'Yeni',working:'İşlemde',done:'Çözüldü',draft:'Taslak',review:'İncelemede',ready:'Onaylı',archive:'Arşiv'}, jobText={queued:'Sırada',running:'Hazırlanıyor',ready:'İndir',error:'Yeniden dene'}
 const when=x=>new Date(x*1000).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),pill=v=>`<span class="pill ${v}">${stages[v]}</span>`,empty=(msg,k='notes')=>`<div class="box empty">${I(k)}${h(msg)}</div>`
 let S,tab='home',token=sessionStorage.studioToken||'',filter='all',draft,selected=0,current,clock=0,reload,editing=false,urlPool=[],notifyTimer,previewTimer,sequence=0
-const live=()=>S.projects.filter(p=>p.phase!=='archive'),find=id=>S.projects.find(p=>p.id===id),seconds=p=>p.scenes.reduce((a,b)=>a+b.duration,0),meta=p=>p.format==='reel'?`0${Math.floor(seconds(p)/60)}:${String(seconds(p)%60).padStart(2,'0')} · ${p.scenes.length} sahne`:p.format==='post'?'4:5 · Görsel':'16:9 · Görsel'
+let videoEditor, reviewPlayer
+const live=()=>S.projects.filter(p=>p.phase!=='archive'),find=id=>S.projects.find(p=>p.id===id),seconds=p=>Number(p.scenes.reduce((a,b)=>a+b.duration,0).toFixed(2)),meta=p=>p.format==='reel'?`0${Math.floor(seconds(p)/60)}:${String(Math.floor(seconds(p)%60)).padStart(2,'0')} · ${p.scenes.length} sahne`:p.format==='post'?'4:5 · Görsel':'16:9 · Görsel'
 function notify(msg){clearTimeout(notifyTimer);(modal.open?modal:document.body).append(toast);toast.textContent=msg;toast.className='show';notifyTimer=setTimeout(()=>toast.className='',3600)}
 window.notify=notify
 function popup(title,html){if(modal.open)modal.close();modal.innerHTML=`<div class="stack"><div class="split"><h2>${h(title)}</h2>${icon('close','close','Kapat')}</div>${html}</div>`;modal.showModal()}
@@ -59,6 +60,8 @@ function login(change=false){
 }
 async function refresh(){S=await api('home')}
 function reset(){
+  videoEditor?.destroy();videoEditor=null
+  reviewPlayer?.destroy();reviewPlayer=null
   clearInterval(clock);clearTimeout(reload);clearTimeout(previewTimer);sequence++
   document.querySelector('.readerPage')?.remove();document.body.classList.remove('no-scroll')
   urlPool.forEach(x=>URL.revokeObjectURL(x));urlPool=[]
@@ -96,16 +99,16 @@ function hero(){
  return `<div class="hero"><img alt="" data-asset="image/${p.scenes[0].image}"><div><div class="eyebrow">${I(p.format)} ${p.format==='reel'?'Mini belgesel':fmt[p.format]} · ${stages[p.phase]}</div><h2>${h(p.title)}</h2><p class="meta">${meta(p)} · Sürüm ${p.version}</p><div class="row wrap buttons">${B('view:'+p.id,'Ön izle','play','primary')}${B('edit:'+p.id,'Düzenle','edit')}</div></div></div>`
 }
 const section=(text,go,label)=>`<div class="split section"><h2>${h(text)}</h2>${go?`<button class="link row" data-do="${go}">${label}${I('next')}</button>`:''}</div>`
-function tiles(ps,large=false){return !ps.length?empty(S.admin?'Burada henüz içerik yok.':'Sana atanmış içerik yok. Okuyucuyu her zaman deneyebilirsin.','media'):`<div class="grid ${large?'large':''}">${ps.map(p=>`<button class="tile" data-do="view:${p.id}"><div class="thumb"><img data-asset="${S.admin?'image/'+p.scenes[0].image:'frame/'+p.id+'/'+p.version+'/0'}" alt=""><span class="tag">${I(p.format)} ${fmt[p.format]}</span></div><div class="info"><b>${h(p.title)}</b><div class="split">${pill(p.phase)}<small>${p.format==='reel'?seconds(p)+' sn':p.format==='post'?'4:5':'16:9'}</small></div></div></button>`).join('')}</div>`}
+function tiles(ps,large=false){return !ps.length?empty(S.admin?'Burada henüz içerik yok.':'Sana atanmış içerik yok. Okuyucuyu her zaman deneyebilirsin.','media'):`<div class="grid ${large?'large':''}">${ps.map(p=>`<button class="tile" data-do="view:${p.id}"><div class="thumb"><img data-asset="${p.design==='film'?'scene-image/'+p.id+'/'+p.version+'/0':S.admin?'image/'+p.scenes[0].image:'frame/'+p.id+'/'+p.version+'/0'}" alt=""><span class="tag">${I(p.format)} ${fmt[p.format]}</span></div><div class="info"><b>${h(p.title)}</b><div class="split">${pill(p.phase)}<small>${p.format==='reel'?seconds(p)+' sn':p.format==='post'?'4:5':'16:9'}</small></div></div></button>`).join('')}</div>`}
 function noteList(a){
  return a.length?`<div class="list">${a.map(n=>`<button class="row item" data-do="note:${n.id}"><div class="thumb"><img alt="" data-asset="notes/${n.id}"></div><div class="expand"><small>${h(n.author)} · ${h(n.title)}</small><b>${h(n.text)}</b><small>${when(n.created)}</small></div>${pill(n.state)}${I('next')}</button>`).join('')}</div>`:empty('Henüz not yok. Yeni ekran işaretleri ve yorumlar burada görünecek.')
 }
 const tabs=options=>`<div class="tabs">${Object.entries(options).map(([k,v])=>`<button class="${filter===k?'on':''}" data-do="filter:${k}">${v}</button>`).join('')}</div>`
 function page(t){
  editing=false;tab=t;current=null
- let admin=canEdit(), add=B('new','Yeni içerik','add','primary'),fresh=icon('reload','refresh','Yenile')
+ let admin=canEdit(), add='<div class="v-launch">'+B('video','Video oluştur','media','primary')+B('new','Yeni içerik','add')+'</div>',fresh=icon('reload','refresh','Yenile')
  if(t==='home')shell(admin?'Yayın masası':'İncelemeler',
-   (admin?workspace.dashboard()+hero():hero())+
+   (admin?`<div class="v-start"><div><span class="eyebrow">Satranç vs. · Sayı 01</span><h2>İlk videonu hazırla</h2><p>Hazır bir kopyada tek bir başlığı değiştir. Asıl video aynı kalır.</p><div class="row wrap">${B('video','Sayı 01’i düzenle','edit','primary')}${B('blankfilm','Boş başla','add')}</div></div><img alt="" data-asset="image/issue01-jan-timman-1973.jpg"></div>`+workspace.dashboard():hero())+
    `<button class="teamlink" data-do="guide">İlk adımlar ve yardım ${I('next')}</button>`+
    (admin?'':workspace.dashboard())+
    section(admin?'Son içerikler':'İncelemeye açık',admin?'nav:media':'','Tümünü gör')+
@@ -137,6 +140,7 @@ function note(n){
 
 
 function edit(p){
+ if(p.design==='film')return editVideo(p)
  draft=structuredClone(p);selected=0;tab='media';editing=true;current=null
  shell(draft.id?'İçeriği düzenle':'Yeni içerik',`<div class="view"><div class="visual editor"><div class="split wide"><span class="subhead">Ön izleme</span><small id="duration"></small></div><img id="proof" alt="Sahne ön izlemesi"><small id="prooflabel">Ön izleme hazırlanıyor…</small></div><div class="stack">
  <div class="box stack"><label>Başlık<input id="title" maxlength="90" value="${h(p.title)}" placeholder="İçerik başlığı"></label>
@@ -190,26 +194,50 @@ function proof(){
  },260)
 }
 let idx=0,playing=false
+function editVideo(p){
+ reset();tab='media';current=null;editing=false
+ videoEditor=VideoEditor.open(p)
+}
 function view(p,index=0){
  if(!p)throw Error('İçerik bulunamadı.')
  editing=false;current=p;idx=index;tab=canEdit()?'media':'home';playing=false
+ let htmlMovie=p.design==='film'&&p.job!=='ready'
  let video=p.job==='ready'&&p.format==='reel', many=p.scenes.length>1, controls=''
  if(canManage()){
   controls=`<div class="box stack"><h3>Yayın işlemleri</h3>
   <div class="row wrap buttons">${S.admin?B('share','İncelemeye gönder','users','primary'):''}${p.phase==='ready'?B('phase:draft','Taslağa döndür','edit'):B('phase:ready','Onayla','save')}</div>
-  <div class="row wrap buttons">${p.job==='ready'?B('download:poster.jpg',many||video?'Kapak':'Görseli indir','down')+(video?B('download:video.mp4','MP4','down')+B('download:captions.srt','SRT','down'):''):B('phase:render',jobText[p.job]||(p.format==='reel'?'Videoyu oluştur':'Görseli oluştur'),'media','wide')}</div>
+  <div class="row wrap buttons">${p.job==='ready'?B('download:poster.jpg',many||video?'Kapak':'Görseli indir','down')+(video?B('download:video.mp4',p.design==='film'?'MP4 indir':'MP4','down')+B('download:captions.srt','SRT','down'):''):B('phase:render',jobText[p.job]||(p.design==='film'?'MP4 oluştur':p.format==='reel'?'Videoyu oluştur':'Görseli oluştur'),'media','wide')}</div>
   <small>Dosyayı indirdikten sonra paylaşım sana ait. Önce künye ve görsel izinlerini kontrol et.</small>
   <div class="split divider"><button class="link row" data-do="duplicate">${I('dup')} Kopyala</button><button class="link" data-do="phase:${p.phase==='archive'?'draft':'archive'}">${p.phase==='archive'?'Taslağa al':'Arşivle'}</button></div></div>`
  }
- shell(p.title,`<div class="view"><div class="visual">${video?`<video playsinline controls data-asset="media/${p.id}/${p.version}/video.mp4" id="film"></video>`:`<img id="still" alt="Sahne">${many?`<div class="meter" id="dots"></div><div class="row">${icon('previous','back','Önceki')}${B('play','Oynat','play')}<small id="position"></small>${icon('next','next','Sonraki')}</div>`:''}`}
+ shell(p.title,`<div class="view"><div class="visual">${htmlMovie?'<div id="filmDraft"></div>':video?`<video playsinline controls data-asset="media/${p.id}/${p.version}/video.mp4" id="film"></video>`:`<img id="still" alt="Sahne">${many?`<div class="meter" id="dots"></div><div class="row">${icon('previous','back','Önceki')}${B('play','Oynat','play')}<small id="position"></small>${icon('next','next','Sonraki')}</div>`:''}`}
  ${B('mark','Not bırak','edit',S.admin?'':'primary')}</div>
  <div class="stack">${controls}<div class="box stack"><div class="split"><h3>${fmt[p.format]} · Paylaşım metni</h3>${icon('copycaption','dup','Metni kopyala')}</div><div class="bodytext">${h(p.caption||'Metin eklenmedi.')}</div>
  ${p.due?`<small>${h(p.due.replace('T',' '))} · İstanbul</small>`:''}<details><summary>Kaynaklar ve künye</summary><p class="bodytext muted">${h(p.source)}\n${h(p.credits)}</p></details>
  </div><h3>İnceleme notları</h3>${noteList(S.notes.filter(n=>n.project===p.id))}</div></div>`,`<div class="row">${icon('nav:'+tab,'back','Geri')}${canEdit()?B('edit:'+p.id,'Düzenle','edit'):''}</div>`,`${fmt[p.format]} · ${meta(p)} · ${stages[p.phase]} · v${p.version}`)
- if(!video)showShot(index)
+ if(htmlMovie)reviewPlayer=FilmReview.open(el('filmDraft'),p,index)
+ else if(!video)showShot(index)
  if(['running','queued'].includes(p.job)){
   const b=$('[data-do="phase:render"]');if(b)b.disabled=true
-  reload=setTimeout(async()=>{try{await refresh();if(current===p&&!$('.readerPage')&&!$('.annotator')&&!modal.open)view(find(p.id),idx);else if(current===p)notify('Güncel sürüm için sayfayı yenile.')}catch(e){notify(e.message)}},4500)
+  if(htmlMovie && b){
+   const poll=async()=>{
+    if(current!==p||!b.isConnected)return
+    try{
+     await refresh();if(current!==p||!b.isConnected)return
+     const update=find(p.id)
+     if(!update||update.version!==p.version){b.textContent='Sürümü yenile';b.dataset.do='reload';b.disabled=false;return}
+     if(update.job==='ready'||update.job==='error'){
+       p.job=update.job;b.disabled=false
+       b.dataset.do=update.job==='ready'?'download:video.mp4':'phase:render'
+       b.textContent=update.job==='ready'?'MP4 indir':'Yeniden dene'
+       if(update.job==='ready'){b.insertAdjacentHTML('afterend',B('view:'+p.id,'Videoyu izle','play'));notify('Video hazır. MP4 dosyasını indirebilirsin.')}
+       return
+     }
+     b.textContent='Video hazırlanıyor…';reload=setTimeout(poll,4500)
+    }catch(e){if(b.isConnected){b.disabled=false;b.dataset.do='reload';b.textContent='Yeniden kontrol et'}}
+   }
+   reload=setTimeout(poll,4500)
+  }else if(!htmlMovie)reload=setTimeout(async()=>{try{await refresh();if(current===p&&!$('.readerPage')&&!$('.annotator')&&!modal.open)view(find(p.id),idx);else if(current===p)notify('Güncel sürüm için sayfayı yenile.')}catch(e){notify(e.message)}},4500)
  }
 }
 async function showShot(i){
@@ -295,6 +323,12 @@ async function command(cmd){
  if(k==='reload'){formNavigation();await refresh();if(current?.id)view(find(current.id));else if(current?.note)note(S.notes.find(n=>n.id===current.note));else page(tab)}
  if(k==='filter'){filter=a;page(tab)}
  if(k==='view')view(find(a))
+ if(k==='video'||k==='blankfilm'){
+   if(!canEdit())return
+   if(k==='blankfilm')return editVideo(VideoEditor.blank())
+   try{return editVideo(await api('video-template'))}
+   catch(e){if(S)popup('Sayı 01 açılamadı','<p>'+h(e.message)+'</p>'+B('blankfilm','Boş başla','add','primary'));return}
+ }
  if(k==='new')edit({title:'',format:'reel',caption:'',music:true,scenes:[{image:'club.jpg',duration:5,text:''}]})
  if(k==='duplicate')edit({...current,id:'',version:0,title:(current.title+' · Kopya').slice(0,90),due:''})
  if(k==='edit')edit(find(a))
@@ -347,6 +381,7 @@ async function command(cmd){
   await refresh();view(find(p.id));notify('İçerik incelemeye açıldı.')
  }
  if(k==='mark'){
+  if(reviewPlayer)return reviewPlayer.mark()
   playing=false;clearTimeout(clock)
   let source=el('film')||el('still')
   if(source.pause)source.pause()
@@ -378,7 +413,11 @@ window.addEventListener('beforeunload',e=>{if(editing){e.preventDefault();e.retu
 async function start(){
  if(location.pathname==='/satranc-review')return location.replace('/satranc-review/'+location.search+location.hash)
  if(loginPath&&(!token||sessionStorage.change))return login(!!sessionStorage.change)
- try{await refresh();page('home')}catch(e){if(!el('authform'))root.innerHTML=`<div class="login"><div class="box stack">${brand}<p>${h(e.message)}</p><a href="./">Yeniden dene</a></div></div>`}
+ try{
+  await refresh()
+  page('home')
+  if(location.hash==='#video'&&canEdit())await command('video')
+ }catch(e){if(!el('authform'))root.innerHTML=`<div class="login"><div class="box stack">${brand}<p>${h(e.message)}</p><a href="./">Yeniden dene</a></div></div>`}
 }
 start()
 

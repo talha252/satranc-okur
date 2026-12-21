@@ -177,6 +177,12 @@ def _movie(project, assets, tmp):
 
 def render(project: dict, assets: Path, output: Path):
     """Export one revision into its own directory. No publishing or network calls."""
+    if project.get("design") == "film":
+        if __package__:
+            from . import film_export
+        else:
+            import film_export
+        return film_export.render(project, assets, output)
     output = Path(output)
     output.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=output) as directory:

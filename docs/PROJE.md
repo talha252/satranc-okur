@@ -1,6 +1,6 @@
 # Satranç Okur ve Studio · Ekip için başlangıç
 
-**20 Aralık 2026** · [Okur 0.9.1](https://github.com/talha252/satranc-okur/releases/tag/v0.9.1) · [Studio 0.2.0](../EKIP.md) · [Sayı 01](issue-01/README.md) · [Çalışma planı](../ROADMAP.md)
+**21 Aralık 2026** · [Okur 0.9.1](https://github.com/talha252/satranc-okur/releases/tag/v0.9.1) · [Studio 0.3.0](VIDEO.md) · [Sayı 01](issue-01/README.md) · [Çalışma planı](../ROADMAP.md)
 
 [Satranç vs.](https://satrancvs.com/) yazılarını telefonda okumak, bir oyunu yazıdan ayrılmadan incelemek ve yayın öncesi görüş toplamak için bağımsız araçlar geliştiriyoruz. Bu çalışma derginin resmî uygulaması değildir.
 
@@ -17,6 +17,12 @@
 [Giriş yardımı ve ilk not](../EKIP.md) · [İki sayfalık telefon rehberi](Satranc-Ilk-Adim.pdf) · [Başka bir görev seç](DENEME.md)
 
 **Davetin yoksa** aşağıdaki dosyaları açabilirsin. Studio hesabı için ekipten tanıdığın birine özelden yaz. Giriş bağlantısı ve geçici parola ayrı özel mesajlarla iletilir. Bu sayfayı paylaşabilirsin.
+
+## Video hazırlamak istiyorsan
+
+**Video oluştur** ile Sayı 01’in bir kopyasını aç. İlk denemede tek bir başlığı bir saniye daha uzun göster. Videoyu izle ve taslağını kaydet. Kendi fikrinle başlamak için **Boş başla** seçeneğini kullan. [İlk videonu adım adım hazırla](VIDEO.md)
+
+Katkıcı, editör ve yönetici video hazırlayabilir. Editör ve yönetici MP4 oluşturabilir. İnceleyiciysen **Not bırak** ile hangi saniyede neyi değiştirmek istediğini iletebilirsin.
 
 ## Hangi dosyayı açayım?
 
@@ -45,7 +51,7 @@ Görevin tamamlanması, notun çözülmesi, editör onayı ve sosyal medyada pay
 ## Sırada ne var?
 
 - **İlk inceleme.** Gerçek telefonda bir notu yanıttan düzeltmeye kadar takip edip ilk takıldığımız adımı kolaylaştıralım.
-- **Yayın.** Sayı 01’in başlık sırasını, okunma süresini ve kaynaklarını doğrulayalım. Sonraki sayı için aynı düzeni Studio’da tekrar kullanabilmek istiyoruz. Başlıklar, yazarlar, kısa alıntılar ve müzik korunacak. Yeni bir hikâye veya seslendirme eklenmeyecek.
+- **Yayın.** Sayı 01’in başlık sırasını, okunma süresini ve kaynaklarını doğrulayalım. Daha sonraki sayılarda başlıkları, yazarları ve onaylı kısa alıntıları doğrudan dergiden alıp künyeyi hazırlamak istiyoruz. Müzikli tanıtıma ek hikâye veya seslendirme eklemiyoruz.
 - **Oyun arşivi.** Ayrı çalışan arşivde oyuncu araması ve PGN dışa aktarma denendi. Sırada küçük bir seçkiyle yetkili ekip erişimi, yazıdaki oyunla eşleştirme ve konumdan arama var. [Veri araçları](../database/README.md)
 
 [Öncelikler ve tamamlanma ölçütleri](../ROADMAP.md) · [Bütün belgeler ve dosya türleri](README.md) · [Sürüm geçmişi](../CHANGELOG.md) · [Kaynak kod](../README.md)

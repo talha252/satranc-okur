@@ -12,6 +12,7 @@
 | Tarayıcıda okumak | [Tek dosyalık Okur](https://github.com/talha252/satranc-okur/releases/download/v0.9.1/Satranc-Okur-Web.html) · [Çevrimdışı kullanım](../reader/web/PORTABLE.md) |
 | Kaydırma hareketlerini öğrenmek | [Akışta gezinme](../reader/README.md#akışta-gezinme) · [Kısa rehber](guide-reader.png) · [İçindekiler](contents-drawer.png) · [Diğer yazılar](other-articles.png) |
 | İlk sayının videosunu izlemek veya Hisarlar’ı denemek | [Sayı 01 · Video, künye, tahta ve PGN](issue-01/README.md) |
+| Studio’da video hazırlamak | [Bir sahnenin süresini değiştir, izle ve MP4 olarak indir](VIDEO.md) |
 | Bir sayfayı veya videoyu incelemek | [İlk notum, yanıtlar ve bildirimler](../EKIP.md) · [Telefona kaydet · PDF](Satranc-Ilk-Adim.pdf) |
 | Kaynak, düzeltme veya fikir paylaşmak | [Örnek katkılar](../CONTRIBUTING.md) · [Davranış kuralları](../CODE_OF_CONDUCT.md) |
 | İçerik hazırlamak, görev vermek veya onaylamak | [Roller, görev panosu ve yayın kontrolü](EDITOR.md) · [Medya kaynakları](../media/README.md) |

@@ -1,5 +1,12 @@
 # Sürüm notları
 
+## Studio 0.3.0 · 21 Aralık 2026
+
+- [Video oluştur](docs/VIDEO.md) ile Sayı 01’in 11 sahnelik bir kopyasını düzenleyebilir veya **Boş başla** ile kendi videonu hazırlayabilirsin. Yayımlanan ilk video korunur.
+- Başlığa dokunarak metni değiştir. Yazıyı ve fotoğrafı sürükle. Sahne sırasını, süreyi, rengi, geçişi ve müziği ayarla. Ön izlemeyi tarayıcıda oynat.
+- **Sürümler** ile erişebildiğin eski bir kayıttan yeni taslak sürümü oluşturabilirsin. Daha önce üzerine yazılmış sürümler geri getirilemez.
+- Editör ve yönetici dikey, kare veya yatay MP4, kapak ve altyazı oluşturabilir. [Yayın kontrolü](docs/EDITOR.md#yayından-önce) ve [yerel kurulum](studio/README.md) güncellendi. Bu sürüm Okur 0.9.1 indirmelerini değiştirmez.
+
 ## Ekip belgeleri · 20 Aralık 2026
 
 - [Ekip başlangıç sayfası](docs/PROJE.md) ilk görevi, rolleri ve altı indirmeyi bir araya getiriyor. [Telefon kontrol listesi](docs/DENEME.md) ile tek bir adımı deneyebilir, sonucunu özelden bildirebilirsin.

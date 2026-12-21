@@ -1,10 +1,10 @@
 # Editörün çalışma masası
 
-[Başlangıç](../README.md) · [İnceleyici rehberi](../EKIP.md) · [İçerik kaynakları](../media/README.md)
+[Başlangıç](../README.md) · [İlk videom](VIDEO.md) · [İnceleyici rehberi](../EKIP.md) · [İçerik kaynakları](../media/README.md)
 
 ## Hangi rolü seçmeliyim?
 
-Studio 0.2.0’da bütün roller Okur’u açabilir, erişebildikleri içeriklere çizim ve not ekleyebilir, kendi notlarında konuşmaya devam edebilir ve kendilerine verilen görevlerin durumunu değiştirebilir.
+Studio 0.3.0’da bütün roller Okur’u açabilir, erişebildikleri içeriklere çizim ve not ekleyebilir, kendi notlarında konuşmaya devam edebilir ve kendilerine verilen görevlerin durumunu değiştirebilir.
 
 | Rol | Ne zaman seçilir? | Erişim |
 | --- | --- | --- |
@@ -64,11 +64,15 @@ Okunmamış iletiler telefonda **Gelenler**, bilgisayarda **Bildirimler** bölü
 
 ## Bir taslak hazırla
 
-1. **Sosyal medya → Yeni içerik** üzerinden Reels, Instagram veya X seç. Başlık, açıklama ve kaynak bilgilerini hazırla. Sahnenin fotoğrafına dokunarak kendi görselini seç.
-2. Video için **Metni böl** ile paragrafları sahnelere ayır. Kelime sayısına göre önerilen süreleri telefonda okuyarak düzelt. Görsel sırasını ve müziği kontrol et.
-3. **Kaydet** yeni sürüm oluşturur ve önceki inceleyici erişimini kapatır. Katkıcılar çalışmaya devam edebilir. Eski notlar korunur. Film hazır olana kadar ön izleme sahne sahne ilerleyebilir.
-4. Editör veya yönetici **Videoyu oluştur** ile dikey MP4, kapak ve SRT hazırlar. Reels 1080 × 1920 ve 30 kare/sn, Instagram görseli 1080 × 1350, X görseli 1600 × 900 olarak üretilir. Otomatik seslendirme ve tahta animasyonu Studio’ya henüz bağlı değil.
-5. Yönetici son sürümü seçilen kişilere yeniden açar. [Sayı tanıtımı](../media/issue-01/README.md) için bugün ayrı üretim aracı kullanılır. Dergi sırasını, başlıkları, yazarları ve kısa alıntıları koru. Müzik dışında anlatıcı sesi veya ek hikâye kullanma.
+1. **Video oluştur** ile Sayı 01’in kopyasını aç. Yeni bir fikir için **Boş başla** seçeneğini kullan. [Bir sahneyi adım adım düzenle](VIDEO.md).
+2. Katkıcıyla birlikte her başlığı ve yazar adını bir kez oku. Uzun başlığa süre ekle. Sayı tanıtımında dergi sırasını, özgün başlıkları, yazar ve çevirmen adlarını, kısa alıntıları koru. [Künyeyi](../media/issue-01/Satranc-vs-Sayi-01-Kunye.txt) görsellerle karşılaştır. Ek hikâye veya seslendirme kullanma.
+3. Kaydettiğinde yeni sürüm oluşur ve önceki inceleyici erişimi kapanır. Katkıcılar çalışmaya devam edebilir. Eski notlar korunur. Önceki bir sürümden devam edersen kaydettiğin yeni sürümün numarasını ekibe bildir.
+4. Editör veya yönetici **MP4 oluştur** düğmesiyle videoyu, kapağı ve SRT altyazısını hazırlar. Dikey (1080 × 1920), kare (1080 × 1080) ve yatay (1920 × 1080) video için 30 kare/sn kullanılır. **MP4 indir** ile son videoyu telefonda izle. Başlıklar kesiliyor mu? Müzik çok yüksek mi?
+5. Yönetici bu sürümü ilgili kişilere yeniden açar. Süreler değiştiyse eski nottaki saniyenin hangi başlığa karşılık geldiğini kontrol et.
+
+**Klasik içerikler** için **Sosyal medya → Yeni içerik** yolunu izle. Klasik Reels düzenleyicisinde **Metni böl** ile paragrafları sahnelere ayırabilir, **Videoyu oluştur** ile dikey video alabilirsin. Instagram görseli 1080 × 1350, X görseli 1600 × 900 olarak üretilir.
+
+**Önceki bir sürümden devam etmek için** **Sürümler** bölümünden istediğin kaydı seç ve **Yeni sürüm olarak kaydet** düğmesine dokun. Editör ve yönetici tüm projelerin geçmişine erişir. Katkıcı yalnız kendisine atanmış ve görsellerine hâlâ erişebildiği eski sürümleri görebilir. Güncellemeden önce üzerine yazılmış sürümler listede yer almaz.
 
 ## Yayından önce
 
