@@ -1,6 +1,6 @@
 # Gizlilik · Okur ve Studio
 
-**20 Aralık 2026** · [Başlangıç](README.md) · [İnceleyici rehberi](EKIP.md) · [Özel bildirim](SECURITY.md)
+**21 Aralık 2026** · [Başlangıç](README.md) · [İlk videom](docs/VIDEO.md) · [İnceleyici rehberi](EKIP.md) · [Özel bildirim](SECURITY.md)
 
 ## Herkese açık Satranç Okur 0.9.1
 
@@ -21,7 +21,20 @@ Bir kaydı kaldırmak için aynı yer imi simgesine tekrar dokun. Tüm yerel kay
 
 Bu açıklama herkese açık 0.9.1 paketi içindir. Önceki sürümler farklı ağ özellikleri içerebilir.
 
-## Davetli Satranç Studio 0.2.0
+## Herkese açık Video Studio
+
+[Video Studio](https://video-satranc.021c3e6c.nip.io/) hesap açmadan kullanılabilir. Bağlantı herkese aynı başlangıç şablonunu açar. Bu adresi paylaşmak taslaklarına veya davetli ekibin çalışma alanına erişim vermez.
+
+| İşlem | Bilgiler nerede kalır? |
+| --- | --- |
+| Düzenleme ve ön izleme | Şablon, müzik ve örnek görseller siteden yüklenir. Yazdığın metinler ve seçtiğin fotoğraflar düzenleme sırasında tarayıcında kalır. |
+| **Kaydet** | Tarayıcının yerel veritabanında (IndexedDB) taslağın güncel sürümü ve en fazla 20 önceki sürümü saklanır. Cihazlar arasında eşitleme yapılmaz. Aynı tarayıcı profilini kullanan kişiler **Projelerim** bölümünü açabilir. |
+| **MP4 oluştur** | Onay verdiğinde ayrı bir hizmet sahne metinlerini, video ayarlarını ve kullanılan görselleri işler. Diğer projelerin ve sürüm geçmişin gönderilmez. İşlem tamamlandığında hizmet, yüklediğin görsellerin geçici kopyalarını siler. Saatlik kullanım sınırı için IP adresinden türetilen bir değeri geçici olarak bellekte tutar. |
+| **MP4 indir** | Tarayıcı, indirme bilgisini bu sekmede tutar. Sunucu hazır videoyu 15 dakika sonra kaldırır. İndirdiğin kopya cihazında kalır. Herkese açık bir video bağlantısı oluşmaz. |
+
+**Ortak cihaz kullanıyorsan** işin bitince **Projelerim** bölümünden taslağını sil. Fotoğraflar, kaydetmediğin çalışmalarda bile bu tarayıcıda kalabilir. Tüm yerel görselleri ve taslakları kaldırmak için Video Studio’nun site verilerini temizle. Bu işlem diğer yerel projelerini de siler. Gizli sekmeyi kapattığında o sekmede kaydettiğin taslakları kaybedebilirsin.
+
+## Davetli Satranç Studio 0.3.0
 
 **Yönetici ve tüm editörler, okuyucuda ve taslaklarda gönderilen eski ve yeni notları, görselleri ve konuşmaları görebilir.** İnceleyiciler ve katkıcılar yalnızca kendi notlarını ve bu notlardaki konuşmaları görür. Özel bir durumu bildirmek için [davetindeki destek kişisine](CODE_OF_CONDUCT.md) doğrudan yaz.
 
@@ -29,6 +42,7 @@ Bu açıklama herkese açık 0.9.1 paketi içindir. Önceki sürümler farklı a
 | --- | --- |
 | Hesap oluşturma ve oturum | Sunucuda kullanıcı adı, rol, parola doğrulama verisi, hesap durumu ve oturum kayıtları bulunur. Tarayıcı oturum bilgisini sekmede tutar. Ortak cihazda işin bitince **Çıkış yap** düğmesini kullan. |
 | İçerik ve atamalar | Okuyucuyu tüm etkin hesaplar açabilir. Yönetici ve editörler bütün içerikleri, katkıcılar oluşturdukları veya kendilerine atanan taslakları erişimleri sürdükçe, inceleyiciler ise kendilerine açılan sürümleri görür. Görev verebilmeleri için yönetici ve editörlere etkin üyelerin kullanıcı adları ve rolleri gösterilir. |
+| Video sürümleri | Ekip taslaklarının önceki kayıtları sunucuda saklanır. Yönetici ve editörler sürüm geçmişini görebilir. Katkıcılar yalnızca kendilerine atanmış ve görsellerine hâlâ erişebildikleri eski sürümleri açabilir. |
 | **Not bırak → Gönder** | Kullanıcı adı, not, görüntü, varsa çizim, görüntü boyutu ve zaman kaydedilir. Sayfa, başlık, içerik sürümü veya video saniyesi bağlama göre eklenir. |
 | Yorumlar ve etiketler | Yazarın kullanıcı adı, metin, zaman ve hangi yoruma yanıt verildiği saklanır. Konuşmadaki adlar ve etiketlenebilen kişilerin kullanıcı adları o notu görebilenlere gösterilir. |
 | Görevler | İlgili çalışma, başlık, sorumlu, varsa son tarih, durum ve değişiklik zamanları tutulur. Yönetici ve editörler tüm görevleri görebilir. Diğer üyeler yalnızca erişimleri süren ve kendilerine atanan görevleri görür. |
@@ -42,7 +56,7 @@ Bu açıklama herkese açık 0.9.1 paketi içindir. Önceki sürümler farklı a
 
 ## Saklama ve kaldırma
 
-Oturumun kapatılması, hesabın devre dışı bırakılması veya yeni bir sürüm oluşturulması eski notları silmez. Studio’da notlar, yorumlar ve işlem geçmişi için otomatik silme süresi yoktur. Erişimini kapatmak, yanlış paylaşılan bir görseli kaldırmak veya kayıtlarını düzeltmek için davetindeki sorumluya özelden ulaş. İlgili içeriğin adını ve yaklaşık tarihi belirt. Parolanı gönderme.
+Oturumun kapatılması, hesabın devre dışı bırakılması veya yeni bir sürüm oluşturulması eski notları silmez. Davetli Studio’da notlar, yorumlar ve işlem geçmişi için otomatik silme süresi yoktur. Erişimini kapatmak, yanlış paylaşılan bir görseli kaldırmak veya kayıtlarını düzeltmek için davetindeki sorumluya özelden ulaş. İlgili içeriğin adını ve yaklaşık tarihi belirt. Parolanı gönderme.
 
 [Yedekler](studio/RECOVERY.md) veritabanını, yüklenen görselleri ve üretilen dosyaları içerir. Varsayılan düzen aynı sunucuda yedi günlük ve dört haftalık geri yükleme noktası tutar. Canlı kayıttan kaldırılan bilgi, eski yedekler yenilendikçe bu kopyalardan da çıkar. Geri yükleme sırasında silme ve erişim taleplerinin yeniden kontrol edilmesi gerekir.
 

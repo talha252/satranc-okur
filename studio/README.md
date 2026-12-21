@@ -1,6 +1,8 @@
 # Satranç Studio 0.3.0
 
-**İlk videon için** [bir sahneyi adım adım düzenle](../docs/VIDEO.md). Kişisel hesabınla **Video oluştur** düğmesine dokun. Sayı 01’in bir kopyası açılır. **Boş başla** seçeneğiyle tek sahneden de başlayabilirsin. Kurulum adımları kendi bilgisayarında Studio çalıştıracak geliştiriciler içindir.
+**Hesapsız video düzenleme** · [Video Studio’yu aç](https://video-satranc.021c3e6c.nip.io/) veya [açık sürümün kurulumunu](public/README.md) incele. Bu sürümde MP4 için editör rolü gerekmez. Aşağıdaki hesap ve rol bilgileri ekip çalışma alanı içindir.
+
+**Özel ekip alanındaki ilk videon için** [bir sahneyi adım adım düzenle](../docs/VIDEO.md). Kişisel hesabınla **Video oluştur** düğmesine dokun. Sayı 01’in bir kopyası açılır. **Boş başla** seçeneğiyle tek sahneden de başlayabilirsin. Kurulum adımları kendi bilgisayarında Studio çalıştıracak geliştiriciler içindir.
 
 **Davetle mi geldin?** Sana gelen bağlantıyı tarayıcıda aç. Kendi hesabınla giriş yap. Bir sayfa veya video seç, **Not bırak** ile bir cümle yaz ve **Gönder**’e dokun. Yanıt için telefonda **Gelenler**, bilgisayarda **Bildirimler** bölümüne bak. İnceleyici olarak bu sayfadaki kurulumu atlayabilirsin.
 

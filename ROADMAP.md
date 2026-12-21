@@ -7,7 +7,8 @@
 | Alan | Durum | Deneme |
 | --- | --- | --- |
 | Satranç Okur 0.9.1 | Android ve çevrimdışı HTML, iki yan panel ve yazı geçiş okları | [İlk adımlar](reader/README.md) → kapakta **Kısa rehber** |
-| Satranç Studio 0.3.0 | Sayı 01 şablonu, tek sahneyle başlama, müzikli ön izleme, sürüm geçmişi ve üç boyutta MP4 | [Bir sahneyi değiştir](docs/VIDEO.md) → **Oynat** |
+| Herkese açık Video Studio | Hesapsız düzenleme, bu tarayıcıda taslak ve sürüm saklama, dikey, kare veya yatay MP4 | [Editörü aç](https://video-satranc.021c3e6c.nip.io/) → [İlk videom](docs/VIDEO.md) |
+| Davetli Satranç Studio 0.3.0 | Ekip taslakları, müzikli ön izleme, inceleme ve editör onayı | [Ekip için video hazırla](docs/EDITOR.md) |
 | İnceleme | Davetli inceleme, örnekle alıştırma, yorumlar ve uygulama içi bildirimler | [Bir not bırak](EKIP.md) → telefonda **Gelenler** |
 | Ekip çalışması | Dört rol, inceleme özeti, görev panosu, sorumlu ve son tarih takibi | [Roller ve görevler](docs/EDITOR.md) |
 | Sunucu | İşlem geçmişi, günlük yedekleme ve ayrı dizinde geri yükleme | [Kurtarma rehberi](studio/RECOVERY.md) |
@@ -20,13 +21,13 @@
 
 **Okur’u telefonda dene.** Kapakta sağa kaydır. Soldan gelen **İçindekiler** panelini sola kaydırarak kapat. İlk yazıya geç ve sola kaydır. Sağdan gelen **Diğer yazılar** panelini sağa kaydırarak kapat. Alttaki oklarla yazı değiştir. Ortadaki sayıya dokunarak kitap bölümlerine git. Akış 0.9.0’dan güncellediysen yer imlerini ve temayı kontrol et. Satranç Okur 0.8.0’ın kayıtları ayrı kalır.
 
-**Çalışan akış** · Yönetici bir sürümü incelemeye açar. İnceleyici not bırakır. Editör yanıtlar, düzeltme için görev verir ve sonucu kontrol eder. Yönetici yeni sürümü gerektiğinde yeniden incelemeye açar. Onaydan sonra yetkili kişi sosyal medya paylaşımını kendisi yapar.
+**Davetli ekibin iş akışı** · Yönetici bir sürümü incelemeye açar. İnceleyici not bırakır. Editör yanıtlar, düzeltme için görev verir ve sonucu kontrol eder. Yönetici yeni sürümü gerektiğinde yeniden incelemeye açar. Onaydan sonra yetkili kişi sosyal medya paylaşımını kendisi yapar.
 
 ## Neyi doğruladık?
 
 - [Okur 0.9.1 sürüm denetimleri](https://github.com/talha252/satranc-okur/actions/runs/50579259362) geçti. Android imzası ve sürüm kodu kontrol edildi. İndirilen iki Okur dosyasının ve dört Sayı 01 dosyasının SHA-256 değerleri [Okur](downloads/SHA256SUMS.txt) ve [Sayı 01](docs/issue-01/SHA256SUMS.txt) listeleriyle eşleşti.
 - Studio’daki Okur ile indirilen HTML aynı sürümde. Oturum açmadan inceleme içeriğine erişilemiyor. Örnek verilerle not gönderme, ekran görüntüsü ve görev akışı denendi.
-- **Sahada doğrulanacaklar** · Gerçek telefonda Akış güncellemesi, yer imleri ve tema, küçük ekranda son satırın görünmesi ve yeni katılan birinin ilk notuna verilen yanıtı bulabilmesi. [Telefon kontrol listesi](docs/DENEME.md)
+- **Sahada doğrulanacaklar** · Gerçek bir telefonda Video Studio’yu oturum açmadan kullan. Bir başlığı değiştir, kaydet, tarayıcıyı kapatıp aç. **Projelerim** bölümünden taslağı bul ve MP4’ü telefonda izle. Okur güncellemesi, yer imleri, tema, son satır ve ilk inceleme için [telefon kontrol listesine](docs/DENEME.md) bak.
 
 ## Sıradaki işler
 
@@ -39,7 +40,7 @@ Sıralama öneridir. Tarihler ve sonraki sürüm numaraları kesinleşmedi.
 | 3 · Sayı 01 incelemesi | Editör ve medya ekibi | Dokuz başlık, yazarlar ve sıralama dergiyle karşılaştırılır. Telefon ekranında okunabilirlik ve ses düzeyi kontrol edilir. Kaynaklar ve izinler doğrulanır. |
 | 4 · Arşivi ekiple deneme | Veri ekibi ve editör | Yetkili bir kullanıcı küçük bir seçkiden bir oyunu arar, yazıyla eşleştirir ve kaynak bilgileriyle indirir. Yetkisiz erişim reddedilir. |
 | 5 · Yeni sayıdan tanıtım üretme | Studio ekibi | Yeni bir sayıdan elle kod değiştirmeden, aşağıdaki denetimlerle ikinci bir video ve künye üretilir. |
-| 6 · Tarayıcıdan erişim | Okur ekibi | Barındırma kararı verildiğinde iPhone ve Android’de tek bağlantıdan açma, ana ekrana ekleme ve çevrimdışı yeniden açma sınanır. |
+| 6 · Okur’a tarayıcıdan erişim | Okur ekibi | Barındırma kararı verildiğinde iPhone ve Android’de tek bağlantıdan açma, ana ekrana ekleme ve çevrimdışı yeniden açma sınanır. |
 | 7 · Dağıtım | Yayın sorumlusu | Editör onayından sonra yetkili kişi paylaşımı gerçekleştirir. Hatalı sürümü geri çekme adımları sınanır. |
 
 ### Oyun arşivinden hisar adaylarına

@@ -12,7 +12,7 @@
 | Tarayıcıda okumak | [Tek dosyalık Okur](https://github.com/talha252/satranc-okur/releases/download/v0.9.1/Satranc-Okur-Web.html) · [Çevrimdışı kullanım](../reader/web/PORTABLE.md) |
 | Kaydırma hareketlerini öğrenmek | [Akışta gezinme](../reader/README.md#akışta-gezinme) · [Kısa rehber](guide-reader.png) · [İçindekiler](contents-drawer.png) · [Diğer yazılar](other-articles.png) |
 | İlk sayının videosunu izlemek veya Hisarlar’ı denemek | [Sayı 01 · Video, künye, tahta ve PGN](issue-01/README.md) |
-| Studio’da video hazırlamak | [Bir sahnenin süresini değiştir, izle ve MP4 olarak indir](VIDEO.md) |
+| Hesap açmadan video hazırlamak | [Video Studio’yu aç](https://video-satranc.021c3e6c.nip.io/) · [Bir sahnenin süresini değiştir, izle ve MP4 indir](VIDEO.md) |
 | Bir sayfayı veya videoyu incelemek | [İlk notum, yanıtlar ve bildirimler](../EKIP.md) · [Telefona kaydet · PDF](Satranc-Ilk-Adim.pdf) |
 | Kaynak, düzeltme veya fikir paylaşmak | [Örnek katkılar](../CONTRIBUTING.md) · [Davranış kuralları](../CODE_OF_CONDUCT.md) |
 | İçerik hazırlamak, görev vermek veya onaylamak | [Roller, görev panosu ve yayın kontrolü](EDITOR.md) · [Medya kaynakları](../media/README.md) |
@@ -20,7 +20,7 @@
 | Geliştirme | [Okur](../reader/DEVELOPMENT.md) · [Studio](../studio/README.md) · [Veri araçları](../database/README.md) · [Site önerisi](../website/README.md) |
 | Studio’yu yedeklemek veya geri yüklemek | [Sunucu sorumlusu için kurtarma rehberi](../studio/RECOVERY.md) |
 
-Giriş adresi kişisel davette yer alır. Buradan bir PDF indirmen hesap açmaz. Okur’u indirip okumak için davet gerekmez.
+Video Studio bağlantısını herkesle paylaşabilirsin. Taslaklar kaydedildiği tarayıcıda kalır. Davetli Studio’daki ekip çalışmaları için sana özel gönderilen giriş adresini kullan.
 
 ## Hangi dosya ne işe yarar?
 

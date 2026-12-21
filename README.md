@@ -10,13 +10,13 @@ Okur 0.9.1　·　Studio 0.3.0　·　Türkçe
 
 </div>
 
-**[Studio’da ilk videonu hazırla](docs/VIDEO.md)** · **Video oluştur** ile Sayı 01’in bir kopyasını aç. Bir başlığın süresini değiştir, müzikle izle ve taslağı kaydet. Editör veya yönetici videoyu MP4 olarak indirebilir.
+**[Video Studio’yu aç](https://video-satranc.021c3e6c.nip.io/)** · Herkes tarayıcıda video hazırlayıp MP4 indirebilir. Hesap, davet veya Tailscale gerekmez. Sayı 01’in kopyasında bir başlığa bir saniye ekle ve **Oynat**’a dokun. [İlk videom](docs/VIDEO.md)
 
 **Ekibe yeni katıldıysan** [proje özeti ve bütün indirmeler](docs/PROJE.md) ile başla. Davet aldıysan [telefonda tek bir deneme seç](docs/DENEME.md). Görüş bildirmek için GitHub hesabı veya uygulama kurulumu gerekmez.
 
 **Android 8 ve üzeri** · **Satranç Okur Akış 0.9.0** kuruluysa APK’yı açıp **Güncelle**’ye dokun. İlk kez kuruyorsan **Yükle**’yi seç. [Satranç Okur 0.8.0](https://github.com/talha252/satranc-okur/releases/download/v0.8.0/Satranc-Okur-0.8.0-Public.apk) telefonunda kalabilir. İki uygulamanın yer imleri, okuma konumları ve ayarları ayrıdır.
 
-[Satranç vs.](https://satrancvs.com/) yazılarını ve oyunlarını **Okur** ile çevrimdışı okuyabilirsin. **Studio** video hazırladığımız, yazı ve videoları birlikte incelediğimiz davetli çalışma alanı. Proje bağımsız olarak geliştiriliyor. Derginin resmî uygulaması değildir.
+[Satranç vs.](https://satrancvs.com/) yazılarını ve oyunlarını **Okur** ile çevrimdışı okuyabilirsin. **Video Studio** herkese açık. **Davetli Studio** ise ekibin taslakları ve inceleme notları için ayrı bir çalışma alanı. Proje bağımsız olarak geliştiriliyor. Derginin resmî uygulaması değildir.
 
 <p align="center">
   <img alt="Jan Timman’ın yer aldığı kapak ve sağ üstteki Ayarlar düğmesi" src="docs/reader.png" width="30%">
@@ -51,11 +51,11 @@ Yeni kurulumda **kapak** açılır. **Akış** modunda, kapağın hemen altında
 | Android telefonda okumak | [APK’yı indir](https://github.com/talha252/satranc-okur/releases/download/v0.9.1/Satranc-Okur-Akis-0.9.1.apk) ve kurulumdan sonra **Aç → Oku** yolunu izle. Android 8 veya üzeri gerekir. [Kurulum yardımı](reader/README.md#android-kurulumu) |
 | Tarayıcıda okumak | [HTML dosyasını indir](https://github.com/talha252/satranc-okur/releases/download/v0.9.1/Satranc-Okur-Web.html) ve Chrome veya Edge ile aç. [Dosya açılmazsa](reader/web/PORTABLE.md) |
 | Davet geldi, görüş bildireceğim | Kişisel bağlantını tarayıcıda aç. Bir bölüm seç ve **Not bırak → Gönder** adımlarını izle. [Telefonda ilk adımlar · PDF](docs/Satranc-Ilk-Adim.pdf) |
-| Video hazırlamak | [Sayı 01’i düzenle veya tek sahneyle başla](docs/VIDEO.md). Katkıcılar taslak hazırlayabilir. Editör ve yönetici MP4 oluşturabilir. |
+| Video hazırlamak | [Video Studio’da Sayı 01’i düzenle veya boş başla](https://video-satranc.021c3e6c.nip.io/). **Kaydet** taslağı bu tarayıcıda saklar. [MP4 indirme adımları](docs/VIDEO.md#telefona-nasıl-indiririm) |
 | Yazı, kaynak veya düzeltme önermek | [Katkı seçenekleri ve örnek mesajlar](CONTRIBUTING.md) |
 | Bir inceleme düzenlemek | [Ekip rolleri, görev panosu ve yayın kontrolü](docs/EDITOR.md) |
 
-Okur’da hesabın olmadan **8 yazı, kitap eki, 13 bölüm ve 57 oyun** açabilirsin. Studio’da kendi hesabını kullanırsın. Giriş adresi kişisel davetle iletilir. Parolanı ve özel ekran görüntülerini GitHub’a koyma.
+Okur’da hesabın olmadan **8 yazı, kitap eki, 13 bölüm ve 57 oyun** açabilirsin. Davetli Studio’nun giriş adresi kişisel davetle iletilir. Parolanı ve özel ekran görüntülerini GitHub’a koyma.
 
 ## Studio’da ekip çalışması
 

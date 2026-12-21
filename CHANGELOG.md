@@ -1,5 +1,11 @@
 # Sürüm notları
 
+## Herkese açık Video Studio · 21 Aralık 2026
+
+- [Video Studio’yu](https://video-satranc.021c3e6c.nip.io/) tarayıcıda açıp hesap veya Tailscale olmadan video hazırlayabilir ve MP4 indirebilirsin. [İlk videom](docs/VIDEO.md)
+- **Projelerim** bu tarayıcıda kaydettiğin taslakları açar. Her taslağın güncel sürümü ve önceki 20 sürümü saklanır.
+- MP4 için onay verdiğinde sahneler ve kullanılan görseller ayrı bir hizmette geçici olarak işlenir. Ekip hesapları, özel taslaklar ve inceleme notları davetli Studio’da kalır. [Gizlilik](PRIVACY.md)
+
 ## Studio 0.3.0 · 21 Aralık 2026
 
 - [Video oluştur](docs/VIDEO.md) ile Sayı 01’in 11 sahnelik bir kopyasını düzenleyebilir veya **Boş başla** ile kendi videonu hazırlayabilirsin. Yayımlanan ilk video korunur.

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101517">
+  <title>Satranç · Video Studio</title>
+  <meta name="description" content="Bir sahne seç, metni ve görseli değiştir. Kayıt olmadan kendi videonu hazırla ve MP4 olarak indir.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="static/studio.css">
+  <link rel="stylesheet" href="static/film.css">
+  <link rel="stylesheet" href="static/video-editor.css">
+  <link rel="stylesheet" href="public.css">
+  <script defer src="static/film.js"></script>
+  <script defer src="static/video-editor.js"></script>
+  <script defer src="local-projects.js"></script>
+  <script defer src="export.js"></script>
+  <script defer src="public.js"></script>
+</head>
+<body>
+  <header id="public-bar">
+    <div class="public-brand"><span aria-hidden="true">♞</span><b>Video <em>Studio</em></b></div>
+    <button id="start-blank">＋ Boş başla</button>
+    <button id="your-projects">Projelerim</button>
+    <button id="how" aria-label="Yardım ve gizlilik">?</button>
+  </header>
+  <button id="job" hidden></button>
+  <div id="app"><p class="opening">Sayı 01 açılıyor…</p></div>
+  <dialog id="modal"></dialog>
+  <div id="toast" role="status"></div>
+</body></html>

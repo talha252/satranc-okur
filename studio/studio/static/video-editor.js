@@ -12,7 +12,7 @@ window.VideoEditor = (() => {
     `<button type="button" class="btn ${styles}" data-v="${action}">${I(ico)}${h(title)}</button>`
   const tool=(action,title,ico)=>`<button type="button" class="icon" data-v="${action}" aria-label="${title}" title="${title}">${I(ico)}</button>`
 
-  function open(original){
+  function open(original, personal=null){
     Object.assign(paths,{
       vminus:'M5 12h14',vundo:'M9 4 3 10l6 6 M3 10h11a7 7 0 0 1 7 7v3',
       vredo:'M15 4l6 6-6 6 M21 10H10a7 7 0 0 0-7 7v3'
@@ -27,10 +27,10 @@ window.VideoEditor = (() => {
     const total=()=>seconds(project), selected=()=>project.scenes[active]
     const at=i=>project.scenes.slice(0,i).reduce((s,scene)=>s+scene.duration,0)
     const tabs={text:'Metin',look:'Görünüm',sound:'Müzik',more:'Proje'}
-    const canExport=canManage()
+    const canExport=!!personal||canManage()
     root.innerHTML=`<div id="ve" class="ve">
       <header class="ve-head">
-        <div class="ve-name">${tool('back','Yayın masasına dön','back')}
+        <div class="ve-name">${personal?'':tool('back','Yayın masasına dön','back')}
           <div><div class="ve-nameinput">${I("edit")}<input id="ve-title" aria-label="Video adı" maxlength="90" value="${h(project.title)}"></div>
           <small id="ve-status" role="status"></small></div></div>
         <div class="ve-tools">${tool('undo','Geri al','vundo')}${tool('redo','Yinele','vredo')}${button('history','Sürümler','','ve-soft')}${tool('help','Kısa rehber','reader')}</div>
@@ -71,7 +71,7 @@ window.VideoEditor = (() => {
     function update(){
       dirty=JSON.stringify(project)!==saved
       editing=dirty
-      el('ve-status').textContent=busy?'Kaydediliyor…':dirty?'Kaydedilmedi':pid?'Kaydedildi · Sürüm '+revision:'Yeni taslak · Kopya'
+      el('ve-status').textContent=busy?'Kaydediliyor…':dirty?'Kaydedilmedi':pid?(personal?'Bu cihazda':'Kaydedildi')+' · Sürüm '+revision:personal?'Bu tarayıcıya kaydedilir':'Yeni taslak · Kopya'
       ctrl('undo').disabled=!past.length
       ctrl('redo').disabled=!future.length
       ctrl('history').hidden=!pid
@@ -162,7 +162,7 @@ window.VideoEditor = (() => {
       if(section==='more')fields.innerHTML=`<div class="row wrap">${button('blank','Boş başla','add')}${button('template','Sayı 01’i aç','media')}</div>`+
         field('caption','Paylaşım metni',3000,3,project.caption)+field('source','Kaynak',400,0,project.source)+
         field('credits','Künye ve izinler',1600,4,project.credits)+
-        `<label>Planlanan tarih · İstanbul<input type="datetime-local" data-key="due" value="${h(project.due)}"></label><small>Paylaşım için editör onayı gerekir. Otomatik paylaşım yapılmaz.</small>`
+        `<label>Planlanan tarih · İstanbul<input type="datetime-local" data-key="due" value="${h(project.due)}"></label><small>${personal?'Bu alanlar kendi notların içindir.':'Paylaşım için editör onayı gerekir.'} Otomatik paylaşım yapılmaz.</small>`
     }
     function seek(value){
       t=clamp(value,0,total())
@@ -330,7 +330,7 @@ window.VideoEditor = (() => {
       modal.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>{
         const item=entries[+b.dataset.restore]
         popup('Sürüm '+item.version+' · '+item.doc.title,
-          '<p>Kaydedilmemiş değişiklikler bırakılır. Yeni taslağı inceleyicilere yönetici açabilir.</p>'+
+          (personal?'<p>Kaydedilmemiş değişiklikler bırakılır. Bu sürüm cihazına yeni bir kopya olarak kaydedilir.</p>':'<p>Kaydedilmemiş değişiklikler bırakılır. Yeni taslağı inceleyicilere yönetici açabilir.</p>')+
           '<ol class="ve-steps">'+item.doc.scenes.map(s=>'<li>'+h(s.text)+'</li>').join('')+'</ol>'+
           button('restore','Yeni sürüm olarak kaydet','save','primary'))
         modal.querySelector('[data-v=restore]').onclick=()=>{
@@ -354,6 +354,10 @@ window.VideoEditor = (() => {
     async function save(render=false,confirmed=false){
       if(disposed||busy)return
       stop();valid()
+      if(personal&&render){
+        // Export a snapshot. Editing and saving never contact the render service.
+        return personal.exportVideo(structuredClone(project),pid,revision,dirty)
+      }
       if(!confirmed&&(render&&(!pid||dirty)||dirty&&['review','ready','archive'].includes(status))){
         const msg=status==='review'?'Yeni taslak kaydedilince inceleyicilerin erişimi kapanır. Yönetici tekrar açabilir.':
           status==='ready'?'Yeni taslağı paylaşmadan önce tekrar onay almalısın.':'Taslağın düzenlenebilir kalır. Dosya hazır olunca bu sayfadan indirebilirsin.'
@@ -380,6 +384,12 @@ window.VideoEditor = (() => {
         if(!disposed)done=true
       }finally{busy=false;if(!disposed){host.inert=false;update()}}
       if(done){
+        if(personal){
+          popup('Bu tarayıcıya kaydedildi',
+            `<p>${h(project.title)} · Sürüm ${revision}</p><small>Buradan Projelerim ile tekrar açabilirsin. Tarayıcı verilerini silersen taslakların da silinir.</small>`+
+            button('export','MP4 oluştur','down','primary')+button('continue','Düzenlemeye devam et','edit'))
+          return
+        }
         if(render){present();notify('Video hazırlanıyor. Bu sırada diğer çalışmalarını açabilirsin.')}
         else popup('Taslak kaydedildi',`<p>${h(project.title)} · Sürüm ${revision}</p><p>${canExport?'Düzenlemeye devam edebilir veya dosyanı oluşturabilirsin.':'Videoyu hazırlaması için adını ve sürümünü editöre ilet.'}</p>`+
           (canExport?button('export',output==='ready'?'MP4 indir':'MP4 oluştur','down','primary'):'')+
@@ -457,7 +467,7 @@ window.VideoEditor = (() => {
     listen(document,'visibilitychange',()=>{if(document.hidden)stop()})
     if(pid||project.scenes.length===1)el('ve-tip').hidden=true
     redraw()
-    return {destroy(){
+    return {projectId:()=>pid,destroy(){
       disposed=true;epoch++;events.abort();stop();clip?.destroy()
       audio.removeAttribute('src');audio.load();urls.clear()
     }}

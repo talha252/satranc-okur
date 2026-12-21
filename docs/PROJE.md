@@ -16,13 +16,13 @@
 
 [Giriş yardımı ve ilk not](../EKIP.md) · [İki sayfalık telefon rehberi](Satranc-Ilk-Adim.pdf) · [Başka bir görev seç](DENEME.md)
 
-**Davetin yoksa** aşağıdaki dosyaları açabilirsin. Studio hesabı için ekipten tanıdığın birine özelden yaz. Giriş bağlantısı ve geçici parola ayrı özel mesajlarla iletilir. Bu sayfayı paylaşabilirsin.
+**Davetin yoksa** [Video Studio’yu açabilir](https://video-satranc.021c3e6c.nip.io/) veya aşağıdaki dosyaları indirebilirsin. Ekip taslaklarına not bırakmak istiyorsan ekipten tanıdığın birine özelden yaz. Giriş bağlantısı ve geçici parola ayrı özel mesajlarla iletilir.
 
 ## Video hazırlamak istiyorsan
 
-**Video oluştur** ile Sayı 01’in bir kopyasını aç. İlk denemede tek bir başlığı bir saniye daha uzun göster. Videoyu izle ve taslağını kaydet. Kendi fikrinle başlamak için **Boş başla** seçeneğini kullan. [İlk videonu adım adım hazırla](VIDEO.md)
+**Herkese açık [Video Studio](https://video-satranc.021c3e6c.nip.io/)** Sayı 01’in bir kopyasıyla açılır. İlk denemede tek bir başlığı bir saniye daha uzun göster. Videoyu izle, bu tarayıcıya kaydet ve MP4 olarak indir. Kendi fikrinle başlamak için **Boş başla** seçeneğini kullan. [İlk videonu adım adım hazırla](VIDEO.md)
 
-Katkıcı, editör ve yönetici video hazırlayabilir. Editör ve yönetici MP4 oluşturabilir. İnceleyiciysen **Not bırak** ile hangi saniyede neyi değiştirmek istediğini iletebilirsin.
+**Davetli Studio’da** katkıcı, editör ve yönetici ekip için video hazırlayabilir. Ekibin MP4 dosyasını editör veya yönetici oluşturur. İnceleyiciysen **Not bırak** ile hangi saniyede neyi değiştirmek istediğini iletebilirsin.
 
 ## Hangi dosyayı açayım?
 
@@ -35,7 +35,7 @@ Katkıcı, editör ve yönetici video hazırlayabilir. Editör ve yönetici MP4 
 
 **Okur’da Sayı 01** sekiz yazı, 13 bölümlük bir kitap eki ve 57 oyun içerir. **Ayarlar → Akış** seçiliyken kapakta aşağı doğru ilerle veya **Oku**’ya dokun. Sağa kaydırınca **İçindekiler** soldan açılır. Sola kaydırınca kapakta ilk yazıya geçersin, yazıdayken **Diğer yazılar** sağdan açılır. Yazının altındaki sayıya dokunarak bütün başlıklara ulaşabilirsin. [Resimli anlatım](../reader/README.md)
 
-**Studio** notu ilgili sayfaya veya videonun saniyesine bağlar. Herkes kendine açılan içerikleri ve kendi notlarını görebilir. Tüm editörler ve yönetici, okuyucu notları dahil bütün geri bildirimlere ve ekli görüntülere erişebilir. Özel bir konuyu [destek kişisine](../CODE_OF_CONDUCT.md) ilet.
+**Davetli Studio** notu ilgili sayfaya veya videonun saniyesine bağlar. Herkes kendine açılan içerikleri ve kendi notlarını görebilir. Tüm editörler ve yönetici, okuyucu notları dahil bütün geri bildirimlere ve ekli görüntülere erişebilir. Özel bir konuyu [destek kişisine](../CODE_OF_CONDUCT.md) ilet.
 
 ## Bir notu kim takip eder?
 
